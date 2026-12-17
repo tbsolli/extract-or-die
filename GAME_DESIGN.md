@@ -12,7 +12,7 @@ Single-player mobile extraction roguelite inspired by Escape from Tarkov, Balatr
 | Iron Works | 10% | 6 points |
 | Relay Station | 20% | 7 points |
 
-Start with 100 HP. Choose a field pack, car wreck, medic tent, arms crate or vault from three rotating offers. A vault guarantees a rare or better item. Noise ranges from zero to six and adds six percentage points per level to the hit chance. Each route shows its final hit chance and damage before selection. A hit has a 40% chance to cause bleeding. Bleeding costs five HP on each subsequent move, even when hiding. Packing and healing take no move. Consume a packed medkit to recover up to 40 HP and stop bleeding.
+Start with 100 HP. Choose a connected site on the sector map. Each site uses a field pack, car wreck, medic tent, arms crate or vault loot table. A vault guarantees a rare or better item. Noise ranges from zero to six and adds six percentage points per level to the hit chance. Each route shows its final hit chance and damage before selection. A hit has a 40% chance to cause bleeding. Bleeding costs five HP on each subsequent move, even when hiding. Packing and healing take no move. Consume a packed medkit to recover up to 40 HP and stop bleeding.
 
 After two moves, a patrol, tripwire, sniper, airdrop, convoy or wounded scout appears. After the boss window, further events roll after ordinary searches at 18% plus six percentage points per noise level. At zero HP the raid ends.
 
@@ -133,3 +133,17 @@ Market runs locally per operator. Doc handles medical supplies, Forge handles in
 Extract alive after at least two moves to advance accepted contracts. Objectives count the final haul before an emergency sale, excluding brought supplies. Items are retained under normal exit rules. Completion pays cash once and raises that trader's reputation by one. Each point reduces purchase prices by 5% up to 20%. At three points the specialty slot unlocks (Power Bank, Repair Kit or Signal Scanner). Earn Trusted supplier by reaching three with all traders.
 
 Any raid of at least two moves refreshes offers, even on death. Each trader sells one of each listed item per cycle. Slot three rotates and prices vary from 85% to 115% of list before discounts. A trader buys one requested item per cycle for 150% of normal Workshop sale value rounded up. The highest-value copy is offered. Check the confirmation before selling reserved items. Stats tracks premium sales under stash sales and records mission income separately from loot and base earnings.
+
+## V0.4 — Sector maps and mastery
+
+Each sector has nine sites. Tap a connected site to inspect the route, then commit to move. Returning to a visited site adds 10 risk points. Encounters interrupt travel without moving the operator on the map.
+
+Each map has an optional guarded position. Confirm engagement to leave loose loot behind. Six rounds per raid fuel single shots (one round), bursts (three) or a flank (two). Weapons improve damage. A killing shot prevents return fire. Retreat spends a move without moving or looting and resets guard health. Victory spends a move, secures the position for the raid and grants rare or better loot. Bleeding ticks per move, not per shot.
+
+Each operator earns XP separately per sector at raid end. Award 4 per distinct destination excluding spawn, 12 for the guard, 15 for the boss and 12 for surviving at least two moves and extracting. Only the extraction bonus requires survival. Unlocks apply on the next deployment.
+
+- Scout (25 XP) can travel directly to the vault once per raid. Normal vault danger applies.
+- Tracker (80 XP) can flank once per raid with reduced retaliation and no noise gain.
+- Pathfinder (180 XP) finds an extra regional part on the first vault visit per raid.
+
+Existing saves receive five XP per previous successful extraction in the sector, capped at 20 XP each. An active legacy raid resumes at the entry with its existing health, loot and encounter. Stats track site coverage and guard victories from this release onward.

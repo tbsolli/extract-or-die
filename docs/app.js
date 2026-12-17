@@ -1,3 +1,5 @@
+import {sectors,guards,ranks,thresholds,perks,rank,edges} from './maps.js'
+import {combatOptions} from './game.js'
 import {missionItem,traders,contract,offer,request,discount,trade} from './market.js'
 import {effects,relics} from './relics.js'
 import {haul} from './game.js'
@@ -129,9 +131,9 @@ function lobby(){
   return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><small id="operator"></small>
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.3</small></h2>`+
+    <h2>Select raid location <small>V0.4</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
-    <small>SECTOR 0${i+1}</small><strong>${name}</strong>
+    <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
     <span>›</span>`,i,'zone z'+i)).join('')
 }
@@ -144,6 +146,9 @@ function loadout(){
   const b=state.base
   const over=state.stash.length>capacity(state)
   return `<h1>${zones[selected][0]}</h1>
+    ${progression(state,selected)}
+    <details><summary>Sector progression</summary><p>Earn 4 XP per distinct destination each raid, 12 for defeating a guard, 15 for a boss and 12 for extracting after two moves. Exploration and combat XP survive death.</p>
+    <p>25 XP · Take a shortcut to the vault once per raid.<br>80 XP · Flank once in combat.<br>180 XP · Get an extra local part on your first vault visit.</p></details>
     <p>Buy once and reuse until lost. Death destroys equipped gear. Stored gear stays safe.</p>
     <div class="intel">${art(z.trophy)}<div><small>Boss · ${z.boss}</small>Boss tactic · Save ${z.item}</div></div>
     <p>Local salvage · ${parts[selected]}${b.forecast==null?'':'<br>Forecast · '+conditions[b.forecast]}</p>
@@ -226,7 +231,44 @@ function cachePanel(r,fx){
       <p>${canTake(r,{name:r.offers[0]})?'Tap to pack one. Moving leaves the case behind.':'Free a cell to claim an item.'}</p>`:''}
     ${active?`<h2>Active while packed <small>Haul ×${fx.multiplier}</small></h2>${active}`:''}`
 }
+function progression(s,id){
+  const z=s.sectors[id],level=rank(z.xp)
+  return `<div class="sectorLevel"><h2>${ranks[level]} · ${z.xp} XP <small>${z.visited.length}/9 mapped</small></h2>
+    <progress value="${z.xp}" max="${thresholds[level+1]||z.xp}"></progress>
+    <small>${thresholds[level+1]?perks[level+1]+' at '+thresholds[level+1]+' XP':'Sector mastered'} · ${z.kills} guards down</small></div>`
+}
+function mapPanel(r){
+  const m=r.map, routes=choices(r)
+  const x=i=>50+100*(i%3),y=i=>39+78*Math.floor(i/3)
+  const links=edges(r).map(([a,b])=>`<line x1="${x(a)}" y1="${y(a)}" x2="${x(b)}" y2="${y(b)}" stroke="${[a,b].includes(m.at)?'#bcdc74':'#60695c'}" stroke-width="2"/>`).join('')
+  return `<h2>Sector map <small>${ranks[m.level]} · ${m.ammo} rounds</small></h2>
+    <div class="field z${r.zone}">
+      <svg viewBox="0 0 300 234" preserveAspectRatio="none" aria-hidden="true">${links}</svg>
+      ${sectors[r.zone].map((name,i)=>{
+        const idx=routes.findIndex(site=>site.to===i)
+        const site=routes[idx]
+        const label=m.at===i?'● Here':site?.shortcut?'Shortcut':i===5&&!m.cleared?'Guard':site?risk(state,site)+'% hit':m.path.includes(i)?'Visited':'—'
+        return button('inspect',name+'<small>'+label+'</small>',idx,'node '+(m.at===i?'here':site?.guarded?'guard':''),!site)
+      }).join('')}
+    </div><p>Tap a connected site to inspect it. Moving leaves loose loot behind. Revisits add 10 risk points.</p>`
+}
+function battle(r){
+  const m=r.map,enemy=guards[r.zone]
+  const wound=damage(state,enemy.power)
+  return `<section class="zone z${r.zone}"><small>Contact · ${sectors[r.zone][5]}</small>
+    <strong>${enemy.name}</strong>
+    <div class="risk2">Hostile · ${m.enemy} HP</div>
+    <progress class="hostile" value="${m.enemy}" max="${enemy.hp}"></progress></section>
+    <div class="intel">${art(state.kit.Weapon==null?'Makarov':gear[state.kit.Weapon][0])}
+      <div>${r.hp} HP · ${m.ammo} rounds · Noise ${r.noise}/6<small>${m.report||'You fire first'}</small></div></div>
+    <p>Finish the guard to prevent return fire and reveal rare loot. Each hit costs ${wound} HP. Retreat ends the fight without loot.</p>
+    ${r.bleed?'<p class="risk2">Bleeding · −5 HP when combat ends, including retreat.</p>':''}
+    ${combatOptions(state).map((shot,i)=>button('fight',`<span>${shot.name}<small>${shot.locked?(m.flanked?'Already used':'Requires Tracker'):shot.cost?shot.cost+' ammo · +'+shot.noise+' noise':'No ammo · −1 noise'}</small></span>
+      <span>${shot.power?shot.power+' damage':'Withdraw'}<small class="${shot.hit?'risk1':'risk0'}">${shot.hit?shot.hit+'% return hit':'No return hit'}</small></span>`,i,'route',shot.locked||shot.cost>m.ammo)).join('')}
+    <p>Combat uses one move in total. You can heal or extract once it ends.</p>`
+}
 function raid(r){
+  if(r.map.enemy)return battle(r)
   const fx=effects(r)
   const {demand}=materials(state)
   const counter=region(r).item
@@ -246,6 +288,7 @@ function raid(r){
     ${event?`<button class="intel" data-action="jump">${r.event==='boss'?art(region(r).trophy):'⚠'} ${event[0]} <small>Choices ↓</small></button>`:''}
     ${cachePanel(r,fx)}
     ${jobList()}
+    ${!event?button('jump','Map · '+sectors[r.zone][r.map.at]+' ↓',0,'route'):''}
     <h2>On site <small>${blocked?'Dimmed · No space':'Tap to collect'}</small></h2>
     <div class="grid found">${r.found.map((item,i)=>button('take',
     `<small>${tiers[item.tier]} · ${isKey(item)?'Key':size(item,false).join('×')}</small>
@@ -257,15 +300,16 @@ function raid(r){
       <small>${keys.length?'Drop one · $'+haul(state,keys):'Vault keys'}</small>`,
       r.bag.findIndex(isKey),'keyslot',!keys.length)}
     <div id="decision" class="decision ${event?'alert':''} ${r.event==='boss'?'boss':''}">
-    ${event?`<h2>⚠ ${event[0]}</h2><p>${event[1]}</p>`:'<h2>Explore <small>Choose a site</small></h2>'}
+    ${event?`<h2>⚠ ${event[0]}</h2><p>${event[1]}</p>`:mapPanel(r)}
     ${r.bleed?'<p class="risk2">Bleeding costs 5 HP even if you avoid a hit.</p>':''}
     ${choices(r).map((site,i)=>{
+      if(site.guarded)return button('search',`<span>${site.name}<small>${guards[r.zone].name} · ${guards[r.zone].hp} HP</small></span><span class="risk1">Engage<small>Rare+</small></span>`,i,'route')
       const ready=available(r,site)
       const loss=site.damage?damage(state,site.damage+10):0
       const chance=risk(state,site)
       const warning=r.bleed&&r.hp<=5?'Fatal bleed':chance&&loss+(r.bleed?5:0)>=r.hp?'Fatal if hit':''
       return button('search',`
-        <span>${site.name}<small>${site.reward} · Noise ${site.noise>0?'+':''}${site.noise}</small>
+        <span>${site.name}<small>${site.shortcut?'Shortcut · ':''}${site.reward} · Noise ${site.noise>0?'+':''}${site.noise}</small>
         ${site.cost?`<small class="risk1">${ready?'Uses':'Needs'} 1 ${site.cost}</small>`:''}</span>
         <span class="risk${i}">${chance}% hit<small>${loss?'−'+loss+' HP':'No hit'}</small>
         ${warning?'<small class="risk2">'+warning+'</small>':''}</span>`,i,'route',!ready)
@@ -373,12 +417,19 @@ document.addEventListener('click',event=>{
   const target=event.target.closest('button')
   if(!target)return
   const {action,id}=target.dataset
+  if(action==='inspect'){
+    const route=document.querySelector('#decision [data-id="'+id+'"][data-action=search]')
+    route.scrollIntoView({block:'center'})
+    route.focus({preventScroll:true})
+    return
+  }
   if(action==='jump'){
     $('#decision').scrollIntoView({block:'center'})
     return
   }
   if(action==='search'){
     const site=choices(state.raid)[id]
+    if(site.guarded&&!confirm('Engage the guard? Loose loot will be left behind. You must fight or retreat before extracting.'))return
     if(site.cost&&!confirm('Use one '+site.cost+' for '+site.name+'? This consumes the item.'))return
   }
   const dialog=$('dialog')
@@ -482,7 +533,7 @@ document.addEventListener('click',event=>{
   try{save()}catch{warn()}
   const hit=state.raid?.hp<hp || result&&!result.survived
   navigator.vibrate?.(hit?120:12)
-  const cue=action==='claim'?'success':action==='extract'||action==='search'
+  const cue=action==='claim'?'success':action==='extract'||action==='search'||action==='fight'
     ? result ? (result.survived?'success':'death') : hit?'hit':action
     : action
   play(cue,state.sound,tier)
@@ -491,7 +542,7 @@ document.addEventListener('click',event=>{
   else if(['room','build','craft','repair'].includes(action))$('#station').scrollIntoView({block:'nearest'})
   if(action==='charge')$('.rooms').previousElementSibling.scrollIntoView({block:'nearest'})
   if(editing)$('.edit').scrollIntoView({block:'nearest'})
-  if(action==='search'&&state.raid){
+  if((action==='search'||action==='fight')&&state.raid){
     $('main').className=hit?'reveal hit':'reveal'
     scrollTo(0,0)
   }else $('main').className=''

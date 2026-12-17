@@ -17,9 +17,11 @@
 
 - **V0.3** Three traders, 12 contracts, rotating local market, reputation and discounts.
 
+- **V0.4** Nine sites per sector, optional armed guards, combat, encounters and sector mastery.
+
 ## Next priorities
 
-- **V0.4** Maps, enemies and random encounters.
+- Playtest shortcut frequency, guard rewards and time to Pathfinder before tuning further.
 - **V0.5** Skills, levels, expanded achievements and long-term progression.
 
 ## Deferred polish

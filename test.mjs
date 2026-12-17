@@ -476,3 +476,81 @@ assert.equal(offer(tasks,1,2).name,'Tools')
 tasks.raid.step=2
 act(tasks,'extract',1)
 assert.equal(offer(tasks,1,2).name,'Fuel')
+
+// Every sector is connected and can be explored without combat.
+import {edges,rank} from './docs/maps.js'
+for(const zone of [0,1,2]){
+  const run=fresh()
+  act(run,'deploy',zone,()=>0)
+  const seen=new Set([7])
+  for(const i of seen){
+    run.raid.map.at=i
+    for(const {to,guarded} of choices(run.raid)){
+      assert.ok(edges(run.raid).some(([a,b])=>a===Math.min(i,to)&&b===Math.max(i,to)))
+      if(!guarded)seen.add(to)
+    }
+  }
+  assert.equal(seen.size,8)
+}
+function enterDen(xp=0){
+  const run=fresh()
+  run.sectors[0].xp=xp
+  act(run,'deploy',0,()=>0)
+  act(run,'search',choices(run.raid).findIndex(site=>site.guarded))
+  return run
+}
+{
+  const run=enterDen()
+  const saved=structuredClone(run)
+  act(run,'extract',1)
+  act(run,'fight',2)
+  assert.deepEqual(run,saved)
+  act(run,'fight',1,()=>.99)
+  assert.equal(run.raid.map.ammo,3)
+  assert.deepEqual(restore(structuredClone(run)),run)
+  act(run,'fight',0,()=>.99)
+  assert.ok(run.raid.found[0].tier>=2)
+  assert.equal(run.raid.map.at,5)
+  act(run,'search',0,()=>.99)
+  act(run,'extract',1,()=>.99)
+  assert.equal(run.sectors[0].xp,32)
+  assert.equal(run.sectors[0].kills,1)
+  assert.equal(run.sectors[1].xp,0)
+  act(run,'deploy',0,()=>0)
+  assert.ok(choices(run.raid).some(site=>site.shortcut))
+  delete run.sectors
+  delete run.raid.map
+  run.raid.hp=56
+  run.stats.zones[0].wins=8
+  restore(run)
+  assert.equal(run.sectors[0].xp,20)
+  assert.equal(run.raid.hp,56)
+  assert.equal(run.raid.map.at,7)
+}
+{
+  const run=enterDen(80)
+  act(run,'fight',2,()=>.99)
+  assert.equal(run.raid.map.ammo,4)
+  act(run,'fight',2,()=>.99)
+  assert.equal(run.raid.map.ammo,4)
+  run.raid.map.ammo=0
+  act(run,'fight',0)
+  assert.ok(run.raid.map.enemy)
+  act(run,'fight',3)
+  assert.equal(run.raid.map.at,7)
+  assert.equal(run.raid.step,1)
+  assert.equal(run.raid.found.length,0)
+  const fatal=enterDen()
+  fatal.raid.hp=1
+  assert.equal(act(fatal,'fight',0,()=>0).survived,false)
+  assert.equal(fatal.sectors[0].kills,0)
+}
+{
+  assert.deepEqual([0,24,25,79,80,179,180].map(rank),[0,0,1,1,2,2,3])
+  const run=fresh()
+  run.sectors[0].xp=180
+  act(run,'deploy',0,()=>0)
+  act(run,'search',choices(run.raid).findIndex(site=>site.shortcut),()=>.99)
+  assert.equal(run.raid.found.at(-1).name,'Filter')
+  assert.ok(run.raid.map.shortcut&&run.raid.map.cache)
+}

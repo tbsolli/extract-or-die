@@ -71,3 +71,27 @@ export function play(action,enabled,tier=0){
     // Audio may be unavailable in restricted browsers.
   }
 }
+
+// A low filtered rain bed with slowly varying gusts, only inside the depot.
+let rain
+export function ambience(active){
+  if(!active){
+    if(rain){rain.source.stop();rain.wind.stop();rain=null}
+    return
+  }
+  if(rain||!context)return
+  const source=context.createBufferSource(),filter=context.createBiquadFilter()
+  const gain=context.createGain(),wind=context.createOscillator(),depth=context.createGain()
+  source.buffer=noise
+  source.loop=true
+  filter.type='lowpass'
+  filter.frequency.value=2200
+  gain.gain.value=.065
+  wind.frequency.value=.14
+  depth.gain.value=.018
+  wind.connect(depth).connect(gain.gain)
+  source.connect(filter).connect(gain).connect(output)
+  source.start()
+  wind.start()
+  rain={source,wind}
+}

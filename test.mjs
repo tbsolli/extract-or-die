@@ -693,3 +693,21 @@ for(const zone of [0,1,2]){
   act(run,'extract',1)
   assert.equal(run.cash,900)
 }
+
+// Pine Ridge uses normal route indices and keeps the same finds on reload.
+import {ridgeView} from './docs/ridge.js'
+for(const destination of [4,8]){
+  const run=fresh()
+  act(run,'deploy',0,()=>0)
+  run.raid.ridge=true
+  const label=(_,text)=>text
+  const scene=ridgeView(run,0,'',label)
+  for(const name of ['Med crate','Truck','Lookout'])assert.match(scene,new RegExp(name))
+  const id=choices(run.raid).findIndex(site=>site.to===destination)
+  act(run,'search',id,()=>.99)
+  run.raid.drawer=4
+  assert.equal(run.raid.map.at,destination)
+  assert.equal(run.raid.step,1)
+  assert.doesNotMatch(ridgeView(run,0,'',label),/Med crate/)
+  assert.deepEqual(restore(structuredClone(run)),run)
+}

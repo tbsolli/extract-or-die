@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.2.1 — Extraction and sound
+
+- Review route costs, hazards, pack value and loose items before leaving. Cancel without changing the raid. Guard against double taps.
+- Replaced the sweeping beep with mechanical, fabric, loot and outcome cues generated offline.
+
 ## V0.2 — High Stakes
 
 - Added seven equipment purchases, gear loss, night raids and random conditions. Increased base danger and damage.

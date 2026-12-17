@@ -1,0 +1,73 @@
+// Short, filtered noise bursts for fabric and hardware, with resonant tails.
+let context, noise, output
+function initialize(){
+  context=new AudioContext()
+  output=context.createGain()
+  output.connect(context.destination)
+  noise=context.createBuffer(1,context.sampleRate/2,context.sampleRate)
+  const samples=noise.getChannelData(0)
+  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+}
+
+export function play(action,enabled,tier=0){
+  if(output)output.gain.value=enabled?1:0
+  if(!enabled)return
+  try{
+    if(!context)initialize()
+    context.resume().catch(()=>{})
+    const now=context.currentTime
+    function strike(delay,hz,duration,level,ring=false){
+      const source=ring?context.createOscillator():context.createBufferSource()
+      const gain=context.createGain()
+      if(ring){
+        source.type='triangle'
+        source.frequency.value=hz
+        source.connect(gain)
+      }else{
+        source.buffer=noise
+        const filter=context.createBiquadFilter()
+        filter.type='bandpass'
+        filter.frequency.value=hz
+        filter.Q.value=1.5
+        source.connect(filter).connect(gain)
+      }
+      const start=now+delay
+      gain.gain.setValueAtTime(0,start)
+      gain.gain.linearRampToValueAtTime(level,start+.004)
+      gain.gain.exponentialRampToValueAtTime(.0001,start+duration)
+      gain.connect(output)
+      source.start(start)
+      source.stop(start+duration)
+    }
+    switch(action){
+      case 'death':
+      case 'hit':
+        strike(0,430,.32,.6)
+        strike(.01,104,.36,.16,true)
+        if(action==='death')strike(.19,73,.46,.14,true)
+        break
+      case 'success':
+        strike(0,1800,.08,.25)
+        ;[294,440,587].forEach((hz,i)=>strike(i*.09,hz,.32,.065,true))
+        break
+      case 'search':
+      case 'heal':
+        strike(0,760,.22,.26)
+        strike(.09,1340,.19,.18)
+        break
+      case 'equip':
+      case 'deploy':
+      case 'take':
+      case 'drop':
+        strike(0,2250,.055,.25)
+        strike(.055,850,.125,.34)
+        if(tier)strike(.08,[0,440,659,880][tier],.24,.055,true)
+        break
+      default:
+        strike(0,1150,.065,.18)
+        strike(0,210,.055,.045,true)
+    }
+  }catch{
+    // Audio may be unavailable in restricted browsers.
+  }
+}

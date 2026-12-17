@@ -1,36 +1,20 @@
+import {play} from './audio.js'
 import {gear,kitValue} from './gear.js'
 import {exits,damage,conditions,restore,choices,alertText,fresh,zones,tiers,upgrades,price,value,total,risk,act} from './game.js'
 
 const $=selector=>document.querySelector(selector)
 const key='eod-v1'
 let selected=null,leaving=false
-let state=fresh(), page='Raid', result, audio
+let state=fresh(), page='Raid', result
 const warn=()=> $('aside').textContent='Storage unavailable. Progress may be lost.'
 try {state=restore(JSON.parse(localStorage.getItem(key))||fresh())} catch {warn()}
 
-function feedback(low,tier){
-  try{
-    navigator.vibrate?.(low?120:12)
-    if(!state.sound)return
-    audio??=new AudioContext()
-    audio.resume()
-    const tone=audio.createOscillator(), gain=audio.createGain()
-    const t=audio.currentTime
-    tone.frequency.value=low?155:440+110*(tier??0)
-    tone.frequency.exponentialRampToValueAtTime(low?38:880,t+.1)
-    gain.gain.value=.08
-    gain.gain.exponentialRampToValueAtTime(.001,t+(low?.5:.14))
-    tone.connect(gain).connect(audio.destination)
-    tone.start()
-    tone.stop(t+.55)
-  }catch{}
-}
 const button=(action,label,id=0,style='',disabled=false)=>
   `<button data-action="${action}" data-id="${id}" class="${style}" ${disabled?'disabled':''}>${label}</button>`
 
 function lobby(){
   return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p>
-    <h2>Select raid location <small>V0.2</small></h2>`+
+    <h2>Select raid location <small>V0.2.1</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1}</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -57,7 +41,7 @@ function loadout(){
 }
 function extraction(r){
   const {ambush,injury,key,payout}=exits(state)
-  const route=(id,name,info,disabled=false)=>button('extract',`<span>${name}<small>${info}</small></span>›`,id,'route',disabled)
+  const route=(id,name,info,disabled=false)=>button('review',`<span>${name}<small>${info}</small></span>›`,id,'route',disabled)
   return `<h1>Extraction</h1>
     <p>${r.hp} HP · $${total(state,r.bag)} loot · $${kitValue(state)} gear</p>
     <h2>Choose your exit</h2>
@@ -65,7 +49,7 @@ function extraction(r){
     ${route(1,'Emergency evacuation','Safe · Sell entire pack now for $'+payout+' (70%)')}
     ${route(2,'Underground tunnel','Safe · Consumes a packed Vault key',key<0)}
     ${route(3,'Helicopter','Safe · Pay $1,000 cash',state.cash<1000)}
-    <p>Tap a route to leave immediately. On death you lose equipped gear and all but your ${state.levels[2]} most valuable packed items.</p>
+    <p>Select a route to review and confirm. On death you lose equipped gear and all but your ${state.levels[2]} most valuable packed items.</p>
     ${button('back','Return to raid',0,'primary')}`
 }
 function raid(r){
@@ -130,6 +114,32 @@ document.addEventListener('click',event=>{
   const target=event.target.closest('button')
   if(!target)return
   const {action,id}=target.dataset
+  const dialog=$('dialog')
+  if(action==='review'){
+    const r=state.raid
+    const title=target.querySelector('span').firstChild.textContent
+    const terms=target.querySelector('small').textContent
+    const warning=r.found.length?'\nLeave '+r.found.length+(r.found.length===1?' loose item behind.':' loose items behind.'):''
+    $('#question').textContent='Extract via '+title+'?'
+    $('#terms').textContent=terms+'\nPack $'+total(state,r.bag)+' · Gear $'+kitValue(state)+warning
+    const confirm=dialog.querySelector('.primary')
+    confirm.dataset.id=id
+    confirm.disabled=true
+    dialog.showModal()
+    // Keep a second tap on the route from accepting the dialog.
+    setTimeout(()=>{confirm.disabled=false},350)
+    play('review',state.sound)
+    return
+  }
+  if(action==='cancel'){
+    dialog.close()
+    play('cancel',state.sound)
+    return
+  }
+  if(action==='extract'){
+    if(!dialog.open||target.disabled)return
+    dialog.close()
+  }
   const hp=state.raid?.hp
   const tier=action==='take'?state.raid.found[id].tier:0
   if(target.id==='audio')state.sound=!state.sound
@@ -157,7 +167,11 @@ document.addEventListener('click',event=>{
   }
   try{localStorage.setItem(key,JSON.stringify(state))}catch{warn()}
   const hit=state.raid?.hp<hp || result&&!result.survived
-  feedback(hit,tier)
+  navigator.vibrate?.(hit?120:12)
+  const cue=action==='extract'||action==='search'
+    ? result ? (result.survived?'success':'death') : hit?'hit':action
+    : action
+  play(cue,state.sound,tier)
   render()
   if(action==='search'&&state.raid){
     $('main').className=hit?'reveal hit':'reveal'

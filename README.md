@@ -1,2 +1,20 @@
-# extract-or-die
-Mobile extraction roguelite game
+# Extract or Die
+
+Loot. Survive. Repeat. A single-player mobile extraction roguelite.
+
+## Run
+
+Serve with `python3 -m http.server 8070 --directory docs` and visit http://localhost:8070/. Run `node test.mjs` with Node 22.12+ for game rules. No build or backend required.
+
+## GitHub Pages
+
+After merging, select Settings → Pages → Deploy from a branch → main → /docs → Save. Wait for the Pages deployment to succeed. Open https://tbsolli.github.io/extract-or-die/ in Safari and use Share → Add to Home Screen. Launch from the icon online first. Saves are local to this browser or installation and can be lost when clearing site data.
+
+## Mobile smoke test
+
+1. Start at Pine Ridge, search, take items, reload and check the backpack.
+2. Fill eight slots, swap items and extract. Sell in Stash and buy a Hideout upgrade when affordable.
+3. Push deeper at Relay Station until failure and verify that only protected items survive from that raid.
+4. Close and reopen in airplane mode. Check cash and upgrades. Test portrait layouts on both phone and tablet. Vibration depends on browser support.
+
+See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md).

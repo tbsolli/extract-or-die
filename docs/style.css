@@ -76,3 +76,10 @@ section.zone small{color:white;text-shadow:0 1px 3px black}
 @keyframes impact{from{box-shadow:inset 0 0 45px #f43521}}
 }
 html{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.weather{margin:10px 0;color:#ebc893;letter-spacing:0}
+.reset{margin-top:40px;color:#f49c89;background:none}
+.route.active{border-color:var(--lime);background:linear-gradient(100deg,#334227,#192418)}
+.route.active span+span{color:var(--lime)}
+.route:disabled{opacity:.7}
+.route span+span{white-space:nowrap}
+.route small{line-height:1.4}

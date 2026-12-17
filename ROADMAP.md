@@ -1,10 +1,14 @@
 # Roadmap
 
 - **V0.15 — Risk and Reward.** Health, bleeding, noise, healing, rotating search sites, encounters, animated reveals and extraction records. Next playtest should compare quiet and aggressive routes.
-- **V0.25** Item synergies and jackpot events.
+
 
 - **V0.1 — Playable prototype.** Three locations, eight slots, four rarities, escalating risk, extraction, stash, sales and hideout. Owner confirmed mobile playability.
-- **V0.2** Grid inventory, varied item sizes, equipment purchases and improved loot tables.
+- **V0.2 — High Stakes.** Equipment economy, tougher raids, conditions, night raids and four exit options.
+- **V0.21** Grid inventory, varied item sizes, illustrations and larger packs.
+- **V0.22** Expanded events, bosses and secret locations.
+- **V0.23** Hideout expansion, materials and progression.
+- **V0.25** Item synergies and jackpot events.
 - **V0.3** Traders, marketplace, missions and economy.
 - **V0.4** Maps, enemies and random encounters.
 - **V0.5** Skills, levels, achievements and long-term progression.

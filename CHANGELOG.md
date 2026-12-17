@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.2 — High Stakes
+
+- Added seven equipment purchases, gear loss, night raids and random conditions. Increased base danger and damage.
+- Replaced guaranteed extraction with four exit choices including an emergency cash sale.
+- Kept prior saves and added a voluntary local reset behind typed confirmation in Hideout.
+
 ## V0.15 — Risk and Reward
 
 - Added five search sites, three encounters, hit damage, noise, bleeding and medkits. Extraction remains safe.

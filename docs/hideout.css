@@ -59,3 +59,9 @@
 .mastered .levelLights{background:#ffda7d}
 .history b{background:#10130fea;padding:2px 4px;border-radius:3px}
 .history .cutaway:after{background:none}
+.baseTabs .roomArrow{flex:0 0 46px;padding:0;font:700 32px/1 Arial;color:var(--lime);border-color:#576742;background:#20291c}
+.baseTabs .roomArrow:active{background:#475731}
+@media(max-width:350px){
+ .baseTabs:has(.roomArrow) button:not(.roomArrow){font-size:12px}
+ .baseTabs .roomArrow{flex-basis:44px}
+}

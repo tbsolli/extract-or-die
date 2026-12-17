@@ -45,6 +45,8 @@
 
 - **V0.8.1** Plain-language raid choices, risk help and forest trail survival preview. Distinct interiors at every Hideout upgrade.
 
+- **V0.8.2** One-tap previous and next controls in Hideout rooms.
+
 ## Next priorities
 
 - Playtest extra search frequency, noise and loot value before expanding encounters, injuries or item condition.

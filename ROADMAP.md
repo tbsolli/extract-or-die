@@ -39,9 +39,11 @@
 
 - **V0.7.6** Living Inventory. Visible room upgrades and build history, site illustrations, gear detail and pack feedback.
 
+- **V0.7.7** Manhunt patches. Sector records, extraction preview, trophy display and Night hunter achievement.
+
 ## Next priorities
 
-- Compare Manhunt survival rates, payouts and drop accessibility across sectors.
+- Compare Manhunt completion rates, payouts and drop accessibility across sectors.
 
 - Playtest shortcut frequency, guard rewards and time to Pathfinder before tuning further.
 - Compare combat, exploration and medicine builds. Check how long it takes to earn the fourth point.

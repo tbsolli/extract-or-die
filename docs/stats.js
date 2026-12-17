@@ -1,3 +1,4 @@
+import {goldCount} from './operations.js'
 import {challenges} from './operator.js'
 import {kitValue} from './gear.js'
 
@@ -29,6 +30,7 @@ export function medals(s){
     ['Gold rush','Discover a jackpot',t.jackpots??0,1,'Gold bar'],
     ['Trusted supplier','Reach reputation 3 with every trader',Math.min(...s.market.contacts.map(c=>c.rep)),3,'Radio'],
     ['Veteran','Complete 100 raids',t.raids,100,'Iron seal'],
+    ['Night hunter','Earn gold Manhunt patches in all sectors',goldCount(s),3,'Black tag'],
     ...challenges(s)
   ].map(([name,goal,progress,target,icon])=>({name,goal,progress,target,icon,earned:progress>=target}))
 }

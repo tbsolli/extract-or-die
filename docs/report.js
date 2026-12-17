@@ -1,3 +1,4 @@
+import {huntRecord,targets} from './operations.js'
 import {level,levels,points,skills,branches,challenges} from './operator.js'
 import {rank,ranks} from './maps.js'
 import {art} from './art.js'
@@ -40,6 +41,11 @@ function overview(s){
     ${line('Trader contracts',s.market.contacts.reduce((n,c)=>n+c.rep,0))}${line('Contract rewards',money(s.market.rewards))}${line('Market purchases',money(s.market.spent))}
     ${line('Combo extractions',t.combos??0)}${line('Jackpots found',t.jackpots??0)}
     ${line('Supply drops opened',t.drops??0)}${line('Bounty targets killed',t.bounties??0)}${line('Manhunts completed',t.hunts??0)}
+    <details><summary>Manhunt by sector · V0.7.7 onward</summary>
+    ${targets.map((name,i)=>{
+      const {attempts,wins,golds}=huntRecord(s,i)
+      return line(name,wins+'/'+attempts+' won · '+(attempts?Math.round(100*wins/attempts)+'%':'—')+' · '+golds+' gold')
+    }).join('')}</details>
     <h2>Economy</h2>
     ${line('Extracted value',money(t.loot))}
     ${line('Average haul per extraction',t.wins?money(Math.round(t.loot/t.wins)):'—')}

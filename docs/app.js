@@ -7,7 +7,8 @@ import {ridgeView,weather} from './ridge.js'
 import {ambience} from './audio.js'
 import {trained,healing} from './operator.js'
 import {career,training} from './report.js'
-import {patrol,patrolRisk,threat,pressure,targets} from './operations.js'
+import {orders,collection,objectives} from './patches.js'
+import {huntStatus,grades,patrol,patrolRisk,threat,pressure,targets} from './operations.js'
 import {sectors,hostile,ranks,thresholds,perks,rank} from './maps.js'
 import {combatOptions} from './game.js'
 import {missionItem,traders,contract,offer,request,discount,trade} from './market.js'
@@ -143,7 +144,7 @@ function lobby(){
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.7.6</small></h2>`+
+    <h2>Select raid location <small>V0.7.7</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -159,7 +160,7 @@ function loadout(){
   const over=state.stash.length>capacity(state)
   return `<h1>${zones[selected][0]}</h1>
     ${button('hunt',`<span>Special operation · Manhunt<small>Hunt ${targets[selected]} · +8 risk · Guaranteed drop</small></span><span>${state.hunt?'ON':'OFF'}</span>`,0,'route '+(state.hunt?'active':''))}
-    ${state.hunt?'<p class="risk1">Defeat the target and extract after 4+ moves for $900 extra. Early exits forfeit the bonus.</p>':''}
+    ${state.hunt?orders(state,selected):''}
     ${progression(state,selected)}
     <details><summary>Sector progression</summary><p>Earn 4 XP per distinct destination each raid, 12 for defeating a guard, 15 for a boss and 12 for extracting after two moves. Exploration and combat XP survive death.</p>
     <p>25 XP · Take a shortcut to the vault once per raid.<br>80 XP · Flank once in combat.<br>180 XP · Get an extra local part on your first vault visit.</p></details>
@@ -259,6 +260,7 @@ function briefing(r){
     <div>Patrol +${patrolRisk(r)} · ${names[patrol(r)]} → ${names[patrol(r,1)]}</div>
     ${o.drop!=null?`<div class="supply">Drop · ${names[o.drop]} · ${4-r.step} moves left<br>Diamond + key · +8 risk</div>`:''}
     ${o.bounty?`<div class="risk1">${o.hunt?'Manhunt':'Bounty'} · ${hostile(r).name} ${r.map.cleared?'down':'at '+names[5]}${o.hunt?'<br>Kill and extract · '+Math.min(r.step,4)+'/4 moves · $900':''}</div>`:''}
+    ${objectives(state)}
   </section>`
 }
 function battle(r){
@@ -283,7 +285,7 @@ function lootPanel(r,fx){
   const finds=r.closed?'':`<h2>On site <small>${blocked?'Dimmed · No space':'Tap to collect'}</small></h2>
     <div class="grid found">${r.found.map((item,i)=>button('take',
     `<small>${tiers[item.tier]} · ${isKey(item)?'Key':size(item,false).join('×')}</small>
-    ${art(item.name)}${item.name} $${value(state,item)}${missionItem(state,item)?'<small class=needed>Contract</small>':''}${fx.active.some(effect=>effect.partner===item.name)?'<small class=needed>★ Combo</small>':item.name===counter&&r.step<=7&&!r.trophy?'<small class=needed>Boss tactic</small>':demand.get(item.name)>0?'<small class=needed>Hideout</small>':''}`,i,'t'+item.tier,!canTake(r,item))).join('')||
+    ${art(item.name)}${item.name} $${value(state,item)}${r.ops?.hunt&&item.name==="Black tag"?'<small class="needed">Patch objective</small>':""}${missionItem(state,item)?'<small class=needed>Contract</small>':''}${fx.active.some(effect=>effect.partner===item.name)?'<small class=needed>★ Combo</small>':item.name===counter&&r.step<=7&&!r.trophy?'<small class=needed>Boss tactic</small>':demand.get(item.name)>0?'<small class=needed>Hideout</small>':''}`,i,'t'+item.tier,!canTake(r,item))).join('')||
     '<p>No loose items</p>'}</div>
 `
   return `${container(r,button)}${finds}
@@ -423,7 +425,7 @@ function hideout(){
     const earned=state.trophies.includes(z.trophy)
     return `<div class="part ${earned?'earned':''}">${art(z.trophy)}<div>${z.trophy}<small>${name}</small></div><b>${earned?'Secured':z.boss}</b></div>`
   }).join('')
-  return tabs+`${showcase(state)}<h2>Boss trophies · ${state.trophies.length}/3</h2>${cabinet}
+  return tabs+`${showcase(state)}${collection(state)}<h2>Boss trophies · ${state.trophies.length}/3</h2>${cabinet}
     <p>Extract alive with a trophy to record it permanently. You can sell it afterwards.</p>`+button('customize','Customize display',0,'primary')+button('wipe','Reset this operator',0,'reset')
 }
 function facilities(){
@@ -495,7 +497,9 @@ document.addEventListener('click',async event=>{
     const terms=target.querySelector('small').textContent
     const warning=r.found.length?'\nLeave '+r.found.length+(r.found.length===1?' loose item behind.':' loose items behind.'):''
     $('#question').textContent='Extract via '+title+'?'
-    $('#terms').textContent=terms+'\nLoot $'+haul(state)+' · Gear $'+kitValue(state)+warning
+    const hunt=huntStatus(state)
+    const outcome=hunt?'\nManhunt · '+(hunt.grade?grades[hunt.grade]+' +$900 if successful':hunt.missing+' · No bonus'):''
+    $('#terms').textContent=terms+outcome+'\nLoot $'+haul(state)+' · Gear $'+kitValue(state)+warning
     const confirm=dialog.querySelector('.primary')
     confirm.dataset.id=id
     confirm.disabled=true

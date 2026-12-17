@@ -1,3 +1,4 @@
+import {citation} from './patches.js'
 import {gear} from './gear.js'
 import {zones,total,value} from './game.js'
 import {art} from './art.js'
@@ -42,6 +43,7 @@ export function debrief(s,r,button){
     <div class="tally"><div><small>${label}</small><strong data-amount="${amount}">${!win&&amount?'−':''}${cash(amount)}</strong></div>
       <span>${detail}</span></div>
     <div class="readings">${metric('Moves',r.step)}${metric('HP left',r.hp)}${metric(win?'Win streak':'Safe box',win?s.stats.streak:cash(secured))}</div>
+    ${citation(r)}
     ${honors.map(text=>`<div class="citation">${text}</div>`).join('')}
     ${!win&&amount?`<h2>Left behind <small>${r.lost+r.lostGear.length} lost</small></h2>${rows(r.missing)}${r.lostGear.map(i=>row(gear[i][0],gear[i][1])).join('')}`:''}
     ${r.kept.length?`<h2>${win?sold?'Sold · Before discount':'Secured':'Recovered from safe box'} <small>${cash(secured)}</small></h2>${rows(r.kept)}`:''}

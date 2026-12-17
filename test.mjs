@@ -838,3 +838,40 @@ for(const id of [0,3,6]){
 }
 assert.equal(new Set([0,3,6].map(id=>interior(id,10))).size,3)
 assert.doesNotMatch(interior(2,1),/expansion/)
+
+import {huntRecord,huntStatus,goldCount} from './docs/operations.js'
+{
+  const s=fresh()
+  const mission=(zone,night=true)=>{
+    s.night=night
+    act(s,'hunt')
+    act(s,'deploy',zone,()=>0)
+    s.raid.step=4
+    s.raid.map.cleared=true
+    s.raid.ops.recovered=true
+    s.raid.bag.push({name:'Black tag',tier:3,base:600,pos:0})
+  }
+  for(const zone of [0,1,2]){
+    mission(zone)
+    assert.equal(huntStatus(s).grade,3)
+    assert.deepEqual(act(s,'extract',1).patch,{grade:3,improved:true})
+  }
+  assert.equal(goldCount(restore(structuredClone(s))),3)
+  assert.ok(earned(s).includes('Night hunter'))
+  mission(0,false)
+  assert.equal(act(s,'extract',1).patch.grade,2)
+  mission(0)
+  s.raid.ops.recovered=false
+  assert.equal(huntStatus(s).grade,2)
+  act(s,'drop',0)
+  assert.deepEqual(act(s,'extract',1).patch,{grade:1,improved:false})
+  mission(0)
+  s.raid.step=3
+  assert.equal(act(s,'extract',1).patch,undefined)
+  mission(0)
+  s.raid.hp=1
+  assert.equal(act(s,'extract',0,()=>0).patch,undefined)
+  assert.deepEqual(huntRecord(s,0),{attempts:5,wins:3,golds:1,best:3})
+  act(s,'deploy',0,()=>0)
+  assert.equal(huntStatus(s),null)
+}

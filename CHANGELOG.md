@@ -1,5 +1,9 @@
 # Changelog
 
+## V0.2.2 — Vault key slot
+
+- Stack Vault keys outside the eight backpack slots, including keys in existing raids. Keep their value and normal loss rules.
+
 ## V0.2.1 — Extraction and sound
 
 - Review route costs, hazards, pack value and loose items before leaving. Cancel without changing the raid. Guard against double taps.

@@ -78,12 +78,17 @@ export function risk(s,site=choices(s.raid)[0]){
   if(site.hit===null)return 0
   return Math.min(95,Math.max(0,danger(s)+site.hit))
 }
+// Keep one saved loot list so old raids, sales and Safe box rules still work.
+export const isKey=item=>item.name==='Vault key'
+export const backpack=r=>r.bag.filter(item=>!isKey(item))
+export const canTake=(r,item)=>isKey(item)||backpack(r).length<8
+
 export function exits(s){
   const r=s.raid
   return {
     ambush:Math.max(10,Math.min(95,20+danger(s))),
     injury:damage(s,100)+ (r.bleed?5:0),
-    key:r.bag.findIndex(item=>item.name==='Vault key'),
+    key:r.bag.findIndex(isKey),
     payout:Math.floor(total(s,r.bag)*.7)
   }
 }
@@ -127,7 +132,7 @@ function finds(r,site,random){
 }
 function finish(s,survived,route="Killed in action",payout){
   const r=s.raid
-  const kept=r.bag.sort((a,b)=>b.base-a.base).slice(0,survived?8:s.levels[2])
+  const kept=r.bag.sort((a,b)=>b.base-a.base).slice(0,survived?r.bag.length:s.levels[2])
   if(payout==null)s.stash.unshift(...kept)
   s.raid=null
   const record=survived&&total(s,kept)>s.best
@@ -169,7 +174,7 @@ export function act(s,action,id,random=Math.random) {
     }
     return
   }
-  if(action==='take' && r.bag.length<8 && r.found[id]) r.bag.push(...r.found.splice(id,1))
+  if(action==='take' && r.found[id] && canTake(r,r.found[id])) r.bag.push(...r.found.splice(id,1))
   if(action==='drop' && r.bag[id]) r.found.push(...r.bag.splice(id,1))
   if(action==='heal'&&(r.hp<100||r.bleed)){
     const index=r.bag.findIndex(item=>item.name==='Medkit')

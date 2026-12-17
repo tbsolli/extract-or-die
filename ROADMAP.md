@@ -6,6 +6,7 @@
 - **V0.1 — Playable prototype.** Three locations, eight slots, four rarities, escalating risk, extraction, stash, sales and hideout. Owner confirmed mobile playability.
 - **V0.2 — High Stakes.** Equipment economy, tougher raids, conditions, night raids and four exit options.
 - **V0.2.1** Extraction confirmation and contextual audio.
+- **V0.2.2** Separate stackable key slot.
 - **V0.21** Grid inventory, varied item sizes, illustrations and larger packs.
 - **V0.22** Expanded events, bosses and secret locations.
 - **V0.23** Hideout expansion, materials and progression.

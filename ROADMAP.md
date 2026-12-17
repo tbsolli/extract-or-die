@@ -27,6 +27,8 @@
 
 - **V0.7.2** Physical Loot. Illustrated containers, staged discoveries, item sounds and two-way backpack dragging.
 
+- **V0.7.2.1** Illustrated raid debrief with personal highlights and itemized losses.
+
 ## Next priorities
 
 - **V0.7.3–0.7.5** Visual combat, illustrated tactical maps and a living Hideout.

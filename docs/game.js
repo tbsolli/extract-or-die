@@ -192,6 +192,7 @@ function finish(s,survived,route="Killed in action",exit,payout){
   const collected=survived&&r.trophy&&kept.some(item=>item.name===r.trophy)
   if(collected&&!s.trophies.includes(r.trophy))s.trophies.push(r.trophy)
   const cash=s.cash
+  const previousStreak=s.stats.streak,previousBest=s.best,night=s.night
   const crafted=s.base.job?.left===1&&r.step>=2
   const notes=settleBase(s,survived)
   if(survived&&multiplier>1)notes.push('Haul ×'+multiplier)
@@ -208,7 +209,9 @@ function finish(s,survived,route="Killed in action",exit,payout){
   s.raid=null
   const record=survived&&total(s,kept)>s.best
   if(record)s.best=total(s,kept)
-  return {notes,route,payout,collected,trophy:r.trophy,lostGear:survived?[]:loseKit(s),survived,kept,record,lost:r.bag.length-kept.length,step:r.step,hp:r.hp}
+  return {zone:r.zone,previousStreak,previousBest,night,guard:r.map.cleared,
+    lastSite:r.log[0]?.split(' · ')[0]||zones[r.zone][0],missing:r.bag.slice(kept.length),
+    notes,route,payout,collected,trophy:r.trophy,lostGear:survived?[]:loseKit(s),survived,kept,record,lost:r.bag.length-kept.length,step:r.step,hp:r.hp}
 }
 function explore(s,site,random){
   const r=s.raid

@@ -743,3 +743,32 @@ import {soundFor} from './docs/loot.js'
   assert.ok(r.found.includes(kit))
   assert.equal(r.bag.length,1)
 }
+
+// Debrief values distinguish sale proceeds, lost kit and protected items.
+import {debrief} from './docs/debrief.js'
+{
+  const run=fresh()
+  run.owned=[1]
+  run.kit.Weapon=1
+  run.levels[2]=1
+  run.stats.streak=4
+  run.best=200
+  act(run,'deploy',0,()=>0)
+  run.raid.step=5
+  run.raid.hp=1
+  run.raid.bag=[{name:'Watch',tier:2,base:105},{name:'Diamond',tier:3,base:305}]
+  const sale=structuredClone(run)
+  const won=act(sale,'extract',1)
+  assert.equal(won.previousBest,200)
+  assert.equal(won.record,true)
+  assert.equal(won.missing.length,0)
+  const view=debrief(sale,won,()=> '')
+  assert.ok(view.includes('$287')&&view.includes('+$210'))
+  const lost=act(run,'extract',0,()=>0)
+  assert.equal(lost.previousStreak,4)
+  assert.equal(run.stats.streak,0)
+  assert.equal(lost.missing[0].name,'Watch')
+  assert.equal(lost.kept[0].name,'Diamond')
+  const report=debrief(run,lost,()=> '')
+  assert.ok(report.includes('−$1,305')&&report.includes('$305')&&report.includes('MP5'))
+}

@@ -65,6 +65,16 @@ export function play(action,enabled,tier=0){
       case 'legendary':
         ;[440,659,880,1319].forEach((hz,i)=>strike(i*.075,hz,.44,.045,true))
         break
+      case 'home':
+        strike(0,140,.38,.3)
+        ;[196,294,392,494,587].forEach((hz,i)=>strike(.08+i*.12,hz,1,.06,true))
+        break
+      case 'fallen':
+        strike(0,220,.45,.42)
+        strike(.1,147,1.5,.08,true)
+        strike(.48,110,1.8,.08,true)
+        strike(.96,98,1.7,.045,true)
+        break
       case 'death':
       case 'hit':
         strike(0,430,.32,.6)

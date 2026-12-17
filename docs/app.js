@@ -1,3 +1,4 @@
+import {debrief,countHaul} from './debrief.js'
 import {container,enableDrag,reveal,soundFor} from './loot.js'
 import {ridgeView,weather} from './ridge.js'
 import {ambience} from './audio.js'
@@ -138,7 +139,7 @@ function lobby(){
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.7.2</small></h2>`+
+    <h2>Select raid location <small>V0.7.2.1</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -434,18 +435,6 @@ function hideout(){
       ${button('buy',level===max?'Max level':'Upgrade · $'+price(level),i,'primary',!canBuild(state,i))}</div></article>`
   }).join('')+button('wipe','Reset this operator',0,'reset')
 }
-function summary(){
-  return `<h1>${result.survived?'Extracted':'Raid failed'}</h1>
-    <p>${result.route}</p>
-    ${career(state,button)}
-    ${result.notes.map(note=>'<div class="intel">'+note+'</div>').join('')}
-    ${result.trophy?`<div class="intel">${art(result.trophy)}${result.trophy} · ${result.collected?'Recorded':'Not recorded'}</div>`:''}
-    ${result.lostGear.length?'<p class="risk2">Lost: '+result.lostGear.map(i=>gear[i][0]).join(', ')+'</p>':''}
-    <p>${result.step} moves · ${result.hp} HP · ${result.lost} items lost</p>
-    <p>${result.record?"New record! ":""}Best extraction · $${state.best}</p><h2>${result.payout==null?'Secured':'Sold for $'+result.payout+' · Value'} · $${total(state,result.kept)}</h2>
-    ${result.kept.map(item=>`<article class="t${item.tier}">${art(item.name)}${item.name} <span>$${value(state,item)}</span></article>`).join('')}
-    ${button('Raid','New raid',0,'primary')}`
-}
 const screens={Raid:lobby,Stash:stash,Market:marketView,Hideout:hideout,Stats:()=>report(state,button,panel,panel===3?roster():[],active)}
 function syncAmbience(){
   ambience(!document.hidden&&state.sound&&!!$('.ridge'))
@@ -457,7 +446,7 @@ function render(){
   $('#cash').textContent='$'+state.cash
   $('#audio').textContent=state.sound?'Sound on':'Sound off'
   const offset=$('.drawer')?.scrollTop
-  $('main').innerHTML=state.raid?(leaving?extraction(state.raid):raid(state.raid)):selected!=null?loadout():result?summary():page==='Skills'?training(state,button):screens[page]()
+  $('main').innerHTML=state.raid?(leaving?extraction(state.raid):raid(state.raid)):selected!=null?loadout():result?debrief(state,result,button):page==='Skills'?training(state,button):screens[page]()
   if(offset&&$('.drawer')&&state.raid.drawer===4)$('.drawer').scrollTop=offset
   document.body.classList.toggle('inRidge',!!$('.ridge'))
   weather()
@@ -614,14 +603,21 @@ document.addEventListener('click',event=>{
     const unlocked=earned(state).filter(name=>!before.includes(name))
     if(unlocked.length)notification=[notification,'Unlocked · '+unlocked.join(' · ')].filter(Boolean).join(' · ')
   }
+  const ended=step!=null&&!!result
+  if(ended){
+    result.awards=notification
+    notification=''
+    scrollTo(0,0)
+  }
   try{save()}catch{warn()}
   const hit=state.raid?.hp<hp || result&&!result.survived
   navigator.vibrate?.(hit?120:12)
   const cue=action==='travel'?'search':action==='claim'?'success':action==='extract'||action==='search'||action==='fight'
     ? result ? (result.survived?'success':'death') : hit?'hit':action
     : action
-  play(picked?soundFor(picked):cue,state.sound,tier)
+  play(ended?(result.survived?'home':'fallen'):picked?soundFor(picked):cue,state.sound,tier)
   render()
+  if(ended)countHaul()
   if(action==='unseal'){
     $('.opened')?.classList.add('opening')
     reveal(play,state.sound)

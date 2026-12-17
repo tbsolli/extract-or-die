@@ -183,3 +183,9 @@ The scene uses a WebP background with canvas weather and CSS fog and light. Redu
 When a move yields loose items, the site determines the container. Infirmary and Fire tower positions use a locker, vault, outpost and Gun shed positions use a crate, and other positions use a duffel. The same map positions apply across sectors. Opening costs no move. Dropping a packed item into closed storage also opens it. Contents are generated once by the normal move and saved before opening. Older loose finds stay visible.
 
 Opening reveals the items in sequence, with a gold highlight for legendary finds. Reduced motion skips the sequence. Tap for automatic placement or drag to the intended top-left cell. New items try their standard orientation first, then rotate if needed. Packed items keep their orientation when moved. Tap a packed item to rotate manually. Drag back to the open container or use Drop to leave an item. A key always goes into its own slot. Leaving the site still abandons loose items.
+
+## V0.7.2.1 — Raid debrief
+
+A warm return to base and rising notes accompany extraction. Highlight personal records, close calls and streaks. Show the haul value or the actual emergency sale payout. Records still compare full haul values. Reduced motion skips the count-up and image transitions.
+
+Death shows the abandoned pack with a descending sound cue. Capture the previous streak before applying the loss. List only unprotected packed loot and lost gear, priced at stash and equipment purchase values respectively. This estimate is not a cash deduction. Show protected items and earned progression separately. The itemized report lasts until navigation or reload. Existing history, rewards and save format are unchanged.

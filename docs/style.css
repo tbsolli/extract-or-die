@@ -233,3 +233,34 @@ progress{width:100%;height:7px;accent-color:var(--lime)}
  @keyframes treasure{from{visibility:hidden;opacity:0}35%{filter:brightness(2);box-shadow:0 0 24px #ffbd44;transform:scale(1.07)}to{opacity:1}}
  @keyframes unlock{from{transform:perspective(200px) rotateX(-48deg);opacity:.4}}
 }
+.debrief{--tone:#ffcf75;--wash:#352b18;padding-top:12px}
+.debrief.fallen{--tone:#e79284;--wash:#2b1d1e}
+.aftermath{position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:2/1;min-height:142px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:16px;border-radius:10px 10px 0 0;text-shadow:0 2px 6px #000;background:#0c100e}
+.aftermath:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#060a0de0,transparent 55%),url(debrief.webp) 50% top / 100% 200% no-repeat;z-index:-1}
+.fallen .aftermath:before{background-position:center,center bottom}
+.aftermath h1{font:1000 clamp(29px,8.6vw,52px)/.94 Arial;letter-spacing:-.055em;margin:8px 0;color:#fffaec}
+.aftermath small{color:#fff4d6;letter-spacing:1.5px}
+.aftermath div{font-size:14px}
+.verdict,.citation{font:700 13px/1.4 monospace;color:var(--tone);background:linear-gradient(100deg,var(--wash),#181a18);padding:12px 14px;border-left:3px solid var(--tone)}
+.citation{margin-top:6px}
+.tally,.manifest{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tally{padding:18px 0 10px;flex-wrap:wrap}
+.tally strong{color:var(--tone);font-size:clamp(30px,9vw,46px);margin:2px 0;font-variant-numeric:tabular-nums}
+.tally span{font:13px/1.5 monospace;color:#c6c9bd}
+.readings{display:grid;grid-template-columns:repeat(3,1fr);background:#1b201c;border-radius:7px;text-align:center;padding:12px 0;margin-bottom:12px}
+.fallen .readings{background:#1b2024}
+.readings div+div{border-left:1px solid #444840}
+.readings b{display:block;margin-top:5px;font-size:17px;letter-spacing:0}
+.manifest{padding:5px 0;border-bottom:1px solid #31372e;font-size:14px}
+.manifest span{margin-right:auto}
+.manifest b{letter-spacing:0}
+.ledger{font-size:14px;color:#d3dbcc;line-height:1.75}
+.debrief .career{margin:18px 0 10px}
+.fallen .primary{background:#313b40;color:#eee}
+@media(prefers-reduced-motion:no-preference){
+ .aftermath:before{animation:returnHome 2s ease-out}
+ .fallen .aftermath:before{animation:fadeOut 2.2s ease-out}
+ .verdict,.citation{animation:appear .45s .24s backwards}
+ @keyframes returnHome{from{filter:brightness(.45);transform:scale(1.06)}}
+ @keyframes fadeOut{from{filter:grayscale(1) brightness(.1)}}
+}

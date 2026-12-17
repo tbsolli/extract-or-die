@@ -141,7 +141,7 @@ function lobby(){
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.7.4</small></h2>`+
+    <h2>Select raid location <small>V0.7.4.1</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -607,10 +607,11 @@ document.addEventListener('click',async event=>{
     if(result||action==='deploy')scrollTo(0,0)
   }
   const r=state.raid
-  if(!r||action==='deploy'||step!==r.step)tab=0
+  if(!r||action==='deploy')tab=0
   if(r&&step!=null&&step!==r.step){
     r.container=r.found.length?([4,2].includes(r.map.at)?'Locker':[0,5,8].includes(r.map.at)?'Crate':'Duffel'):null
     r.closed=!!r.container
+    tab=r.found.length||r.offers?.length?1:0
   }
   if(!['switch','create'].includes(action)){
     const unlocked=earned(state).filter(name=>!before.includes(name))

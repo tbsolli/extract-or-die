@@ -1,5 +1,9 @@
 # Changelog
 
+## V0.7.4.1 — Automatic Loot tab
+
+- Show Loot immediately after a completed move with finds. Previews stay on the map and pending encounters remain accessible through Event.
+
 ## V0.7.4 — Tactical Maps
 
 - Replaced the scrolling route list with three illustrated maps, linked site previews, patrol forecasts, drop and target markers, and a night palette.

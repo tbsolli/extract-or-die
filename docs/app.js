@@ -1,6 +1,7 @@
 import {trained,healing} from './operator.js'
 import {career,training} from './report.js'
-import {sectors,guards,ranks,thresholds,perks,rank,edges} from './maps.js'
+import {patrol,patrolRisk,threat,pressure,targets} from './operations.js'
+import {sectors,hostile,ranks,thresholds,perks,rank,edges} from './maps.js'
 import {combatOptions} from './game.js'
 import {missionItem,traders,contract,offer,request,discount,trade} from './market.js'
 import {effects,relics} from './relics.js'
@@ -134,7 +135,7 @@ function lobby(){
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.5</small></h2>`+
+    <h2>Select raid location <small>V0.6</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -149,6 +150,8 @@ function loadout(){
   const b=state.base
   const over=state.stash.length>capacity(state)
   return `<h1>${zones[selected][0]}</h1>
+    ${button('hunt',`<span>Special operation · Manhunt<small>Hunt ${targets[selected]} · +8 risk · Guaranteed drop</small></span><span>${state.hunt?'ON':'OFF'}</span>`,0,'route '+(state.hunt?'active':''))}
+    ${state.hunt?'<p class="risk1">Defeat the target and extract after 4+ moves for $900 extra. Early exits forfeit the bonus.</p>':''}
     ${progression(state,selected)}
     <details><summary>Sector progression</summary><p>Earn 4 XP per distinct destination each raid, 12 for defeating a guard, 15 for a boss and 12 for extracting after two moves. Exploration and combat XP survive death.</p>
     <p>25 XP · Take a shortcut to the vault once per raid.<br>80 XP · Flank once in combat.<br>180 XP · Get an extra local part on your first vault visit.</p></details>
@@ -171,7 +174,7 @@ function loadout(){
     }).join('')}
     ${state.kit.Optics!=null?button('night',state.night?'Night · 2× loot value, +12% hit':'Day · Switch to night',0,'route active'):''}
     <p>Free pack · 4 × 3. Equip one item per category. Buying equips immediately. Remove all to run free.</p>
-    <div class="actions">${button('Raid','Back')}${over?button('Stash','Clear overflow',0,'primary'):button('deploy',state.night?'Deploy · Night':'Deploy · Day',selected,'primary')}</div>`
+    <div class="actions">${button('Raid','Back')}${over?button('Stash','Clear overflow',0,'primary'):button('deploy',state.hunt?'Deploy · Hunt':state.night?'Deploy · Night':'Deploy · Day',selected,'primary')}</div>`
 }
 function extraction(r){
   const {ambush,injury,key,payout}=exits(state)
@@ -240,23 +243,35 @@ function progression(s,id){
     <progress value="${z.xp}" max="${thresholds[level+1]||z.xp}"></progress>
     <small>${thresholds[level+1]?perks[level+1]+' at '+thresholds[level+1]+' XP':'Sector mastered'} · ${z.kills} guards down</small></div>`
 }
+function briefing(r){
+  const o=r.ops,names=sectors[r.zone]
+  if(!o)return ''
+  return `<section class="dispatch">
+    <b>Threat ${threat(r)}/3 · +${pressure(r)} risk ${o.hunt?'incl. hunt':''}</b>
+    <div>Patrol +${patrolRisk(r)} · ${names[patrol(r)]} → ${names[patrol(r,1)]}</div>
+    ${o.drop!=null?`<div class="supply">Drop · ${names[o.drop]} · ${4-r.step} moves left<br>Diamond + key · +8 risk</div>`:''}
+    ${o.bounty?`<div class="risk1">${o.hunt?'Manhunt':'Bounty'} · ${hostile(r).name} ${r.map.cleared?'down':'at '+names[5]}${o.hunt?'<br>Kill and extract · '+Math.min(r.step,4)+'/4 moves · $900':''}</div>`:''}
+  </section>`
+}
 function mapPanel(r){
   const m=r.map, routes=choices(r)
   const x=i=>50+100*(i%3),y=i=>39+78*Math.floor(i/3)
   const links=edges(r).map(([a,b])=>`<line x1="${x(a)}" y1="${y(a)}" x2="${x(b)}" y2="${y(b)}" stroke="${[a,b].includes(m.at)?'#bcdc74':'#60695c'}" stroke-width="2"/>`).join('')
   return `<h2>Sector map <small>${ranks[m.level]} · ${m.ammo} rounds</small></h2>
+    ${briefing(r)}
     <div class="field z${r.zone}">
       <svg viewBox="0 0 300 234" preserveAspectRatio="none" aria-hidden="true">${links}</svg>
       ${sectors[r.zone].map((name,i)=>{
         const idx=routes.findIndex(site=>site.to===i)
         const site=routes[idx]
-        const label=m.at===i?'● Here':site?.shortcut?'Shortcut':i===5&&!m.cleared?'Guard':site?risk(state,site)+'% hit':m.path.includes(i)?'Visited':'—'
-        return button('inspect',name+'<small>'+label+'</small>',idx,'node '+(m.at===i?'here':site?.guarded?'guard':''),!site)
+        const hazard=r.ops&&patrol(r)===i,drop=r.ops?.drop===i
+        const label=m.at===i?'● Here':drop&&hazard?'Drop + patrol':drop?'Drop':hazard?'Patrol':site?.shortcut?'Shortcut':i===5&&!m.cleared?(r.ops?.bounty?'Target':'Guard'):site?risk(state,site)+'% hit':m.path.includes(i)?'Visited':'—'
+        return button('inspect',name+'<small>'+label+'</small>',idx,'node '+(m.at===i?'here':hazard?'patrol':drop?'supply':site?.guarded?'guard':''),!site)
       }).join('')}
-    </div><p>Tap a connected site to inspect it. Moving leaves loose loot behind. Revisits add ${trained(r,'Backtrack')?4:10} risk points.</p>`
+    </div><p>Patrols move after every move, including encounters. Threat rises every 3 moves. Route odds include all risks.</p><p>Tap a connected site to inspect it. Moving leaves loose loot behind. Revisits add ${trained(r,'Backtrack')?4:10} risk points.</p>`
 }
 function battle(r){
-  const m=r.map,enemy=guards[r.zone]
+  const m=r.map,enemy=hostile(r)
   const wound=damage(state,enemy.power)
   return `<section class="zone z${r.zone}"><small>Contact · ${sectors[r.zone][5]}</small>
     <strong>${enemy.name}</strong>
@@ -264,7 +279,7 @@ function battle(r){
     <progress class="hostile" value="${m.enemy}" max="${enemy.hp}"></progress></section>
     <div class="intel">${art(state.kit.Weapon==null?'Makarov':gear[state.kit.Weapon][0])}
       <div>${r.hp} HP · ${m.ammo} rounds · Noise ${r.noise}/6<small>${m.report||'You fire first'}</small></div></div>
-    <p>Finish the guard to prevent return fire and reveal rare loot. Each hit costs ${wound} HP. Retreat ends the fight without loot.</p>
+    <p>A killing shot prevents return fire. Win for ${r.ops?.bounty?'a legendary Black tag':'rare loot'}. Each hit costs ${wound} HP. Retreat ends the fight without loot.</p>
     ${r.bleed?'<p class="risk2">Bleeding · −5 HP when combat ends, including retreat.</p>':''}
     ${combatOptions(state).map((shot,i)=>button('fight',`<span>${shot.name}<small>${shot.locked?(m.flanked?'Already used':'Requires Tracker'):shot.cost?shot.cost+' ammo · +'+shot.noise+' noise':'No ammo · −1 noise'}</small></span>
       <span>${shot.power?shot.power+' damage':'Withdraw'}<small class="${shot.hit?'risk1':'risk0'}">${shot.hit?shot.hit+'% return hit':'No return hit'}</small></span>`,i,'route',shot.locked||shot.cost>m.ammo)).join('')}
@@ -288,10 +303,11 @@ function raid(r){
     <small class="${r.bleed?'risk2':''}">${status}</small></section>
     <small class="weather">${state.night?'Night ×2':'Day'} / ${conditions[r.condition]}${r.scanned?' / Scanner active':''}</small>
     <div class="report"  role="status">${r.log[0]||'Choose a site below. Pack loot before moving.'}</div>
+    ${event?briefing(r):''}
     ${event?`<button class="intel" data-action="jump">${r.event==='boss'?art(region(r).trophy):'⚠'} ${event[0]} <small>Choices ↓</small></button>`:''}
     ${cachePanel(r,fx)}
     ${jobList()}
-    ${!event?button('jump','Map · '+sectors[r.zone][r.map.at]+' ↓',0,'route'):''}
+    ${!event?button('jump','Map · '+sectors[r.zone][r.map.at]+(r.ops?.drop!=null?' · Drop active':'')+' ↓',0,'route'):''}
     <h2>On site <small>${blocked?'Dimmed · No space':'Tap to collect'}</small></h2>
     <div class="grid found">${r.found.map((item,i)=>button('take',
     `<small>${tiers[item.tier]} · ${isKey(item)?'Key':size(item,false).join('×')}</small>
@@ -306,13 +322,13 @@ function raid(r){
     ${event?`<h2>⚠ ${event[0]}</h2><p>${event[1]}</p>`:mapPanel(r)}
     ${r.bleed?'<p class="risk2">Bleeding costs 5 HP even if you avoid a hit.</p>':''}
     ${choices(r).map((site,i)=>{
-      if(site.guarded)return button('search',`<span>${site.name}<small>${guards[r.zone].name} · ${guards[r.zone].hp} HP</small></span><span class="risk1">Engage<small>Rare+</small></span>`,i,'route')
+      if(site.guarded)return button('search',`<span>${site.name}<small>${hostile(r).name} · ${hostile(r).hp} HP</small></span><span class="risk1">Engage<small>${r.ops?.bounty?'Black tag':'Rare+'}</small></span>`,i,'route')
       const ready=available(r,site)
       const loss=site.damage?damage(state,site.damage+10):0
       const chance=risk(state,site)
       const warning=r.bleed&&r.hp<=5?'Fatal bleed':chance&&loss+(r.bleed?5:0)>=r.hp?'Fatal if hit':''
       return button('search',`
-        <span>${site.name}<small>${site.shortcut?'Shortcut · ':''}${site.reward} · Noise ${site.noise>0?'+':''}${site.noise}</small>
+        <span>${site.name}<small>${site.exposed?'Patrol · ':''}${site.drop?'Drop · ':''}${site.shortcut?'Shortcut · ':''}${site.reward} · Noise ${site.noise>0?'+':''}${site.noise}</small>
         ${site.cost?`<small class="risk1">${ready?'Uses':'Needs'} 1 ${site.cost}</small>`:''}</span>
         <span class="risk${i}">${chance}% hit<small>${loss?'−'+loss+' HP':'No hit'}</small>
         ${warning?'<small class="risk2">'+warning+'</small>':''}</span>`,i,'route',!ready)
@@ -433,7 +449,7 @@ document.addEventListener('click',event=>{
   }
   if(action==='search'){
     const site=choices(state.raid)[id]
-    if(site.guarded&&!confirm('Engage the guard? Loose loot will be left behind. You must fight or retreat before extracting.'))return
+    if(site.guarded&&!confirm('Engage '+hostile(state.raid).name+'? Loose loot will be left behind. You must fight or retreat before extracting.'))return
     if(site.cost&&!confirm('Use one '+site.cost+' for '+site.name+'? This consumes the item.'))return
   }
   const dialog=$('dialog')

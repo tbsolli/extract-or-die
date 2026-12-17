@@ -632,3 +632,64 @@ import {combatOptions} from './docs/game.js'
   assert.equal(op.operator.xp,110)
   assert.ok(earned(op).includes('Night stalker'))
 }
+
+import {patrol,pressure,threat} from './docs/operations.js'
+import {hostile} from './docs/maps.js'
+for(const zone of [0,1,2]){
+  const op=fresh()
+  act(op,'hunt')
+  act(op,'deploy',zone,()=>0)
+  const r=op.raid
+  assert.ok(r.ops.bounty&&r.ops.hunt&&!op.hunt)
+  assert.equal(pressure(r),8)
+  for(let i=0;i<8;i++){
+    r.ops.index=i
+    const pair=[patrol(r),patrol(r,1)].sort()
+    assert.ok(edges(r).some(([a,b])=>a===pair[0]&&b===pair[1]))
+  }
+  r.ops.index=0
+  assert.equal(patrol(r,2),r.ops.drop)
+  assert.equal(threat(r),0)
+  r.step=9
+  assert.equal(pressure(r),17)
+  r.step=3
+  act(op,'search',0,()=>.99)
+  assert.equal(r.ops.drop,null)
+  assert.equal(patrol(r),1)
+  assert.deepEqual(restore(structuredClone(op)),op)
+  assert.ok(act(op,'extract',1).notes.includes('Manhunt failed · No bonus'))
+  assert.equal(op.cash,0)
+}
+{
+  const run=fresh()
+  act(run,'hunt')
+  act(run,'deploy',0,()=>0)
+  const r=run.raid
+  assert.equal(risk(run,choices(r)[1]),28)
+  act(run,'search',3)
+  assert.equal(r.map.enemy,hostile(r).hp)
+  for(let i=0;i<2;i++)act(run,'fight',1,()=>.99)
+  assert.equal(r.found[0].name,'Black tag')
+  const early=structuredClone(run)
+  act(early,'extract',1)
+  assert.equal(early.cash,0)
+  act(run,'search',1,()=>.99)
+  assert.deepEqual(r.found.slice(0,2).map(x=>x.name),['Diamond','Vault key'])
+  assert.equal(r.ops.drop,null)
+  for(let i=0;i<2;i++)act(run,'search',0,()=>.99)
+  const dead=structuredClone(run)
+  dead.raid.hp=1
+  act(dead,'extract',0,()=>0)
+  assert.equal(dead.cash,0)
+  act(run,'extract',1)
+  assert.equal(run.cash,900)
+  assert.deepEqual([run.stats.hunts,run.stats.bounties,run.stats.drops],[1,1,1])
+  act(run,'deploy',0,()=>.95)
+  assert.ok(run.raid.ops.bounty&&!run.raid.ops.hunt)
+  delete run.raid.ops
+  restore(run)
+  assert.equal(pressure(run.raid),0)
+  act(run,'search',0,()=>.99)
+  act(run,'extract',1)
+  assert.equal(run.cash,900)
+}

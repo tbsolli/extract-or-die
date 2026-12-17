@@ -1,5 +1,6 @@
+import {deployOps,routeIntel,advance,pressure,settleOps} from './operations.js'
 import {newOperator,train,selectTitle,settleOperator,healing,trained} from './operator.js'
-import {newSectors,restoreMap,paths,arrive,settleMap,guards,attacks} from './maps.js'
+import {newSectors,restoreMap,paths,arrive,settleMap,hostile,attacks} from './maps.js'
 import {newMarket,settleMarket} from './market.js'
 import {effects,rollCase,claim} from './relics.js'
 import {newStats,recordRaid} from './stats.js'
@@ -81,7 +82,7 @@ const encounters = [
     ['Take cover','Crawl to aid','Raid the nest']]
 ]
 export function choices(r){
-  if(r.event==null)return paths(r,sites)
+  if(r.event==null)return paths(r,sites).map(site=>routeIntel(r,site))
   if(typeof r.event==='string')return specialChoices(r)
   const names=encounters[r.event][2]
   return [
@@ -111,12 +112,12 @@ export function restore(s,random=Math.random){
   if(r)restoreGrid(r,effect(s,'Pack')||12)
   return s
 }
-export const conditions=['Clear','Crossfire · +10% hit, +50% value','Fog · −5% hit, double noise penalty']
+export const conditions=['Clear','Crossfire · +10% hit, +50% value','Fog · −5% hit, increased noise penalty','Blackout · +6% hit, +25% value','Military surge · +14% hit, +75% value']
 export const damage=(s,base)=>Math.round(base*(100-effect(s,'Armor'))/100)
 function danger(s){
   const {zone,step,noise,condition}=s.raid
   const [,,start,growth]=zones[zone]
-  return effects(s.raid).danger+start+growth*step+noise*(condition===2?10:6)+[0,10,-5][condition]+
+  return effects(s.raid).danger+start+growth*step+noise*(condition===2?10:6)+[0,10,-5,6,14][condition]+pressure(s.raid)+
     (s.night?12:0)-2*s.levels[0]-effect(s,'Weapon')-(s.base.levels[4]&&s.kit.Weapon!=null?3:0)-(s.raid.scanned?10:0)
 }
 export function risk(s,site=choices(s.raid)[0]){
@@ -200,6 +201,7 @@ function finish(s,survived,route="Killed in action",exit,payout){
   }
   const amount=total(s,kept)
   recordRaid(s,{survived,kept,amount,lost:total(s,r.bag)-amount,route,exit,payout,income:s.cash-cash,crafted})
+  notes.push(...settleOps(s,survived))
   notes.push(...settleOperator(s,survived))
   notes.push(...settleMap(s,survived))
   notes.push(...settleMarket(s,survived))
@@ -213,7 +215,7 @@ function explore(s,site,random){
   if(!site||!available(r,site))return
   if(site.guarded){
     delete r.map.report
-    r.map.enemy=guards[r.zone].hp
+    r.map.enemy=hostile(r).hp
     r.found=[]
     r.offers=[]
     r.jackpot=false
@@ -247,16 +249,17 @@ function explore(s,site,random){
     r.found.push({name:parts[r.zone],tier:2,base:125})
     r.map.cache=true
   }
+  advance(r,site)
   rollCase(r,random)
   if(r.jackpot)s.stats.jackpots=(s.stats.jackpots??0)+1
-  const multiplier=(s.night?2:1)*(r.condition===1?1.5:1)
+  const multiplier=(s.night?2:1)*[1,1.5,1,1.25,1.75][r.condition]
   for(const item of r.found)item.base=Math.round(item.base*multiplier)
   if(r.event!=null)r.lastEvent=r.event
   r.event=nextEvent(r,random)
 }
 export const combatOptions=s=>attacks(s,danger(s))
 function fight(s,id,random){
-  const r=s.raid,m=r.map,enemy=guards[r.zone]
+  const r=s.raid,m=r.map,enemy=hostile(r)
   const shot=combatOptions(s)[id]
   if(!shot||shot.locked||shot.cost>m.ammo)return
   m.ammo-=shot.cost
@@ -274,11 +277,12 @@ function fight(s,id,random){
   delete m.enemy
   if(!shot.power)return explore(s,{name:'Retreated',hit:null,noise:0,damage:0},random)
   m.cleared=true
-  return explore(s,{...sites[4],name:enemy.name+' defeated',to:5,secured:true,noise:0,damage:0,rare:true},random)
+  return explore(s,{...sites[4],name:enemy.name+' defeated',to:5,guardedReward:true,secured:true,noise:0,damage:0,rare:true},random)
 }
 export function act(s,action,id,random=Math.random) {
   const r=s.raid
   if(!r){
+    if(action==='hunt'){s.hunt=!s.hunt;return}
     if(action==='train')return train(s,id)
     if(action==='title')return selectTitle(s,id)
     manage(s,action,id)
@@ -286,10 +290,11 @@ export function act(s,action,id,random=Math.random) {
       equip(s,id)
       if(s.owned.includes(s.base.broken))s.base.broken=null
     }
-    if(s.base.levels[5]&&s.base.forecast==null)s.base.forecast=pick([0,0,1,2],random)
+    if(s.base.levels[5]&&s.base.forecast==null)s.base.forecast=pick([0,0,0,1,3,4,2],random)
     if(action==='night'&&s.kit.Optics!=null)s.night=!s.night
     if(action==='deploy'&&s.stash.length<=capacity(s)){
-      s.raid={skills:[...s.operator.skills],condition:s.base.forecast??pick([0,0,1,2],random),zone:id,step:0,bag:[],found:[]}
+      s.raid={skills:[...s.operator.skills],condition:s.base.forecast??pick([0,0,0,1,3,4,2],random),zone:id,step:0,bag:[],found:[]}
+      s.raid.ops=deployOps(s,random)
       issueSupplies(s)
       restore(s,random)
     }

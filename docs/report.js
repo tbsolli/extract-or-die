@@ -39,6 +39,7 @@ function overview(s){
     ${line('Workbench orders',t.orders)}
     ${line('Trader contracts',s.market.contacts.reduce((n,c)=>n+c.rep,0))}${line('Contract rewards',money(s.market.rewards))}${line('Market purchases',money(s.market.spent))}
     ${line('Combo extractions',t.combos??0)}${line('Jackpots found',t.jackpots??0)}
+    ${line('Supply drops opened',t.drops??0)}${line('Bounty targets killed',t.bounties??0)}${line('Manhunts completed',t.hunts??0)}
     <h2>Economy</h2>
     ${line('Extracted value',money(t.loot))}
     ${line('Average haul per extraction',t.wins?money(Math.round(t.loot/t.wins)):'—')}

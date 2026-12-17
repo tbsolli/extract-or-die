@@ -43,3 +43,23 @@ export function restoreGrid(r,capacity){
     Object.assign(item,place)
   }
 }
+
+// Resolve placement before removing anything from the source.
+export function transfer(r,item,pos){
+  if(!item||r.map?.enemy||r.closed)return false
+  const index=r.found.indexOf(item)
+  if(index<0)return false
+  let place={}
+  if(!isKey(item)){
+    if(pos==null)place=placement(r,item)
+    else{
+      const turned=[false,true].find(t=>fits(r,item,pos,t))
+      if(turned===undefined)return false
+      place={pos,turned}
+    }
+  }
+  if(!place)return false
+  r.found.splice(index,1)
+  r.bag.push(Object.assign(item,place))
+  return true
+}

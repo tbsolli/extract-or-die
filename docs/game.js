@@ -6,7 +6,7 @@ import {effects,rollCase,claim} from './relics.js'
 import {newStats,recordRaid} from './stats.js'
 import {newBase,manage,baseDemand,capacity,issueSupplies,settleBase,parts} from './base.js'
 import {available,nextEvent,specialChoices,specialLoot,story} from './events.js'
-import {backpack,isKey,placement,restoreGrid} from './grid.js'
+import {backpack,isKey,placement,restoreGrid,transfer} from './grid.js'
 export {backpack,isKey}
 import {equip,effect,loseKit} from './gear.js'
 export const zones = [
@@ -315,6 +315,8 @@ export function act(s,action,id,random=Math.random) {
     return
   }
   if(r.map.enemy)return action==='fight'?fight(s,id,random):undefined
+  if(action==='unseal')r.closed=false
+  if(r.closed&&action==='claim')return
   if(action==='claim'){
     const name=r.offers?.[id]
     if(!name||!canTake(r,{name}))return
@@ -322,15 +324,11 @@ export function act(s,action,id,random=Math.random) {
     action='take'
     id=0
   }
-  if(action==='take' && r.found[id]){
-    const item=r.found[id]
-    const place=isKey(item)?{}:placement(r,item)
-    if(place){
-      r.found.splice(id,1)
-      r.bag.push(Object.assign(item,place))
-    }
+  if(action==='take')transfer(r,r.found[id])
+  if(action==='drop' && r.bag[id]){
+    if(r.closed)r.closed=false
+    r.found.push(...r.bag.splice(id,1))
   }
-  if(action==='drop' && r.bag[id]) r.found.push(...r.bag.splice(id,1))
   if(action==='heal'&&!effects(r).blocked&&(r.hp<100||r.bleed)){
     const index=r.bag.findIndex(item=>item.name==='Medkit')
     if(index>=0){

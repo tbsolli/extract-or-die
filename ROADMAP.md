@@ -25,9 +25,10 @@
 
 - **V0.7.1** Living World. Interactive Pine Ridge opening with portrait and landscape layouts.
 
+- **V0.7.2** Physical Loot. Illustrated containers, staged discoveries, item sounds and two-way backpack dragging.
+
 ## Next priorities
 
-- **V0.7.2** Improve item illustrations and container interactions after testing the first scene.
 - **V0.7.3–0.7.5** Visual combat, illustrated tactical maps and a living Hideout.
 
 - Compare Manhunt survival rates, payouts and drop accessibility across sectors.

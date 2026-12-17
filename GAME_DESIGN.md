@@ -177,3 +177,9 @@ New Pine Ridge raids open at South Ridge. Inspect the medical crate for the Infi
 Map opens the tactical interface. Before moving, South Ridge can be reopened. After a scene search, manage finds, take a sealed case or leave via extraction. Continue raid returns to the existing tactical interface for all later moves. Existing saves do not require a migration.
 
 The scene uses a WebP background with canvas weather and CSS fog and light. Reduced motion disables those effects. A filtered rain loop follows the game sound setting and stops when the scene is hidden. Rotation moves the drawer between the bottom and the right without starting another move.
+
+## V0.7.2 — Physical Loot
+
+When a move yields loose items, the site determines the container. Infirmary and Fire tower positions use a locker, vault, outpost and Gun shed positions use a crate, and other positions use a duffel. The same map positions apply across sectors. Opening costs no move. Dropping a packed item into closed storage also opens it. Contents are generated once by the normal move and saved before opening. Older loose finds stay visible.
+
+Opening reveals the items in sequence, with a gold highlight for legendary finds. Reduced motion skips the sequence. Tap for automatic placement or drag to the intended top-left cell. New items try their standard orientation first, then rotate if needed. Packed items keep their orientation when moved. Tap a packed item to rotate manually. Drag back to the open container or use Drop to leave an item. A key always goes into its own slot. Leaving the site still abandons loose items.

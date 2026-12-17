@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.7.2 — Physical Loot
+
+- Added illustrated lockers, supply crates and duffels with staged reveals, distinct sound cues and legendary highlights.
+- Added touch and mouse dragging into and out of the backpack, with exact cell placement, automatic rotation on intake and a tap fallback.
+- Added offline item artwork for the loot catalog and two backpacks. Weapons, armor and night vision retain their vector icons.
+
 ## V0.7.1 — Living World
 
 - Added a playable South Ridge opening scene for new Pine Ridge deployments. Inspect the truck, medical crate and lookout or switch to the tactical map.

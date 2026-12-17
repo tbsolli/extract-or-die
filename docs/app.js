@@ -1,3 +1,4 @@
+import {container,enableDrag,reveal,soundFor} from './loot.js'
 import {ridgeView,weather} from './ridge.js'
 import {ambience} from './audio.js'
 import {trained,healing} from './operator.js'
@@ -137,7 +138,7 @@ function lobby(){
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.7.1</small></h2>`+
+    <h2>Select raid location <small>V0.7.2</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -223,7 +224,7 @@ function inventory(r,pack){
     <div class="board">${pack.filter(other=>other!==item).map(tile).join('')}${board}</div>${controls}`
 }
 function cachePanel(r,fx){
-  const offers=(r.offers??[]).map((name,id)=>{
+  const offers=(r.closed?[]:r.offers??[]).map((name,id)=>{
     const item=relics.find(entry=>entry.name===name)
     const ready=r.bag.some(other=>other.name===item.partner)
     return button('claim',`${art(name)}<b>${name}</b><span>${item.info}</span>
@@ -234,7 +235,7 @@ function cachePanel(r,fx){
     return `<div class="bond">${art(item.name)}<div>${item.name} · ${item.info}
       <small class="${paired?'risk0':'risk1'}">${paired?'★ '+item.combo:'Find '+item.partner} · ${item.extra}</small></div></div>`
   }).join('')
-  return `${r.jackpot?'<div class="intel">★ Jackpot · Gold bar and Diamond on site</div>':''}
+  return `${!r.closed&&r.jackpot?'<div class="intel">★ Jackpot · Gold bar and Diamond on site</div>':''}
     ${offers?`<h2>Sealed case <small>Pick one</small></h2><div class="offers">${offers}</div>
       <p>${canTake(r,{name:r.offers[0]})?'Tap to pack one. Moving leaves the case behind.':'Free a cell to claim an item.'}</p>`:''}
     ${active?`<h2>Active while packed <small>Haul ×${fx.multiplier}</small></h2>${active}`:''}`
@@ -294,11 +295,13 @@ function lootPanel(r,fx){
   for(const item of pack)demand.set(item.name,(demand.get(item.name)||0)-1)
   const keys=r.bag.filter(isKey)
   const blocked=r.found.some(item=>!canTake(r,item))
-  return `    <h2>On site <small>${blocked?'Dimmed · No space':'Tap to collect'}</small></h2>
+  const finds=r.closed?'':`<h2>On site <small>${blocked?'Dimmed · No space':'Tap to collect'}</small></h2>
     <div class="grid found">${r.found.map((item,i)=>button('take',
     `<small>${tiers[item.tier]} · ${isKey(item)?'Key':size(item,false).join('×')}</small>
     ${art(item.name)}${item.name} $${value(state,item)}${missionItem(state,item)?'<small class=needed>Contract</small>':''}${fx.active.some(effect=>effect.partner===item.name)?'<small class=needed>★ Combo</small>':item.name===counter&&r.step<=7&&!r.trophy?'<small class=needed>Boss tactic</small>':demand.get(item.name)>0?'<small class=needed>Hideout</small>':''}`,i,'t'+item.tier,!canTake(r,item))).join('')||
     '<p>No loose items</p>'}</div>
+`
+  return `${container(r,button)}${finds}
     ${inventory(r,pack)}
     ${button('drop',`
       <span>Key slot · ${keys.length?'Vault key ×'+keys.length:'Empty'}</span>
@@ -453,7 +456,9 @@ window.addEventListener('pageshow',syncAmbience)
 function render(){
   $('#cash').textContent='$'+state.cash
   $('#audio').textContent=state.sound?'Sound on':'Sound off'
+  const offset=$('.drawer')?.scrollTop
   $('main').innerHTML=state.raid?(leaving?extraction(state.raid):raid(state.raid)):selected!=null?loadout():result?summary():page==='Skills'?training(state,button):screens[page]()
+  if(offset&&$('.drawer')&&state.raid.drawer===4)$('.drawer').scrollTop=offset
   document.body.classList.toggle('inRidge',!!$('.ridge'))
   weather()
   syncAmbience()
@@ -461,6 +466,13 @@ function render(){
   if(notification)$('main').insertAdjacentHTML('afterbegin','<div class="intel" role="status">★ '+notification+'</div>')
   $('footer').innerHTML=state.raid||selected!=null?'':Object.keys(screens).map(name=>button(name,name,0,!result&&page===name?'active':'')).join('')
 }
+enableDrag(()=>editing||leaving?null:state.raid,(item,drop)=>{
+  if(drop)act(state,'drop',state.raid.bag.indexOf(item))
+  try{save()}catch{warn()}
+  play(drop?'drop':soundFor(item),state.sound)
+  navigator.vibrate?.(12)
+  render()
+})
 // Preview the footprint while a finger or pointer rests on a valid cell.
 document.addEventListener('pointerdown',event=>{
   const target=event.target.closest('.cell.valid')
@@ -527,7 +539,9 @@ document.addEventListener('click',event=>{
     return
   }
   const hp=state.raid?.hp
-  const tier=action==='take'?state.raid.found[id].tier:0
+  const step=state.raid?.step
+  const picked=action==='take'?state.raid.found[id]:action==='equip'?{name:gear[id][0]}:null
+  const tier=picked?.tier||0
   if(action==='ridge'){
     state.raid.drawer=Number(id)
   }else if(action==='tactical'||action==='returnRidge'){
@@ -591,6 +605,11 @@ document.addEventListener('click',event=>{
     if(action==='deploy'&&state.raid?.zone===0)state.raid.ridge=true
     if(result||action==='deploy')scrollTo(0,0)
   }
+  const r=state.raid
+  if(r&&step!=null&&step!==r.step){
+    r.container=r.found.length?([4,2].includes(r.map.at)?'Locker':[0,5,8].includes(r.map.at)?'Crate':'Duffel'):null
+    r.closed=!!r.container
+  }
   if(!['switch','create'].includes(action)){
     const unlocked=earned(state).filter(name=>!before.includes(name))
     if(unlocked.length)notification=[notification,'Unlocked · '+unlocked.join(' · ')].filter(Boolean).join(' · ')
@@ -601,8 +620,12 @@ document.addEventListener('click',event=>{
   const cue=action==='travel'?'search':action==='claim'?'success':action==='extract'||action==='search'||action==='fight'
     ? result ? (result.survived?'success':'death') : hit?'hit':action
     : action
-  play(cue,state.sound,tier)
+  play(picked?soundFor(picked):cue,state.sound,tier)
   render()
+  if(action==='unseal'){
+    $('.opened')?.classList.add('opening')
+    reveal(play,state.sound)
+  }
   if(action==='tactical'&&state.raid.step===0)$('#decision').scrollIntoView()
   if(notification||['mount','unmount','theme','nickname'].includes(action))scrollTo(0,0)
   else if(['room','build','craft','repair'].includes(action))$('#station').scrollIntoView({block:'nearest'})

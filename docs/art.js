@@ -79,4 +79,18 @@ export function installArt(){
   const symbols=Object.values(icons).map((body,i)=>`<symbol id="art${i}" viewBox="0 0 100 86"><g transform="rotate(-9 50 43)" stroke="#121713" stroke-width="1.2">${body}</g></symbol>`).join('')
   document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${gradients}${symbols}</defs></svg>`)
 }
-export const art=name=>`<svg class="art" aria-hidden="true" viewBox="0 0 100 86"><use href="#art${Object.keys(icons).indexOf(name)}"/></svg>`
+const vector=name=>`<svg class="art" aria-hidden="true" viewBox="0 0 100 86"><use href="#art${Object.keys(icons).indexOf(name)}"/></svg>`
+
+// Rows follow the physical order of each offline sprite sheet.
+const sprites=new Map()
+function atlas(file,width,names){
+  names.forEach((name,i)=>sprites.set(name,{file,width,x:i%width,y:Math.floor(i/width)}))
+}
+atlas('goods',4,['Bolts','Wire','Tape','Soap','Fuel','Battery','Tools','Film','Radio','Watch','Sensor','Lens','Gold bar','Diamond','Relic','Vault key'])
+atlas('rare',4,['Medkit','Filter','Rotor','Chip','Repair Kit','Signal Scanner','Power Bank','Wolf pin','Iron seal','Cipher','Lucky Coin','Blood Diamond','Golden Skull','Field Relay','Geiger Counter','Black tag'])
+atlas('cases',3,['Crate','Crate open','Patrol pack','Locker','Locker open','Expedition pack','Duffel','Duffel open','Box'])
+export function art(name){
+  if(!sprites.has(name))return vector(name)
+  const {file,width,x,y}=sprites.get(name)
+  return `<svg class="art sprite" aria-hidden="true" viewBox="0 0 100 100"><svg width="100" height="100" overflow="hidden"><image href="${file}.webp" x="${-100*x}" y="${-100*y}" width="${100*width}" height="${100*width}"/></svg></svg>`
+}

@@ -1,3 +1,4 @@
+import {arena,combatTurn,exchange} from './combat.js'
 import {debrief,countHaul} from './debrief.js'
 import {container,enableDrag,reveal,soundFor} from './loot.js'
 import {ridgeView,weather} from './ridge.js'
@@ -139,7 +140,7 @@ function lobby(){
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.7.2.1</small></h2>`+
+    <h2>Select raid location <small>V0.7.3</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -277,17 +278,14 @@ function mapPanel(r){
 function battle(r){
   const m=r.map,enemy=hostile(r)
   const wound=damage(state,enemy.power)
-  return `<section class="zone z${r.zone}"><small>Contact · ${sectors[r.zone][5]}</small>
-    <strong>${enemy.name}</strong>
-    <div class="risk2">Hostile · ${m.enemy} HP</div>
-    <progress class="hostile" value="${m.enemy}" max="${enemy.hp}"></progress></section>
+  return `<section class="engagement">${arena(state)}<div>
     <div class="intel">${art(state.kit.Weapon==null?'Makarov':gear[state.kit.Weapon][0])}
       <div>${r.hp} HP · ${m.ammo} rounds · Noise ${r.noise}/6<small>${m.report||'You fire first'}</small></div></div>
     <p>A killing shot prevents return fire. Win for ${r.ops?.bounty?'a legendary Black tag':'rare loot'}. Each hit costs ${wound} HP. Retreat ends the fight without loot.</p>
     ${r.bleed?'<p class="risk2">Bleeding · −5 HP when combat ends, including retreat.</p>':''}
     ${combatOptions(state).map((shot,i)=>button('fight',`<span>${shot.name}<small>${shot.locked?(m.flanked?'Already used':'Requires Tracker'):shot.cost?shot.cost+' ammo · +'+shot.noise+' noise':'No ammo · −1 noise'}</small></span>
       <span>${shot.power?shot.power+' damage':'Withdraw'}<small class="${shot.hit?'risk1':'risk0'}">${shot.hit?shot.hit+'% return hit':'No return hit'}</small></span>`,i,'route',shot.locked||shot.cost>m.ammo)).join('')}
-    <p>Combat uses one move in total. You can heal or extract once it ends.</p>`
+    <p>Combat uses one move in total. You can heal or extract once it ends.</p></div></section>`
 }
 function lootPanel(r,fx){
   const {demand}=materials(state)
@@ -349,6 +347,7 @@ function raid(r){
     ${!event?button('jump','Map · '+sectors[r.zone][r.map.at]+(r.ops?.drop!=null?' · Drop active':'')+' ↓',0,'route'):''}
     ${lootPanel(r,fx)}
     <div id="decision" class="decision ${event?'alert':''} ${r.event==='boss'?'boss':''}">
+    ${r.event==='boss'?arena(state,true):''}
     ${event?`<h2>⚠ ${event[0]}</h2><p>${event[1]}</p>`:mapPanel(r)}
     ${r.bleed?'<p class="risk2">Bleeding costs 5 HP even if you avoid a hit.</p>':''}
     ${choices(r).map((site,i)=>{
@@ -469,7 +468,9 @@ document.addEventListener('pointerdown',event=>{
   const area=cells(editing.item,Number(target.dataset.id),editing.turned)
   document.querySelectorAll('.cell').forEach(cell=>cell.classList.toggle('origin',area.includes(Number(cell.dataset.id))))
 })
-document.addEventListener('click',event=>{
+let animating=false
+document.addEventListener('click',async event=>{
+  if(animating)return
   const target=event.target.closest('button')
   if(!target)return
   const {action,id}=target.dataset
@@ -528,7 +529,9 @@ document.addEventListener('click',event=>{
     return
   }
   const hp=state.raid?.hp
-  const step=state.raid?.step
+  const prior=state.raid
+  const turn=combatTurn(prior,action,Number(id))
+  const step=prior?.step
   const picked=action==='take'?state.raid.found[id]:action==='equip'?{name:gear[id][0]}:null
   const tier=picked?.tier||0
   if(action==='ridge'){
@@ -612,10 +615,16 @@ document.addEventListener('click',event=>{
   try{save()}catch{warn()}
   const hit=state.raid?.hp<hp || result&&!result.survived
   navigator.vibrate?.(hit?120:12)
+  if(turn){
+    animating=true
+    $('main').inert=true
+    try{await exchange(turn,prior,hp-prior.hp,state.sound)}
+    finally{animating=false;$('main').inert=false}
+  }
   const cue=action==='travel'?'search':action==='claim'?'success':action==='extract'||action==='search'||action==='fight'
     ? result ? (result.survived?'success':'death') : hit?'hit':action
     : action
-  play(ended?(result.survived?'home':'fallen'):picked?soundFor(picked):cue,state.sound,tier)
+  if(ended||!turn)play(ended?(result.survived?'home':'fallen'):picked?soundFor(picked):cue,state.sound,tier)
   render()
   if(ended)countHaul()
   if(action==='unseal'){

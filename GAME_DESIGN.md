@@ -189,3 +189,11 @@ Opening reveals the items in sequence, with a gold highlight for legendary finds
 A warm return to base and rising notes accompany extraction. Highlight personal records, close calls and streaks. Show the haul value or the actual emergency sale payout. Records still compare full haul values. Reduced motion skips the count-up and image transitions.
 
 Death shows the abandoned pack with a descending sound cue. Capture the previous streak before applying the loss. List only unprotected packed loot and lost gear, priced at stash and equipment purchase values respectively. This estimate is not a cash deduction. Show protected items and earned progression separately. The itemized report lasts until navigation or reload. Existing history, rewards and save format are unchanged.
+
+## V0.7.3 — Visual Combat
+
+Each sector has a battlefield. Guards use a hooded scout, bounty targets use an armored mercenary and regional bosses share a heavy commander appearance. The free kit and Makarov use a pistol view. Other equipped weapons share a carbine view. Equipped weapon bonuses still come from the actual kit.
+
+Guard combat presents each attack after it resolves. Single shot, burst and flank play one, three and two shots respectively. Surviving opponents duck into cover and return to their stance on the next turn. This reaction does not change their odds. The impact message reports actual health changes. Bosses retain their single encounter decision and item tactics. Their direct assault has a cinematic shot and does not consume guard ammunition.
+
+Save before playing an exchange. Ignore repeat inputs while it plays. Reduced motion skips flashes, recoil and posture changes. Sound follows the game mute setting.

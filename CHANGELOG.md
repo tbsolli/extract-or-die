@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.7.3 — Visual Combat
+
+- Added three illustrated battlefields with distinct guard, bounty and boss appearances and two first-person weapon views.
+- Added shot sounds, recoil, muzzle flashes, cover reactions, retreat and damage feedback. Respect reduced motion and save each turn before playback.
+- Added a landscape combat layout and cached the new artwork for offline use. Existing combat odds, ammo and rewards are unchanged.
+
 ## V0.7.2.1 — Raid debrief
 
 - Added illustrated extraction and death screens with separate sound cues, personal records, streaks and an animated haul tally.

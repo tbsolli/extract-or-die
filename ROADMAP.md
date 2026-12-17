@@ -29,9 +29,11 @@
 
 - **V0.7.2.1** Illustrated raid debrief with personal highlights and itemized losses.
 
+- **V0.7.3** Visual combat for guards, bounties and regional bosses.
+
 ## Next priorities
 
-- **V0.7.3–0.7.5** Visual combat, illustrated tactical maps and a living Hideout.
+- **V0.7.4–0.7.5** Illustrated tactical maps and a living Hideout.
 
 - Compare Manhunt survival rates, payouts and drop accessibility across sectors.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.7.2.1 — Raid debrief
+
+- Added illustrated extraction and death screens with separate sound cues, personal records, streaks and an animated haul tally.
+- Itemized lost loot and equipment separately from safe box recoveries. Show emergency sale proceeds alongside full haul value.
+
 ## V0.7.2 — Physical Loot
 
 - Added illustrated lockers, supply crates and duffels with staged reveals, distinct sound cues and legendary highlights.

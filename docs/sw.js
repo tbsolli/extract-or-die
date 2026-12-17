@@ -1,4 +1,4 @@
-const version='eod-01'
+const version='eod-015'
 const files=['./','index.html','app.js','game.js','style.css','manifest.webmanifest','0.jpg','1.jpg','2.jpg','180.png','192.png','512.png']
 self.oninstall=e=>e.waitUntil(caches.open(version).then(cache=>cache.addAll(files)))
 self.onactivate=e=>e.waitUntil(Promise.all([

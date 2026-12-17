@@ -4,13 +4,17 @@
 
 Single-player mobile extraction roguelite inspired by Escape from Tarkov, Balatro and inventory management games. Target one to five minutes per raid. The central decision is whether another search is worth risking the current haul.
 
-## V0.1 rules
+## V0.15 rules
 
-| Location | First search death chance | Increase per search |
+| Location | Initial base hit chance | Increase per search |
 | --- | --- | --- |
 | Pine Ridge | 0% | 2 points |
 | Iron Works | 5% | 3 points |
 | Relay Station | 10% | 4 points |
+
+Start with 100 HP. Choose a field pack, car wreck, medic tent, arms crate or vault from three rotating offers. A vault guarantees a rare or better item. Noise ranges from zero to six and adds five percentage points per level to the hit chance. Each route shows its final hit chance and damage before selection. A hit has a 40% chance to cause bleeding. Bleeding costs five HP on each subsequent move, even when hiding. Packing, healing and extracting are free. Consume a packed medkit to recover up to 40 HP and stop bleeding.
+
+After two moves, face a patrol, tripwire or sniper. Retreat quietly for no loot, take a moderate risk or push for a guaranteed rare or better item. Further encounters roll after ordinary searches at 18% plus six percentage points per noise level. At zero HP the raid ends.
 
 Each search replaces the site with three finds on survival. Higher-risk zones and deeper searches increase the chance of uncommon, rare and legendary items over common goods. Risk caps at 95%. A backpack holds eight items. Swap freely with the current site. Extraction is guaranteed and only keeps packed items. Death loses unsecured items. Leaving empty is free.
 

@@ -46,3 +46,33 @@ section.zone{min-height:0;padding:12px}
 .found button,article,h1{animation:appear .2s ease-out}
 @keyframes appear{from{opacity:.4;transform:translateY(5px)}}
 }
+.vitals{color:var(--lime);font:bold 21px monospace;margin:5px 0}
+.zone .signal{position:static;float:right;width:auto;background:#101310;padding:3px 7px;font-size:14px;border-radius:3px;color:#ffd197}
+.meter{background:#272d26;margin:6px 0;height:5px}
+.meter div{height:100%;background:var(--lime)}
+.critical,.hit .report{color:#ff9482}
+.critical+.meter div{background:#ff7867}
+section.zone{margin-bottom:7px;background-position:center}
+section.zone small{color:white;text-shadow:0 1px 3px black}
+.report{color:var(--lime);font:14px monospace}
+.report+h2,.found+h2,.decision h2{margin:13px 0 7px}
+.route{display:flex;justify-content:space-between;text-align:left;width:100%;padding:8px 12px;margin-bottom:6px}
+.route span+span{text-align:right;font:700 14px monospace}
+.route small{margin-top:4px;letter-spacing:0}
+.alert{border-left:3px solid #efac69;padding-left:9px;color:#ffd2a1}
+.alert p{margin-bottom:6px}
+.actions button{white-space:nowrap}
+.actions .primary{flex:2}
+.found:has(p){min-height:0}
+.found p{min-height:30px}
+@media(prefers-reduced-motion:no-preference){
+.found button{animation:none}
+.reveal .found button{animation:appear .32s backwards}
+.reveal .found button:nth-child(2){animation-delay:.12s}
+.reveal .found button:nth-child(3){animation-delay:.24s}
+.critical{animation:pulse 1.2s infinite alternate}
+@keyframes pulse{to{text-shadow:0 0 12px red;color:#ff6551}}
+.hit .zone{animation:impact .45s}
+@keyframes impact{from{box-shadow:inset 0 0 45px #f43521}}
+}
+html{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}

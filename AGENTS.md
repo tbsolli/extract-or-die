@@ -3,7 +3,7 @@
 The owner designs and playtests from iPhone and iPad. Communicate in Norwegian. Keep code, docs and UI in English.
 
 - Prioritize fun decisions in short portrait sessions. Use original assets, muted tactical colors and readable touch targets. Avoid forced ads and pay-to-win features.
-- Serve static files from docs/ with relative paths. Keep rules in game.js, maps.js, operations.js, operator.js, gear.js, base.js, events.js, market.js, relics.js and grid.js, statistics in stats.js, profile views in report.js, DOM and storage in app.js, scene rendering in ridge.js and ridge.css, illustrations in art.js and sound in audio.js. Preserve existing saves when changing the schema.
+- Serve static files from docs/ with relative paths. Keep rules in game.js, maps.js, operations.js, operator.js, gear.js, base.js, events.js, market.js, relics.js and grid.js, statistics in stats.js, profile views in report.js, DOM and storage in app.js, scene rendering in ridge.js and ridge.css, loot interactions in loot.js, illustrations in art.js and sound in audio.js. Preserve existing saves when changing the schema.
 - Update GAME_DESIGN.md, ROADMAP.md, CHANGELOG.md and setup instructions as affected by each significant change.
 - Bump the cache version in sw.js for changed releases and list all runtime assets. Run node test.mjs and check narrow phones, tablets, offline reload and save recovery before delivery.
 - The owner wants completed, tested game updates published to GitHub Pages by default. Merge the tested pull request into main, verify the live version and report the result. Respect any later instructions to hold a release.

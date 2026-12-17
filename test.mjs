@@ -711,3 +711,35 @@ for(const destination of [4,8]){
   assert.doesNotMatch(ridgeView(run,0,'',label),/Med crate/)
   assert.deepEqual(restore(structuredClone(run)),run)
 }
+
+import {transfer} from './docs/grid.js'
+import {soundFor} from './docs/loot.js'
+{
+  const run=fresh()
+  act(run,'deploy',0,()=>0)
+  act(run,'search',1,()=>.99)
+  run.raid.container='Locker'
+  run.raid.closed=true
+  const saved=restore(structuredClone(run))
+  const r=saved.raid
+  act(saved,'take',0)
+  assert.deepEqual(saved,run)
+  act(saved,'unseal')
+  assert.equal(r.step,1)
+  assert.deepEqual(r.found,run.raid.found)
+  const kit=r.found[0]
+  assert.equal(soundFor(kit),'fabric')
+  assert.equal(transfer(r,kit,11),false)
+  assert.equal(transfer(r,kit,3),true)
+  assert.equal(kit.turned,true)
+  assert.equal(transfer(r,kit,1),false)
+  assert.equal(transfer(r,r.found[0],7),false)
+  const key={name:'Vault key',base:315,tier:3}
+  r.found.push(key)
+  assert.ok(transfer(r,key))
+  assert.equal(backpack(r).length,1)
+  assert.deepEqual(restore(structuredClone(saved)),saved)
+  act(saved,'drop',0)
+  assert.ok(r.found.includes(kit))
+  assert.equal(r.bag.length,1)
+}

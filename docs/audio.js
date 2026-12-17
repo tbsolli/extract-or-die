@@ -40,6 +40,31 @@ export function play(action,enabled,tier=0){
       source.stop(start+duration)
     }
     switch(action){
+      case 'unseal':
+        strike(0,1300,.09,.4)
+        strike(.08,420,.25,.5)
+        strike(.18,120,.3,.08,true)
+        break
+      case 'electronic':
+        strike(0,810,.08,.04,true)
+        strike(.08,1215,.1,.04,true)
+        break
+      case 'weapon':
+        strike(0,620,.09,.6)
+        strike(.12,2450,.08,.48)
+        break
+      case 'fabric':
+      case 'rustle':
+        strike(0,1450,.17,.19)
+        strike(.06,3200,.12,.09)
+        break
+      case 'metal':
+        strike(0,3100,.06,.23)
+        strike(.02,1190,.24,.04,true)
+        break
+      case 'legendary':
+        ;[440,659,880,1319].forEach((hz,i)=>strike(i*.075,hz,.44,.045,true))
+        break
       case 'death':
       case 'hit':
         strike(0,430,.32,.6)

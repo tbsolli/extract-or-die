@@ -1,3 +1,4 @@
+import {chart,bindChart} from './tactical.js'
 import {arena,combatTurn,exchange} from './combat.js'
 import {debrief,countHaul} from './debrief.js'
 import {container,enableDrag,reveal,soundFor} from './loot.js'
@@ -6,7 +7,7 @@ import {ambience} from './audio.js'
 import {trained,healing} from './operator.js'
 import {career,training} from './report.js'
 import {patrol,patrolRisk,threat,pressure,targets} from './operations.js'
-import {sectors,hostile,ranks,thresholds,perks,rank,edges} from './maps.js'
+import {sectors,hostile,ranks,thresholds,perks,rank} from './maps.js'
 import {combatOptions} from './game.js'
 import {missionItem,traders,contract,offer,request,discount,trade} from './market.js'
 import {effects,relics} from './relics.js'
@@ -140,7 +141,7 @@ function lobby(){
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.7.3</small></h2>`+
+    <h2>Select raid location <small>V0.7.4</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -258,23 +259,6 @@ function briefing(r){
     ${o.bounty?`<div class="risk1">${o.hunt?'Manhunt':'Bounty'} · ${hostile(r).name} ${r.map.cleared?'down':'at '+names[5]}${o.hunt?'<br>Kill and extract · '+Math.min(r.step,4)+'/4 moves · $900':''}</div>`:''}
   </section>`
 }
-function mapPanel(r){
-  const m=r.map, routes=choices(r)
-  const x=i=>50+100*(i%3),y=i=>39+78*Math.floor(i/3)
-  const links=edges(r).map(([a,b])=>`<line x1="${x(a)}" y1="${y(a)}" x2="${x(b)}" y2="${y(b)}" stroke="${[a,b].includes(m.at)?'#bcdc74':'#60695c'}" stroke-width="2"/>`).join('')
-  return `<h2>Sector map <small>${ranks[m.level]} · ${m.ammo} rounds</small></h2>
-    ${briefing(r)}
-    <div class="field z${r.zone}">
-      <svg viewBox="0 0 300 234" preserveAspectRatio="none" aria-hidden="true">${links}</svg>
-      ${sectors[r.zone].map((name,i)=>{
-        const idx=routes.findIndex(site=>site.to===i)
-        const site=routes[idx]
-        const hazard=r.ops&&patrol(r)===i,drop=r.ops?.drop===i
-        const label=m.at===i?'● Here':drop&&hazard?'Drop + patrol':drop?'Drop':hazard?'Patrol':site?.shortcut?'Shortcut':i===5&&!m.cleared?(r.ops?.bounty?'Target':'Guard'):site?risk(state,site)+'% hit':m.path.includes(i)?'Visited':'—'
-        return button('inspect',name+'<small>'+label+'</small>',idx,'node '+(m.at===i?'here':hazard?'patrol':drop?'supply':site?.guarded?'guard':''),!site)
-      }).join('')}
-    </div><p>Patrols move after every move, including encounters. Threat rises every 3 moves. Route odds include all risks.</p><p>Tap a connected site to inspect it. Moving leaves loose loot behind. Revisits add ${trained(r,'Backtrack')?4:10} risk points.</p>`
-}
 function battle(r){
   const m=r.map,enemy=hostile(r)
   const wound=damage(state,enemy.power)
@@ -326,47 +310,70 @@ function depot(r,fx){
   }
   return ridgeView(state,panel,content,button)
 }
-function raid(r){
-  if(r.map.enemy)return battle(r)
-  const fx=effects(r)
-  if(r.ridge)return depot(r,fx)
-  const event=alertText(r)
-  const kits=r.bag.filter(item=>item.name==='Medkit').length
-  const status=r.bleed?'Bleeding · −5 HP per move':'Stable'
-  return `<section class="zone z${r.zone}"><small>MOVE ${r.step} / ${zones[r.zone][0]}</small>
-    <div class="vitals ${r.hp<=35?'critical':''}">+ ${r.hp} HP <span class="signal">Noise ${r.noise}/6</span></div>
-    <div class="meter"><div style="width:${r.hp}%"></div></div>
-    <small class="${r.bleed?'risk2':''}">${status}</small></section>
-    <small class="weather">${state.night?'Night ×2':'Day'} / ${conditions[r.condition]}${r.scanned?' / Scanner active':''}</small>
-    <div class="report"  role="status">${r.log[0]||'Choose a site below. Pack loot before moving.'}</div>
-    ${event?briefing(r):''}
-    ${event?`<button class="intel" data-action="jump">${r.event==='boss'?art(region(r).trophy):'⚠'} ${event[0]} <small>Choices ↓</small></button>`:''}
-    ${cachePanel(r,fx)}
-    ${jobList()}
-    ${r.zone===0&&r.step===0?button('returnRidge','South Ridge · Scene',0,'route'):''}
-    ${!event?button('jump','Map · '+sectors[r.zone][r.map.at]+(r.ops?.drop!=null?' · Drop active':'')+' ↓',0,'route'):''}
-    ${lootPanel(r,fx)}
-    <div id="decision" class="decision ${event?'alert':''} ${r.event==='boss'?'boss':''}">
-    ${r.event==='boss'?arena(state,true):''}
-    ${event?`<h2>⚠ ${event[0]}</h2><p>${event[1]}</p>`:mapPanel(r)}
-    ${r.bleed?'<p class="risk2">Bleeding costs 5 HP even if you avoid a hit.</p>':''}
-    ${choices(r).map((site,i)=>{
+let tab=0,unbind
+function routeButton(r,site,i){
       if(site.guarded)return button('search',`<span>${site.name}<small>${hostile(r).name} · ${hostile(r).hp} HP</small></span><span class="risk1">Engage<small>${r.ops?.bounty?'Black tag':'Rare+'}</small></span>`,i,'route')
       const ready=available(r,site)
       const loss=site.damage?damage(state,site.damage+10):0
       const chance=risk(state,site)
       const warning=r.bleed&&r.hp<=5?'Fatal bleed':chance&&loss+(r.bleed?5:0)>=r.hp?'Fatal if hit':''
       return button('search',`
-        <span>${site.name}<small>${site.exposed?'Patrol · ':''}${site.drop?'Drop · ':''}${site.shortcut?'Shortcut · ':''}${site.reward} · Noise ${site.noise>0?'+':''}${site.noise}</small>
+        <span>${site.to!=null?'Move · ':''}${site.name}<small>${site.exposed?'Patrol · ':''}${site.drop?'Drop · ':''}${site.shortcut?'Shortcut · ':''}${site.reward} · Noise ${site.noise>0?'+':''}${site.noise}</small>
         ${site.cost?`<small class="risk1">${ready?'Uses':'Needs'} 1 ${site.cost}</small>`:''}</span>
         <span class="risk${i}">${chance}% hit<small>${loss?'−'+loss+' HP':'No hit'}</small>
         ${warning?'<small class="risk2">'+warning+'</small>':''}</span>`,i,'route',!ready)
-    }).join('')}</div>
-    <p>Moving leaves site items behind. Noise raises hit and encounter chances. Check exit risks before leaving. Medkits restore ${healing(r)} HP and stop bleeding.</p>
-    ${r.log.length?'<h2>Raid log</h2>'+r.log.map(line=>'<p>'+line+'</p>').join(''):''}
-    <p>${kitNames()} · $${kitValue(state)} at risk</p>
-    <div class="actions">${button('heal',fx.blocked?'Heal locked':'Heal ×'+kits,0,'',fx.blocked||!kits||r.hp===100&&!r.bleed)}
-    ${button('leave',r.bag.length?'Extract $'+haul(state):'Leave',0,'primary')}</div>`
+}
+function raid(r){
+  if(r.map.enemy)return battle(r)
+  const fx=effects(r)
+  if(r.ridge)return depot(r,fx)
+  const event=alertText(r)
+  const kits=r.bag.filter(item=>item.name==='Medkit').length
+  const loose=r.found.length+(r.offers?.length?1:0)
+  const log=r.log[0]||'Tap a linked site to preview a route.'
+  const weather=(state.night?'Night':'Day')+' · '+conditions[r.condition]+(r.scanned?' · Scanner':'')
+  const site=sectors[r.zone][r.map.at]
+  const nav=(i,title,sub)=>button('raidTab',title+'<small>'+sub+'</small>',i,tab===i?'active':'')
+  let body
+  if(tab===1){
+    body=`<div class="mapSheet packing"><div class="report">${log}</div>
+      ${lootPanel(r,fx)}${cachePanel(r,fx)}</div>`
+  }else if(tab===2){
+    body=`<div class="mapSheet"><h2>${zones[r.zone][0]} <small>${ranks[r.map.level]} · ${r.map.ammo} rounds</small></h2>
+      <p>${weather}</p>${briefing(r)}${jobList()}
+      ${r.zone===0&&!r.step?button('returnRidge','South Ridge · Scene',0,'route'):''}
+      <p>Tap a linked site, then tap its route to move. Moving leaves loose items behind. Pinch to zoom and drag to pan.</p>
+      <p>Patrols advance each move. Threat rises every 3 moves. Revisits add ${trained(r,'Backtrack')?4:10} risk points. Noise increases danger. Route odds include all risks.</p>
+      <p>Medkits restore ${healing(r)} HP and stop bleeding.</p>
+      <p>${kitNames()} · $${kitValue(state)} at risk</p>
+      ${button('rainSound',state.sound?'Sound on':'Muted')}
+      <h2>Raid log</h2>${r.log.map(line=>'<p>'+line+'</p>').join('')}</div>`
+  }else if(event){
+    body=`<div class="mapSheet"><div id="decision" class="decision alert ${r.event==='boss'?'boss':''}">
+      ${r.event==='boss'?arena(state,true):''}
+      <h2>⚠ ${event[0]}</h2><p>${event[1]}</p>
+      ${loose?'<small class="risk1">Moving leaves loose loot behind</small>':''}
+      ${choices(r).map((option,i)=>routeButton(r,option,i)).join('')}
+      </div><p>${log}</p>${briefing(r)}</div>`
+  }else{
+    body=`<div class="mapBody">${chart(state)}
+      <div class="mapSide">
+      <div class="mapExtra"><h2>Field report <small>${ranks[r.map.level]}</small></h2>
+        <p>${weather}</p>${briefing(r)}${jobList()}
+        ${r.log.length?'<h2>Last contact</h2><p>'+r.log.slice(0,2).join('<br>')+'</p>':''}</div>
+      <div class="mapRail"><div>${r.ops?'Patrol · '+sectors[r.zone][patrol(r)]+' → '+sectors[r.zone][patrol(r,1)]:site}
+      <small>${r.ops?.drop!=null?'Drop · '+(4-r.step)+' moves left · ':''}Threat ${threat(r)}/3 · ${r.map.ammo} rounds</small></div>
+      <div class="scaleBar"><button data-zoom="0.8" aria-label="Zoom out">−</button><button data-zoom="reset" aria-label="Reset map">100%</button><button data-zoom="1.25" aria-label="Zoom in">+</button></div></div>
+      <div id="routeCard" aria-live="polite"><p>${log}</p><small>${loose?'Open Loot to pack finds before moving':weather}</small></div></div></div>`
+  }
+  return `<section class="tactical"><div class="mapStatus">
+    <div><strong>${zones[r.zone][0]}</strong><small>${state.night?'Night':'Day'} · Move ${r.step} · ${site}</small></div>
+    <div><b class="${r.hp<=35?'risk2':'risk0'}">${r.hp} HP</b><small class="${r.bleed?'risk2':''}">${r.bleed?'Bleed −5 · ':''}Noise ${r.noise}/6</small></div></div>
+    ${body}
+    <div class="mapNav">${nav(0,event?'Event':'Map',event?'Pending':'Routes')}${nav(1,loose?'Loot · '+loose:'Pack',r.closed?'Open':r.offers?.length?'Case':r.found.length?'Collect':backpack(r).reduce((n,item)=>n+cells(item).length,0)+'/'+r.capacity)}
+    ${nav(2,'Intel',r.ops?.hunt?'Hunt':'Log')}
+    ${button('heal','Heal<small>'+(fx.blocked?'Locked':'×'+kits)+'</small>',0,'',fx.blocked||!kits||r.hp===100&&!r.bleed)}
+    ${button('leave','Leave<small>$'+haul(state)+'</small>',0,'leave')}</div></section>`
 }
 function stash(){
   const {reserved}=materials(state)
@@ -444,10 +451,19 @@ window.addEventListener('pageshow',syncAmbience)
 function render(){
   $('#cash').textContent='$'+state.cash
   $('#audio').textContent=state.sound?'Sound on':'Sound off'
+  unbind?.()
+  const packScroll=$('.packing')?.scrollTop
   const offset=$('.drawer')?.scrollTop
   $('main').innerHTML=state.raid?(leaving?extraction(state.raid):raid(state.raid)):selected!=null?loadout():result?debrief(state,result,button):page==='Skills'?training(state,button):screens[page]()
   if(offset&&$('.drawer')&&state.raid.drawer===4)$('.drawer').scrollTop=offset
   document.body.classList.toggle('inRidge',!!$('.ridge'))
+  document.body.classList.toggle('onMap',!!$('.tactical'))
+  if(packScroll&&$('.packing'))$('.packing').scrollTop=packScroll
+  unbind=bindChart($('main').querySelector('.tactical'),id=>{
+    const r=state.raid
+    $('#routeCard').innerHTML=routeButton(r,choices(r)[id],id)+(r.found.length||r.offers?.length?'<small class="risk1">Moving leaves loose loot behind</small>':'')
+    play('inspect',state.sound)
+  })
   weather()
   syncAmbience()
   if($('#operator'))$('#operator').textContent=[state.profile.name,state.operator.title].filter(Boolean).join(' · ')
@@ -474,16 +490,6 @@ document.addEventListener('click',async event=>{
   const target=event.target.closest('button')
   if(!target)return
   const {action,id}=target.dataset
-  if(action==='inspect'){
-    const route=document.querySelector('#decision [data-id="'+id+'"][data-action=search]')
-    route.scrollIntoView({block:'center'})
-    route.focus({preventScroll:true})
-    return
-  }
-  if(action==='jump'){
-    $('#decision').scrollIntoView({block:'center'})
-    return
-  }
   if(action==='search'){
     const site=choices(state.raid)[id]
     if(site.guarded&&!confirm('Engage '+hostile(state.raid).name+'? Loose loot will be left behind. You must fight or retreat before extracting.'))return
@@ -534,9 +540,12 @@ document.addEventListener('click',async event=>{
   const step=prior?.step
   const picked=action==='take'?state.raid.found[id]:action==='equip'?{name:gear[id][0]}:null
   const tier=picked?.tier||0
-  if(action==='ridge'){
+  if(action==='raidTab'){
+    tab=Number(id)
+  }else if(action==='ridge'){
     state.raid.drawer=Number(id)
   }else if(action==='tactical'||action==='returnRidge'){
+    tab=0
     state.raid.ridge=action==='returnRidge'
     state.raid.drawer=0
     scrollTo(0,0)
@@ -598,6 +607,7 @@ document.addEventListener('click',async event=>{
     if(result||action==='deploy')scrollTo(0,0)
   }
   const r=state.raid
+  if(!r||action==='deploy'||step!==r.step)tab=0
   if(r&&step!=null&&step!==r.step){
     r.container=r.found.length?([4,2].includes(r.map.at)?'Locker':[0,5,8].includes(r.map.at)?'Crate':'Duffel'):null
     r.closed=!!r.container
@@ -631,7 +641,7 @@ document.addEventListener('click',async event=>{
     $('.opened')?.classList.add('opening')
     reveal(play,state.sound)
   }
-  if(action==='tactical'&&state.raid.step===0)$('#decision').scrollIntoView()
+
   if(notification||['mount','unmount','theme','nickname'].includes(action))scrollTo(0,0)
   else if(['room','build','craft','repair'].includes(action))$('#station').scrollIntoView({block:'nearest'})
   if(action==='charge')$('.rooms').previousElementSibling.scrollIntoView({block:'nearest'})

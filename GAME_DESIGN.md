@@ -197,3 +197,11 @@ Each sector has a battlefield. Guards use a hooded scout, bounty targets use an 
 Guard combat presents each attack after it resolves. Single shot, burst and flank play one, three and two shots respectively. Surviving opponents duck into cover and return to their stance on the next turn. This reaction does not change their odds. The impact message reports actual health changes. Bosses retain their single encounter decision and item tactics. Their direct assault has a cinematic shot and does not consume guard ammunition.
 
 Save before playing an exchange. Ignore repeat inputs while it plays. Reduced motion skips flashes, recoil and posture changes. Sound follows the game mute setting.
+
+## V0.7.4 — Tactical Maps
+
+Each sector has nine markers anchored to its illustrated terrain. The first Pine Ridge scene still opens on deployment. Use Map to enter the tactical view. Tap an outlined site to preview its route and tap the route card to travel. Only the second action commits a move. An encounter temporarily replaces route selection until resolved. Leave remains available outside combat.
+
+The triangle marks the operator and checks mark prior visits. Bright links show available paths and blue dashes indicate a shortcut. Orange patrol dashes point from the current hazard to its next destination. Movement is turn-based even while the line animates. Night changes the terrain palette. Pinch or use the zoom buttons up to 300%, drag to pan and tap the percentage to reset. Zoom is local to the current map view.
+
+Pack switches to Loot when finds or a sealed case are waiting. Intel holds conditions, patrols, jobs and logs. Heal and Leave stay in the navigation bar. Large landscape tablets also show a field report beside the map. Tactical navigation does not change the save format or raid odds.

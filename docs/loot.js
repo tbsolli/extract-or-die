@@ -63,7 +63,7 @@ export function enableDrag(current,commit){
     return pos
   }
   function scroll(){
-    const pane=document.querySelector('.drawer')||document.scrollingElement
+    const pane=document.querySelector('.drawer,.packing')||document.scrollingElement
     const rect=pane===document.scrollingElement?{top:0,bottom:innerHeight-56}:pane.getBoundingClientRect()
     const speed=drag.y<rect.top+48?-7:drag.y>rect.bottom-48?7:0
     if(speed){pane.scrollTop+=speed;aim()}

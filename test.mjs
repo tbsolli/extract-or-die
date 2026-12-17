@@ -403,3 +403,76 @@ act(doomed,'deploy',0,()=>0)
 doomed.raid.bag=[{name:'Golden Skull',base:120,tier:2}]
 act(doomed,'extract',0,()=>0)
 assert.equal(doomed.stash[0].base,120)
+
+import {trade,contract,offer,request,discount,traders} from './docs/market.js'
+const client=fresh()
+delete client.market
+restore(client)
+client.cash=2000
+trade(client,'purchase',3)
+assert.equal(client.stash.length,0)
+trade(client,'purchase',1)
+trade(client,'purchase',1)
+assert.equal(client.stash.length,1)
+const premium=request(client,0).price
+trade(client,'supplyDeal',0)
+trade(client,'supplyDeal',0)
+assert.equal(client.stats.sales,premium)
+assert.equal(client.stash.length,0)
+trade(client,'accept',0)
+act(client,'deploy',0)
+trade(client,'purchase',0)
+client.raid.step=1
+act(client,'extract',1)
+assert.equal(client.market.cycle,0)
+assert.ok(offer(client,0,1).sold)
+act(client,'deploy',0)
+client.raid.step=3
+client.raid.bag=[{name:'Soap',base:30,tier:0}]
+act(client,'extract',0,()=>0)
+assert.equal(client.market.cycle,1)
+assert.equal(client.market.contacts[0].progress,0)
+assert.equal(offer(client,0,1).sold,false)
+assert.equal(request(client,0).name,'Tape')
+for(const name of ['Soap','Tape']){
+  act(client,'deploy',0)
+  client.raid.step=2
+  client.raid.bag=[{name,base:30,tier:0}]
+  act(client,'extract',1)
+}
+assert.equal(client.market.rewards,250)
+assert.equal(client.market.contacts[0].rep,1)
+assert.equal(client.stats.baseIncome,0)
+assert.equal(discount(99),20)
+const veteran=fresh()
+for(let n=0;n<4;n++){
+  for(const id of traders.keys()){
+    trade(veteran,'accept',id)
+    assert.equal(contract(veteran,id).index,n)
+    for(let repeat=0;repeat<3 && contract(veteran,id).active;repeat++){
+      act(veteran,'deploy',id===2&&n===0?0:id,()=>0)
+      veteran.raid.step=6
+      const names=[['Soap','Wire','Tape','Medkit'],['Medkit','Bolts','Fuel'],['Lens','Field Relay','Wire']][id]
+      veteran.raid.bag=[...names,'Iron seal'].map(name=>({name,tier:1,base:25}))
+      act(veteran,'extract',1)
+    }
+    assert.equal(veteran.market.contacts[id].rep,n+1)
+  }
+}
+assert.ok(earned(veteran).includes('Trusted supplier'))
+assert.equal(offer(veteran,0,3).locked,false)
+
+import {missionItem} from './docs/market.js'
+const tasks=fresh()
+trade(tasks,'accept',0)
+trade(tasks,'accept',1)
+act(tasks,'deploy',0)
+assert.ok(missionItem(tasks,{name:'Tape'}))
+assert.ok(missionItem(tasks,{name:'Wire'}))
+assert.equal(missionItem(tasks,{name:'Medkit',brought:true}),false)
+assert.equal(missionItem(tasks,{name:'Soap',brought:true}),false)
+assert.equal(missionItem(tasks,{name:'Sensor'}),false)
+assert.equal(offer(tasks,1,2).name,'Tools')
+tasks.raid.step=2
+act(tasks,'extract',1)
+assert.equal(offer(tasks,1,2).name,'Fuel')

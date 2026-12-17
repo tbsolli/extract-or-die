@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.3 — Traders and contracts
+
+- Added Doc, Forge and Echo with four recurring contracts each. Marked mission finds and added progress and rewards to raid results.
+- Added offline trading, rotating stock, premium requests, reputation discounts and unlocks.
+- Added contract earnings, spending, completion totals and the Trusted supplier achievement. Existing operator saves remain separate.
 ## V0.25 — Unique loot
 
 - Added sealed cases, five special items, five pair effects and a chance to uncover a gold and diamond jackpot.

@@ -31,9 +31,11 @@
 
 - **V0.7.3** Visual combat for guards, bounties and regional bosses.
 
+- **V0.7.4** Full-screen tactical maps, gesture controls and compact raid navigation.
+
 ## Next priorities
 
-- **V0.7.4–0.7.5** Illustrated tactical maps and a living Hideout.
+- **V0.7.5** A living Hideout.
 
 - Compare Manhunt survival rates, payouts and drop accessibility across sectors.
 

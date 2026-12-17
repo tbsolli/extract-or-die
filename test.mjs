@@ -798,3 +798,27 @@ import {arena,combatTurn,outcome} from './docs/combat.js'
   assert.equal(combatTurn(r,'search',0).retreat,true)
   assert.equal(combatTurn(r,'search',2).rounds,1)
 }
+
+// Every enabled marker addresses exactly one current route, including shortcuts.
+import {chart} from './docs/tactical.js'
+for(const zone of [0,1,2]){
+  const run=fresh()
+  run.sectors[zone].xp=25
+  act(run,'hunt')
+  act(run,'deploy',zone,()=>0)
+  run.night=true
+  for(let at=0;at<9;at++){
+    run.raid.map.at=at
+    const html=chart(run)
+    const markers=[...html.matchAll(/data-action="inspect" data-id="(-?\d+)" data-site="(\d+)" (disabled|aria-pressed)/g)]
+    assert.equal(markers.length,9)
+    assert.match(html,/terrainMap moon/)
+    assert.match(html,/class="march"/)
+    const routes=choices(run.raid)
+    assert.equal(markers.filter(m=>m[3]!=='disabled').length,routes.length)
+    for(const [,id,site,type] of markers){
+      if(type==='disabled')assert.equal(id,'-1')
+      else assert.equal(routes[id].to,Number(site))
+    }
+  }
+}

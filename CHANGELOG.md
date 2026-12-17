@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.7.4 — Tactical Maps
+
+- Replaced the scrolling route list with three illustrated maps, linked site previews, patrol forecasts, drop and target markers, and a night palette.
+- Added pinch zoom, panning, reset and button zoom. Put the pack, intel, healing and exits within reach of the map.
+- Added a landscape tablet field report. Kept route odds, rewards, encounters, saves and offline play intact.
+
 ## V0.7.3 — Visual Combat
 
 - Added three illustrated battlefields with distinct guard, bounty and boss appearances and two first-person weapon views.

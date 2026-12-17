@@ -195,15 +195,7 @@ progress{width:100%;height:7px;accent-color:var(--lime)}
 }
 .sectorLevel progress,.hostile{display:block;height:12px;margin:6px 0}
 .hostile{accent-color:#ee8861}
-.field{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,1fr);background:linear-gradient(#121712d9,#121712ed),var(--art) center/cover;border:1px solid #45503d;border-radius:7px}
-.field svg{position:absolute;width:100%;height:100%;z-index:-1}
-.node{margin:12px 6px;padding:3px 1px;min-height:54px;font-size:12px;color:#e6efca;border-color:#a5be6e;background:#293224}
-.node small{color:inherit;letter-spacing:0;font-size:10px;margin-top:3px}
-.node.here{color:#151c10;background:var(--lime);opacity:1}
-.node.guard{border-color:#ffae83;color:#ffc08d}
-.node:disabled:not(.here){color:#929a8e;background:#191c19;border-color:#393f36;opacity:1}
 #decision button:focus{outline:2px solid var(--lime)}
-.field+p{font-size:12px}
 .career{flex-wrap:wrap;align-items:center;border-color:#566347;background:linear-gradient(110deg,#2a3324,#151b15)}
 .career progress{margin-top:8px}
 .talent{gap:12px;align-items:center}
@@ -211,8 +203,7 @@ progress{width:100%;height:7px;accent-color:var(--lime)}
 .talent small{font-size:12px;text-transform:none;font-weight:400}
 .dispatch{padding:10px 12px;margin:8px 0;border-left:3px solid #e8a264;background:#21251f;font:13px/1.55 monospace;overflow-wrap:anywhere}
 .dispatch b{color:#ffd5ac}
-.field .node.patrol,.field .node.patrol:disabled:not(.here){border-color:#e58356;color:#ffbd99;background:#39271d}
-.dispatch .supply,.field .node.supply,.field .node.supply:disabled:not(.here){color:#9be1f5;border-color:#79baca;background:#182c32}
+.dispatch .supply{color:#9be1f5;border-color:#79baca;background:#182c32}
 .art.sprite{mix-blend-mode:screen;filter:none}
 .found button,.tile{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .found .sprite{width:100%;height:68px}

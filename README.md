@@ -19,3 +19,4 @@ After merging, select Settings → Pages → Deploy from a branch → main → /
 5. Close and reopen in airplane mode. Check cash and upgrades. Test portrait layouts on both phone and tablet. Vibration depends on browser support.
 
 See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md).
+6. Reach the hidden site after four or five moves. Check item costs and cancellation. Reach the boss after six or seven moves. Extract with a trophy and verify the Hideout record after selling and reloading.

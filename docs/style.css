@@ -131,3 +131,12 @@ article span{margin-left:auto}
 .part b{margin-left:auto;font:700 14px monospace}
 .facility button{width:100%;margin-top:8px}
 .grid .needed{color:var(--lime);font-weight:900;letter-spacing:1px}
+.intel{display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid #80633d;border-radius:6px;background:linear-gradient(115deg,#403222,#201f17);color:#ffce8e;width:100%;margin:10px 0;text-align:left;font-size:14px}
+.intel small,.decision .risk1{color:#f6c27f}
+.intel>small{margin-left:auto}
+.intel .art{width:40px;height:36px}
+.decision .risk2{color:#ff9681}
+.decision .route>span:first-child{min-width:0}
+.decision.boss{border-color:#ce6044;background:linear-gradient(100deg,#43261b,transparent);padding:1px 7px 4px}
+.earned{color:var(--lime)}
+.part:not(.earned) .art:has(+div){filter:grayscale(1);opacity:.6}

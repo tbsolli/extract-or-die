@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.22 — Unpredictable Raids
+
+- Added airdrops, supply convoys, wounded scouts and a secret site in every zone.
+- Added three regional bosses, consumable tactics, hit warnings and illustrated trophies. Record trophies in Hideout by extracting alive.
+- Preserved existing encounter IDs, inventories and upgrades.
+
 ## V0.21.1 — Hideout materials
 
 - Added a fourth level to all three facilities and material costs from level two. Existing progress is retained.

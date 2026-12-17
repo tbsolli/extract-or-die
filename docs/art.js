@@ -28,6 +28,10 @@ const gun=(wood,stock)=>shape('M5 39l24-6v12L6 56Z',stock)+box(24,31,40,14,'blac
 const lens=disc(50,44,32,'black')+disc(50,44,26,'steel')+disc(50,44,22,'black')+
   disc(50,44,17,'glass')+disc(45,39,5,'#cbf5ec')
 const icons={
+  'Wolf pin':disc(50,43,34,'brass')+disc(50,43,29,'black')+shape('M26 20L43 30H57L74 20 69 51 50 68 31 51Z','steel')+line('M34 40l10 6M66 40L56 46M45 55h10','#171916',4),
+  'Iron seal':shape('M11 25L50 5 89 25V61L50 81 11 61Z','steel')+disc(50,43,27,'red')+line('M33 26h34M50 26v34M33 60h34','#f8cf99',7),
+  Cipher:box(11,14,78,58,'black',7)+box(18,20,64,45,'olive')+repeat(8,i=>line('M'+(26+i*7)+' 61v12','#f5cf68',4))+box(33,26,34,29,'brass')+line('M57 34H43v13h14','#493111',4),
+
   Bolts:repeat(3,i=>`<g transform="translate(${i*22} ${i%2*9})">`+
     box(23,22,10,43,'steel')+repeat(8,j=>line('M23 '+(34+j*4)+'l10 -2','#465153'))+
     box(17,15,22,13,'steel')+'</g>'),

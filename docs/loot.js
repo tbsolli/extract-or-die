@@ -19,8 +19,8 @@ export function soundFor(item){
   if(['Makarov','MP5','AK-74','M4A1'].includes(item.name))return 'weapon'
   return 'metal'
 }
-export function reveal(play,sound){
-  const items=document.querySelectorAll('.found button')
+export function reveal(play,sound,count){
+  const items=[...document.querySelectorAll('.found button')].slice(0,count)
   if(!items.length)return
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
   items.forEach((el,i)=>{
@@ -50,8 +50,8 @@ export function enableDrag(current,commit){
     ghost.style.left=x+'px'
     ghost.style.top=y+'px'
     const target=document.elementFromPoint(x,y)
-    if(source==='edit'&&target?.closest('.found,.opened')){
-      target.closest('.found,.opened').classList.add('landing')
+    if(source==='edit'&&target?.closest('.found,.opened,.siteSearch')){
+      target.closest('.found,.opened,.siteSearch').classList.add('landing')
       return 'drop'
     }
     if(isKey(item)&&target?.closest('.board,.keyslot')){

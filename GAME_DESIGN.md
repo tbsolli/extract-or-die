@@ -223,3 +223,12 @@ Container backdrops follow the current map site across all three sectors. Rare a
 A successful Manhunt awards a permanent sector patch. Bronze requires defeating the target and extracting alive after at least four moves. Carry the Black tag through extraction for silver. For gold, also deploy at night and reach the supply drop by move four. Visiting the drop counts even if its loot is left behind. Any successful exit counts, including an emergency sale. The cash bonus remains $900 regardless of grade.
 
 Intel tracks objectives. The confirmation dialog previews the outcome if the player survives. Each sector displays its highest grade in Hideout / Display. Gold in all sectors unlocks the Night hunter achievement. Per-sector attempts, wins and gold completions count settled Manhunts from V0.7.7 onward, including immediate exits as failed attempts. Older saves retain lifetime completions without inferred grades.
+
+## Living Raids — Site searches
+
+Each arrival with loot stages three points on the site panorama. Their roles shuffle on arrival. Tap a marker or its matching button. Searches never advance moves, patrols or bleeding. The green point contains the complete original roll including objective items, cases and jackpots. Extra searches are optional and never consume a key. All revealed items share one loose pool until the next move. Search order, contents, noise and progress persist offline.
+
+- The +1 point has a 30% chance of being empty when searched. A successful search has a 10% chance of a rare item.
+- The +2 point has a 12% chance to become a blue hidden cache with guaranteed rare or legendary loot. Otherwise it has a 20% chance of being empty when searched and a 60% chance of a rare item on success.
+- Each ordinary side point has an independent 18% chance to start visibly looted. These cannot be searched. An empty search still costs noise. Searches that would exceed six noise are blocked. Night and condition multipliers apply to side loot.
+- Stats count paid searches, including empty results, and opened hidden caches. Extraction is required to keep unsecured finds.

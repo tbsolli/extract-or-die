@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.8.0 — Living Raids · Site searches
+
+- Explore three interactive points in each of 27 locations. Green searches preserve the original loot. Extra searches trade noise for a chance at more items.
+- Add picked-over spots, hidden caches, search statistics and warnings before abandoning a free search. Save the entire layout offline. Older raids keep their original container until the next move.
+
 ## V0.7.7 — Manhunt patches
 
 - Earn permanent sector patches, compare Manhunt completion rates and unlock Night hunter by earning gold in all three sectors.

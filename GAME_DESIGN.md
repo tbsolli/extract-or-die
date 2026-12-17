@@ -14,7 +14,7 @@ Single-player mobile extraction roguelite inspired by Escape from Tarkov, Balatr
 
 Start with 100 HP. Choose a field pack, car wreck, medic tent, arms crate or vault from three rotating offers. A vault guarantees a rare or better item. Noise ranges from zero to six and adds six percentage points per level to the hit chance. Each route shows its final hit chance and damage before selection. A hit has a 40% chance to cause bleeding. Bleeding costs five HP on each subsequent move, even when hiding. Packing and healing take no move. Consume a packed medkit to recover up to 40 HP and stop bleeding.
 
-After two moves, face a patrol, tripwire or sniper. Retreat quietly for no loot, take a moderate risk or push for a guaranteed rare or better item. Further encounters roll after ordinary searches at 18% plus six percentage points per noise level. At zero HP the raid ends.
+After two moves, a patrol, tripwire, sniper, airdrop, convoy or wounded scout appears. After the boss window, further events roll after ordinary searches at 18% plus six percentage points per noise level. At zero HP the raid ends.
 
 Each search replaces the site with three finds on survival. Higher-risk zones and deeper searches increase the chance of uncommon, rare and legendary items over common goods. Risk caps at 95%. The free backpack holds 12 cells. Swap freely with the current site. Only packed items can be extracted. Death loses unsecured items. Exit costs depend on the route.
 
@@ -59,3 +59,17 @@ Level one is cash only. Upgrades consume the cheapest required copies in the sta
 | Safe box | 2 Tape | 3 Tape, 1 Sensor | 4 Tape, 2 Battery, 2 Sensor |
 
 The Hideout tag on site means the combined stash and backpack still lack that item for upcoming upgrades. Sell surplus reserves the combined requirements of the next level of each facility. Individual sales of reserved materials require confirmation. Emergency evacuation still sells all carried materials.
+
+## V0.22 — Unpredictable Raids
+
+The first encounter is equally likely to be any of six events. An airdrop offers a Medkit or a Vault key and rare loot. Pick Tools or Fuel and rare loot at a convoy. Spend a packed Medkit to help a wounded scout for a key or risk a hit to take the radio.
+
+A hidden site appears after move four (65%) or five. Spend a Vault key for quiet entry and bonus rare loot or force the lock at a risk. A boss appears after move six if available and noise is at least three, otherwise on a 50% roll or after move seven. Resolving another event always takes priority. You can leave or retreat. Bleeding still applies to retreat.
+
+| Zone | Hidden site | Cache | Boss | Consumed for safer tactic | Trophy | Base value |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pine Ridge | Root cellar | Radio | The Ranger | Lens | Wolf pin | $650 |
+| Iron Works | Furnace locker | Fuel | The Foreman | Tools | Iron seal | $900 |
+| Relay Station | Signal vault | Sensor | The Operator | Radio | Cipher | $1,200 |
+
+Survive either combat choice to reveal a trophy. Pack it and extract alive to complete the permanent Hideout entry, including via emergency sale. Safe box recovery after death does not count. Existing saves start with an empty collection.

@@ -184,3 +184,53 @@ assert.equal(materials(stock).reserved.size,4)
 act(stock,'bulk')
 assert.equal(stock.cash,100)
 assert.equal(stock.stash.length,4)
+
+import {region} from './docs/events.js'
+for(const zone of [0,1,2]){
+  for(const roll of [.4,.99]){
+    const run=fresh()
+    act(run,'deploy',zone,()=>0)
+    const r=run.raid
+    const z=region(r)
+    const advance=(i=0)=>act(run,'search',i,()=>.99)
+    advance()
+    advance()
+    assert.equal(r.event,2)
+    advance()
+    act(run,'search',0,()=>roll)
+    if(!r.event)advance()
+    assert.equal(r.event,'secret')
+    const snapshot=structuredClone(run)
+    advance(1)
+    assert.deepEqual(run,snapshot)
+    r.bag.push({name:'Vault key',tier:3,base:315})
+    advance(1)
+    assert.equal(r.bag.length,0)
+    assert.equal(r.found[0].name,z.cache)
+    while(r.step<7&&!r.event)advance()
+    assert.equal(r.event,'boss')
+    assert.equal(restore(structuredClone(run)).raid.event,'boss')
+    r.found=[{name:z.item,tier:2,base:110}]
+    act(run,'take',0)
+    advance(1)
+    assert.equal(r.bag.length,0)
+    assert.equal(r.found[0].name,z.trophy)
+    act(run,'take',0)
+    const failure=structuredClone(run)
+    failure.raid.hp=1
+    act(failure,'extract',0,()=>0)
+    assert.deepEqual(failure.trophies,[])
+    act(run,'extract',0,()=>.99)
+    act(run,'bulk')
+    assert.deepEqual(run.trophies,[z.trophy])
+  }
+}
+for(const [event,id,reward] of [['convoy',2,'Fuel'],['drop',2,'Vault key'],['stranger',1,'Vault key']]){
+  const run=fresh()
+  act(run,'deploy',0)
+  run.raid.event=event
+  if(event==='stranger')run.raid.bag.push({name:'Medkit'})
+  act(run,'search',id,()=>.99)
+  assert.equal(run.raid.found[0].name,reward)
+  assert.equal(run.raid.bag.length,0)
+}

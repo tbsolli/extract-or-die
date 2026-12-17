@@ -1,3 +1,4 @@
+import {available,region} from './events.js'
 import {cells,size,move,fits} from './grid.js'
 import {installArt,art} from './art.js'
 import {play} from './audio.js'
@@ -17,7 +18,7 @@ const button=(action,label,id=0,style='',disabled=false)=>
 
 function lobby(){
   return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p>
-    <h2>Select raid location <small>V0.21.1</small></h2>`+
+    <h2>Select raid location <small>V0.22</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1}</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -28,8 +29,10 @@ function kitNames(){
   return Object.values(state.kit).map(id=>gear[id][0]).join(' · ')||'Free kit'
 }
 function loadout(){
+  const z=region({zone:selected})
   return `<h1>${zones[selected][0]}</h1>
     <p>Buy once and reuse until lost. Death destroys equipped gear. Stored gear stays safe.</p>
+    <div class="intel">${art(z.trophy)}<div><small>Boss · ${z.boss}</small>Boss tactic · Save ${z.item}</div></div>
     <h2>Loadout <small>$${kitValue(state)} at risk</small></h2>
     ${gear.map(([name,cost,slot,power],id)=>{
       const owned=state.owned.includes(id)
@@ -87,6 +90,7 @@ function inventory(r,pack){
 }
 function raid(r){
   const {demand}=materials(state)
+  const counter=region(r).item
   const pack=backpack(r)
   for(const item of pack)demand.set(item.name,(demand.get(item.name)||0)-1)
   const keys=r.bag.filter(isKey)
@@ -100,21 +104,31 @@ function raid(r){
     <small class="${r.bleed?'risk2':''}">${status}</small></section>
     <small class="weather">${state.night?'Night ×2':'Day'} / ${conditions[r.condition]}</small>
     <div class="report"  role="status">${r.log[0]||'Choose a site below. Pack loot before moving.'}</div>
+    ${event?`<button class="intel" data-action="jump">${r.event==='boss'?art(region(r).trophy):'⚠'} ${event[0]} <small>Choices ↓</small></button>`:''}
     <h2>On site <small>${blocked?'Dimmed · No space':'Tap to collect'}</small></h2>
     <div class="grid found">${r.found.map((item,i)=>button('take',
     `<small>${tiers[item.tier]} · ${isKey(item)?'Key':size(item,false).join('×')}</small>
-    ${art(item.name)}${item.name} $${value(state,item)}${demand.get(item.name)>0?'<small class=needed>Hideout</small>':''}`,i,'t'+item.tier,!canTake(r,item))).join('')||
+    ${art(item.name)}${item.name} $${value(state,item)}${item.name===counter&&r.step<=7&&!r.trophy?'<small class=needed>Boss tactic</small>':demand.get(item.name)>0?'<small class=needed>Hideout</small>':''}`,i,'t'+item.tier,!canTake(r,item))).join('')||
     '<p>No loose items</p>'}</div>
     ${inventory(r,pack)}
     ${button('drop',`
       <span>Key slot · ${keys.length?'Vault key ×'+keys.length:'Empty'}</span>
       <small>${keys.length?'Drop one · $'+total(state,keys):'Vault keys'}</small>`,
       r.bag.findIndex(isKey),'keyslot',!keys.length)}
-    <div class="decision ${event?'alert':''}">
+    <div id="decision" class="decision ${event?'alert':''} ${r.event==='boss'?'boss':''}">
     ${event?`<h2>⚠ ${event[0]}</h2><p>${event[1]}</p>`:'<h2>Explore <small>Choose a site</small></h2>'}
-    ${choices(r).map((site,i)=>button('search',`
-      <span>${site.name}<small>${site.reward} · Noise ${site.noise>0?'+':''}${site.noise}</small></span>
-      <span class="risk${i}">${risk(state,site)}% hit<small>${site.damage?'−'+damage(state,site.damage+10)+' HP':'No hit'}</small></span>`,i,'route')).join('')}</div>
+    ${r.bleed?'<p class="risk2">Bleeding costs 5 HP even if you avoid a hit.</p>':''}
+    ${choices(r).map((site,i)=>{
+      const ready=available(r,site)
+      const loss=site.damage?damage(state,site.damage+10):0
+      const chance=risk(state,site)
+      const warning=r.bleed&&r.hp<=5?'Fatal bleed':chance&&loss+(r.bleed?5:0)>=r.hp?'Fatal if hit':''
+      return button('search',`
+        <span>${site.name}<small>${site.reward} · Noise ${site.noise>0?'+':''}${site.noise}</small>
+        ${site.cost?`<small class="risk1">${ready?'Uses':'Needs'} 1 ${site.cost}</small>`:''}</span>
+        <span class="risk${i}">${chance}% hit<small>${loss?'−'+loss+' HP':'No hit'}</small>
+        ${warning?'<small class="risk2">'+warning+'</small>':''}</span>`,i,'route',!ready)
+    }).join('')}</div>
     <p>Moving leaves site items behind. Noise raises hit and encounter chances. Check exit risks before leaving. Medkits restore 40 HP and stop bleeding.</p>
     ${r.log.length?'<h2>Raid log</h2>'+r.log.map(line=>'<p>'+line+'</p>').join(''):''}
     <p>${kitNames()} · $${kitValue(state)} at risk</p>
@@ -130,7 +144,13 @@ function stash(){
     ${button('sell','Sell $'+value(state,item),i)}</article>`).join('')
 }
 function hideout(){
-  return '<h1>Hideout</h1><p>Upgrades consume the listed items from your stash, cheapest first. Sell surplus keeps materials for each next upgrade.</p>'+upgrades.map(([name,desc],i)=>{
+  const cabinet=zones.map(([name],zone)=>{
+    const z=region({zone})
+    const earned=state.trophies.includes(z.trophy)
+    return `<div class="part ${earned?'earned':''}">${art(z.trophy)}<div>${z.trophy}<small>${name}</small></div><b>${earned?'Secured':z.boss}</b></div>`
+  }).join('')
+  return `<h1>Hideout</h1><h2>Boss trophies · ${state.trophies.length}/3</h2>${cabinet}
+    <p>Extract alive with a trophy to record it permanently. You can sell it afterwards.</p><h2>Facilities</h2>`+'<p>Upgrades consume the listed items from your stash, cheapest first. Sell surplus keeps materials for each next upgrade.</p>'+upgrades.map(([name,desc],i)=>{
     const level=state.levels[i],max=recipes[i].length
     return `<article class="facility"><div>${name} · ${level}/${max}<p>${desc}</p>
       ${requirements(state,i).map(({name,count,items})=>`<div class="part">${art(name)}${name}<b class="${items.length===count?'risk0':'risk1'}">${items.length}/${count}</b></div>`).join('')}
@@ -140,6 +160,7 @@ function hideout(){
 function summary(){
   return `<h1>${result.survived?'Extracted':'Raid failed'}</h1>
     <p>${result.route}</p>
+    ${result.trophy?`<div class="intel">${art(result.trophy)}${result.trophy} · ${result.collected?'Recorded':'Not recorded'}</div>`:''}
     ${result.lostGear.length?'<p class="risk2">Lost: '+result.lostGear.map(i=>gear[i][0]).join(', ')+'</p>':''}
     <p>${result.step} moves · ${result.hp} HP · ${result.lost} items lost</p>
     <p>${result.record?"New record! ":""}Best extraction · $${state.best}</p><h2>${result.payout==null?'Secured':'Sold for $'+result.payout+' · Value'} · $${total(state,result.kept)}</h2>
@@ -164,6 +185,14 @@ document.addEventListener('click',event=>{
   const target=event.target.closest('button')
   if(!target)return
   const {action,id}=target.dataset
+  if(action==='jump'){
+    $('#decision').scrollIntoView({block:'center'})
+    return
+  }
+  if(action==='search'){
+    const site=choices(state.raid)[id]
+    if(site.cost&&!confirm('Use one '+site.cost+' for '+site.name+'? This consumes the item.'))return
+  }
   const dialog=$('dialog')
   if(action==='review'){
     const r=state.raid

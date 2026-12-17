@@ -207,3 +207,7 @@ The triangle marks the operator and checks mark prior visits. Bright links show 
 Pack switches to Loot when finds or a sealed case are waiting. Intel holds conditions, patrols, jobs and logs. Heal and Leave stay in the navigation bar. Large landscape tablets also show a field report beside the map. Tactical navigation does not change the save format or raid odds.
 
 After a move with loot, the tactical view opens Loot automatically. Containers stay closed until opened by the player. Pending encounters remain under Event. Previewing a route or retreating without finds does not open Loot.
+
+## Living Hideout
+
+Rooms shows eight stations in a two-column cutaway, switching to four columns on wide screens. Dim rooms are plans. An arrow marks an affordable build or upgrade with all parts available. Open a room to inspect requirements or jump to a missing prerequisite. A paused producer links to the generator. The Workbench keeps running without power. Upgrades and Display keep permanent bonuses and collectibles accessible without scrolling through stations.

@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.7.5 — Living Hideout
+
+- Open any of eight illustrated rooms to build, upgrade or manage production. Follow links to prerequisite rooms or the generator.
+- Separate Rooms, Upgrades and Display to reduce scrolling. Cache the bunker for offline play. Existing saves and raid rules are unchanged.
+
 ## V0.7.4.1 — Automatic Loot tab
 
 - Show Loot immediately after a completed move with finds. Previews stay on the map and pending encounters remain accessible through Event.

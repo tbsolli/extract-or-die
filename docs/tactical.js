@@ -20,7 +20,7 @@ export function chart(s){
     const kind=here?'here':hazard?'danger':drop?'supply':guarded?'guard':site?'near':''
     return `<button style="left:${x}%;top:${y}%" class="poi ${kind}" data-action="inspect" data-id="${idx}" data-site="${i}" ${site?'aria-pressed="false"':'disabled'}>
       <i>${here?'▲':guarded?'◆':drop?'▣':hazard?'!':'●'}</i>
-      <span>${name}${tag||site?`<small>${tag||risk(s,site)+'% hit'}</small>`:''}</span></button>`
+      <span>${name}${tag||site?`<small>${tag||risk(s,site)+'% risk'}</small>`:''}</span></button>`
   }).join('')
   return `<div class="viewport"><div class="terrainMap ${s.night?'moon':''}" style="--sector:${r.zone*50}%">
     <svg width="100%" height="100%" aria-hidden="true">${path}

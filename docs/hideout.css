@@ -54,3 +54,8 @@
  .constructed .cutaway:before{animation:commission .65s ease-out}
  @keyframes commission{from{opacity:.3;transform:scale(1.08)}40%{filter:brightness(1.6)}}
 }
+.mastered{box-shadow:inset 0 0 0 2px #e5bf6c}
+.mastered .roomBadge{color:#ffdc84;border:1px solid #ba944d}
+.mastered .levelLights{background:#ffda7d}
+.history b{background:#10130fea;padding:2px 4px;border-radius:3px}
+.history .cutaway:after{background:none}

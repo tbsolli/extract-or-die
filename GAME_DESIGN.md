@@ -214,7 +214,7 @@ Rooms shows eight stations in a two-column cutaway, switching to four columns on
 
 ## Visual progression and loot
 
-Generator, Storage and Bitcoin Farm use the original room at levels 1–3. The interior changes at levels 4, 7 and 10. A ten-segment light strip tracks individual upgrades. Build history shows unlocked designs from level 4 onward, derived from saved levels. No extra purchases or save migration are needed.
+Generator, Storage and Bitcoin Farm each have ten different interiors. Every upgrade replaces the equipment. Level 10 adds a gold MAX badge. A ten-segment light strip tracks individual upgrades. Build history shows unlocked designs from level 2 onward, derived from saved levels. No extra purchases or save migration are needed.
 
 Container backdrops follow the current map site across all three sectors. Rare and legendary reveals use separate sound cues and a short glint. Reduced motion suppresses the reveal sequence. The pack meter counts occupied cells, excluding keys. The existing movement, loot odds and economy stay unchanged.
 
@@ -232,3 +232,7 @@ Each arrival with loot stages three points on the site panorama. Their roles shu
 - The +2 point has a 12% chance to become a blue hidden cache with guaranteed rare or legendary loot. Otherwise it has a 20% chance of being empty when searched and a 60% chance of a rare item on success.
 - Each ordinary side point has an independent 18% chance to start visibly looted. These cannot be searched. An empty search still costs noise. Searches that would exceed six noise are blocked. Night and condition multipliers apply to side loot.
 - Stats count paid searches, including empty results, and opened hidden caches. Extraction is required to keep unsecured finds.
+
+## Raid language
+
+Use risk for the chance the player gets hit. Show damage separately and color route risk by percentage. Intel explains bleeding and extraction. Attack patrol is a player action. Forest trail shows the enemy attack probability and the outcome of one hit using current health, armor and bleeding.

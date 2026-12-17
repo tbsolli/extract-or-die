@@ -1,12 +1,12 @@
-import {fresh,zones,tiers,upgrades,price,value,total,risk,act} from './game.js'
+import {restore,choices,alertText,fresh,zones,tiers,upgrades,price,value,total,risk,act} from './game.js'
 
 const $=selector=>document.querySelector(selector)
 const key='eod-v1'
 let state=fresh(), page='Raid', result, audio
 const warn=()=> $('aside').textContent='Storage unavailable. Progress may be lost.'
-try {state=JSON.parse(localStorage.getItem(key))||fresh()} catch {warn()}
+try {state=restore(JSON.parse(localStorage.getItem(key))||fresh())} catch {warn()}
 
-function feedback(low){
+function feedback(low,tier){
   try{
     navigator.vibrate?.(low?120:12)
     if(!state.sound)return
@@ -14,7 +14,7 @@ function feedback(low){
     audio.resume()
     const tone=audio.createOscillator(), gain=audio.createGain()
     const t=audio.currentTime
-    tone.frequency.value=low?155:540
+    tone.frequency.value=low?155:440+110*(tier??0)
     tone.frequency.exponentialRampToValueAtTime(low?38:880,t+.1)
     gain.gain.value=.08
     gain.gain.exponentialRampToValueAtTime(.001,t+(low?.5:.14))
@@ -28,7 +28,7 @@ const button=(action,label,id=0,style='',disabled=false)=>
 
 function lobby(){
   return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p>
-    <h2>Select raid location <small>01 — 03</small></h2>`+
+    <h2>Select raid location <small>V0.15</small></h2>`+
     zones.map(([name,label,start],i)=>button('deploy',`
     <small>SECTOR 0${i+1}</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -37,18 +37,30 @@ function lobby(){
 
 function raid(r){
   const full=r.bag.length===8
-  return `<section class="zone z${r.zone}"><small>SEARCHES / ${r.step}</small>
-    <strong>${zones[r.zone][0]}</strong></section>
+  const event=alertText(r)
+  const kits=r.bag.filter(item=>item.name==='Medkit').length
+  const status=r.bleed?'Bleeding · −5 HP per move':'Stable'
+  return `<section class="zone z${r.zone}"><small>MOVE ${r.step} / ${zones[r.zone][0]}</small>
+    <div class="vitals ${r.hp<=35?'critical':''}">+ ${r.hp} HP <span class="signal">Noise ${r.noise}/6</span></div>
+    <div class="meter"><div style="width:${r.hp}%"></div></div>
+    <small class="${r.bleed?'risk2':''}">${status}</small></section>
+    <div class="report" role="status">${r.log[0]||'Choose a site below. Pack loot before moving.'}</div>
     <h2>On site <small>${full?'Pack full · Drop to swap':'Tap to pack'}</small></h2>
     <div class="grid found">${r.found.map((item,i)=>button('take',
     `<small>${tiers[item.tier]}</small>${item.name}<br>$${value(state,item)}`,i,'t'+item.tier,full)).join('')||
-    `<p>${r.step?'Site cleared.':'Search for loot. Extract to keep it.'}</p>`}</div>
+    '<p>No loose items</p>'}</div>
     <h2>Backpack ${r.bag.length}/8 <small>Tap to drop · $${total(state,r.bag)}</small></h2>
     <div class="grid">${Array.from({length:8},(_,i)=>r.bag[i]?button('drop',
     r.bag[i].name+'<br>$'+value(state,r.bag[i]),i,'t'+r.bag[i].tier):'<div>+</div>').join('')}</div>
-    <p>Searching leaves site items behind. Death costs your pack except the top ${state.levels[2]} items.</p>
-    <div class="actions">${button('extract',r.bag.length?'Extract':'Leave')}
-    ${button('search','Search · '+risk(state)+'% death',0,'primary')}</div>`
+    <div class="decision ${event?'alert':''}">
+    ${event?`<h2>⚠ ${event[0]}</h2><p>${event[1]}</p>`:'<h2>Explore <small>Choose a site</small></h2>'}
+    ${choices(r).map((site,i)=>button('search',`
+      <span>${site.name}<small>${site.reward} · Noise ${site.noise>0?'+':''}${site.noise}</small></span>
+      <span class="risk${i}">${risk(state,site)}% hit<small>${site.damage?'−'+site.damage+' HP':'No hit'}</small></span>`,i,'route')).join('')}</div>
+    <p>Moving leaves site items behind. Noise raises hit and encounter chances. Extract safely at any time. Medkits restore 40 HP and stop bleeding.</p>
+    ${r.log.length?'<h2>Raid log</h2>'+r.log.map(line=>'<p>'+line+'</p>').join(''):''}
+    <div class="actions">${button('heal','Heal ×'+kits,0,'',!kits||r.hp===100&&!r.bleed)}
+    ${button('extract',r.bag.length?'Extract $'+total(state,r.bag):'Leave',0,'primary')}</div>`
 }
 function stash(){
   return `<h1>Stash</h1><p>${state.stash.length} items secured</p>`+
@@ -65,8 +77,8 @@ function hideout(){
 }
 function summary(){
   return `<h1>${result.survived?'Extracted':'Raid failed'}</h1>
-    <p>${result.step} searches · ${result.lost} items lost</p>
-    <h2>Secured · $${total(state,result.kept)}</h2>
+    <p>${result.step} moves · ${result.hp} HP · ${result.lost} items lost</p>
+    <p>${result.record?"New record! ":""}Best extraction · $${state.best}</p><h2>Secured · $${total(state,result.kept)}</h2>
     ${result.kept.map(item=>`<article class="t${item.tier}">${item.name} <span>$${value(state,item)}</span></article>`).join('')}
     ${button('Raid','New raid',0,'primary')}`
 }
@@ -81,6 +93,8 @@ document.addEventListener('click',event=>{
   const target=event.target.closest('button')
   if(!target)return
   const {action,id}=target.dataset
+  const hp=state.raid?.hp
+  const tier=action==='take'?state.raid.found[id].tier:0
   if(target.id==='audio')state.sound=!state.sound
   else if(action in screens){
     result=null
@@ -91,8 +105,13 @@ document.addEventListener('click',event=>{
     if(result||action==='deploy')scrollTo(0,0)
   }
   try{localStorage.setItem(key,JSON.stringify(state))}catch{warn()}
-  feedback(result&&!result.survived)
+  const hit=state.raid?.hp<hp || result&&!result.survived
+  feedback(hit,tier)
   render()
+  if(action==='search'&&state.raid){
+    $('main').className=hit?'reveal hit':'reveal'
+    scrollTo(0,0)
+  }else $('main').className=''
 })
 render()
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{

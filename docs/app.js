@@ -1,3 +1,4 @@
+import {bunker,roomDetail} from './hideout.js'
 import {chart,bindChart} from './tactical.js'
 import {arena,combatTurn,exchange} from './combat.js'
 import {debrief,countHaul} from './debrief.js'
@@ -14,7 +15,7 @@ import {effects,relics} from './relics.js'
 import {haul} from './game.js'
 import {earned,medals} from './stats.js'
 import {report,profile,showcase,shareText,callSign} from './report.js'
-import {rooms,plans,project,canConstruct,count,capacity,enough,supplyNames,parts} from './base.js'
+import {rooms,plans,project,count,capacity,enough,supplyNames,parts} from './base.js'
 import {available,region} from './events.js'
 import {cells,size,move,fits} from './grid.js'
 import {installArt,art} from './art.js'
@@ -94,7 +95,8 @@ function changeSlot(id,next){
   active=id
   state=next
   result=null
-  roomId=0
+  roomId=null
+  baseTab=0
   scrollTo(0,0)
 }
 const button=(action,label,id=0,style='',disabled=false)=>
@@ -141,7 +143,7 @@ function lobby(){
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.7.4.1</small></h2>`+
+    <h2>Select raid location <small>V0.7.5</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -384,7 +386,7 @@ function stash(){
     state.stash.map((item,i)=>`<article class="t${item.tier}">${art(item.name)}<div><small>${reserved.has(item)?'Hideout':tiers[item.tier]}</small>${item.name}</div>
     ${button('sell','Sell $'+value(state,item),i)}</article>`).join('')
 }
-let roomId=0
+let roomId=null,baseTab=0
 function partsList(recipe){
   return Object.entries(recipe).map(([name,n])=>{
     const have=count(state,name)
@@ -406,40 +408,31 @@ function station(id){
   if(id===2)return `<b>Next Medkit · ${b.medical}/3 powered raids</b>`
   if(id===3)return `<b>${state.stash.length}/${capacity(state)} stash slots used</b>`
   if(id===4)return b.broken==null?'No gun awaiting repair':button('repair','Restore '+gear[b.broken][0]+' · 1 Repair Kit',0,'route',!count(state,'Repair Kit'))
-  if(id===5)return 'Next raid · '+conditions[b.forecast]
+  if(id===5)return 'Next raid · '+(conditions[b.forecast]??'Awaiting forecast')
   if(id===6)return '$'+120*b.levels[6]+' per powered raid'
   return '$'+60*state.trophies.length+' per successful raid'
 }
-function baseView(){
-  const b=state.base
-  const room=rooms[roomId],p=project(state,roomId)
-  const tiles=rooms.map(({name,icon},i)=>button('room',
-    `${art(icon)}<span>${name}<small>${b.levels[i]?'Level '+b.levels[i]:project(state,i)?.required?'Locked':'Unbuilt'}</small></span>`,
-    i,'room '+(i===roomId?'active':''))).join('')
-  return `<div class="intel">⚡ ${b.power} power <small>${b.job?plans[b.job.id].name+' · '+b.job.left+'R':'Bench idle'}</small></div>
-    <div class="rooms">${tiles}</div>
-    <article id="station" class="facility"><div><h2>${room.name}<small>${b.levels[roomId]}/${room.max??1}</small></h2>
-    <p>${room.info}</p>
-    ${[2,6].includes(roomId)&&b.levels[roomId]&&!b.power?'<p class="risk1">Paused · Refuel the generator.</p>':''}
-    ${station(roomId)}
-    ${!p?'':p.required?'<p class="risk1">Build '+p.required+' first.</p>':
-      partsList(p.parts)+button('build',(b.levels[roomId]?'Upgrade':'Build')+' · $'+p.cost,roomId,'primary',!canConstruct(state,p))}
-    </div></article>
-    <p>1R = one finished raid with at least two moves, even on death. Orders consume stash items immediately. One power runs all powered rooms for one raid.</p>`
-}
 function hideout(){
+  const nav=['Rooms','Upgrades','Display'].map((name,i)=>button('baseTab',
+    !i&&roomId!=null?'‹ Rooms':name,i,i===baseTab?'active':'')).join('')
+  const tabs='<div class="baseTabs">'+nav+'</div>'
+  if(!baseTab)return tabs+(roomId==null?bunker(state,button):roomDetail(state,roomId,button,station,partsList))
+  if(baseTab===1)return tabs+facilities()
   const cabinet=zones.map(([name],zone)=>{
     const z=region({zone})
     const earned=state.trophies.includes(z.trophy)
     return `<div class="part ${earned?'earned':''}">${art(z.trophy)}<div>${z.trophy}<small>${name}</small></div><b>${earned?'Secured':z.boss}</b></div>`
   }).join('')
-  return `<h1>Hideout</h1>${showcase(state)}${baseView()}<h2>Boss trophies · ${state.trophies.length}/3</h2>${cabinet}
-    <p>Extract alive with a trophy to record it permanently. You can sell it afterwards.</p><h2>Facilities</h2>`+'<p>Upgrades consume the listed items from your stash, cheapest first. Sell surplus keeps materials for each next upgrade.</p>'+upgrades.map(([name,desc],i)=>{
+  return tabs+`${showcase(state)}<h2>Boss trophies · ${state.trophies.length}/3</h2>${cabinet}
+    <p>Extract alive with a trophy to record it permanently. You can sell it afterwards.</p>`+button('customize','Customize display',0,'primary')+button('wipe','Reset this operator',0,'reset')
+}
+function facilities(){
+  return '<h2>Facilities</h2>'+'<p>Upgrades consume the listed items from your stash, cheapest first. Sell surplus keeps materials for each next upgrade.</p>'+upgrades.map(([name,desc],i)=>{
     const level=state.levels[i],max=recipes[i].length
     return `<article class="facility"><div>${name} · ${level}/${max}<p>${desc}</p>
       ${requirements(state,i).map(({name,count,items})=>`<div class="part">${art(name)}${name}<b class="${items.length===count?'risk0':'risk1'}">${items.length}/${count}</b></div>`).join('')}
       ${button('buy',level===max?'Max level':'Upgrade · $'+price(level),i,'primary',!canBuild(state,i))}</div></article>`
-  }).join('')+button('wipe','Reset this operator',0,'reset')
+  }).join('')
 }
 const screens={Raid:lobby,Stash:stash,Market:marketView,Hideout:hideout,Stats:()=>report(state,button,panel,panel===3?roster():[],active)}
 function syncAmbience(){
@@ -564,8 +557,14 @@ document.addEventListener('click',async event=>{
     notification=trade(state,action,Number(id))||''
   }else if(['panel','nickname','create','switch','theme','mount','unmount','pin'].includes(action)){
     try{operatorAction(action,Number(id))}catch{warn();return}
-  }else if(action==='room'){
-    roomId=Number(id)
+  }else if(action==='customize'){
+    panel=3
+    page='Stats'
+    scrollTo(0,0)
+  }else if(action==='room'||action==='baseTab'){
+    roomId=action==='room'?Number(id):null
+    baseTab=action==='baseTab'?Number(id):0
+    scrollTo(0,0)
   }else if(action==='edit'){
     const item=state.raid.bag[id]
     editing={item,turned:item.turned}
@@ -582,7 +581,8 @@ document.addEventListener('click',async event=>{
   }else if(target.id==='audio'||action==='rainSound')state.sound=!state.sound
   else if(action==='wipe'){
     if(prompt('Reset only this operator, including stats, loot, medals and progress? Type RESET to confirm.')!=='RESET')return
-    roomId=0
+    roomId=null
+    baseTab=0
     const name=state.profile.name
     state=fresh()
     profile(state).name=name
@@ -597,6 +597,7 @@ document.addEventListener('click',async event=>{
   }else if(action==='Skills'||action in screens){
     selected=null
     result=null
+    if(action==='Hideout'){roomId=null;baseTab=0}
     page=action
     scrollTo(0,0)
   }else{
@@ -644,8 +645,7 @@ document.addEventListener('click',async event=>{
   }
 
   if(notification||['mount','unmount','theme','nickname'].includes(action))scrollTo(0,0)
-  else if(['room','build','craft','repair'].includes(action))$('#station').scrollIntoView({block:'nearest'})
-  if(action==='charge')$('.rooms').previousElementSibling.scrollIntoView({block:'nearest'})
+  else if(['build','craft','repair','charge'].includes(action))scrollTo(0,0)
   if(editing)$('.edit').scrollIntoView({block:'nearest'})
   if((action==='search'||action==='fight')&&state.raid){
     $('main').className=hit?'reveal hit':'reveal'

@@ -1,3 +1,4 @@
+import {roomStatus} from './docs/hideout.js'
 import assert from 'node:assert/strict'
 import {backpack,act,fresh,risk,total,restore,choices} from './docs/game.js'
 
@@ -248,17 +249,23 @@ function completeRaid(steps=2,success=true){
   base.raid.step=steps
   return act(base,'extract',0,()=>success ? .99 : 0)
 }
+assert.equal(roomStatus(base,2).label,'Needs Generator')
 act(base,'build',6)
 assert.equal(base.base.levels[6],0)
 for(const id of rooms.keys()){
   const p=project(base,id)
   stockUp(p.parts)
+  assert.equal(roomStatus(base,id).label,'Build now')
   act(base,'build',id)
   assert.equal(base.base.levels[id],1)
 }
 base.trophies=['Cipher']
 stockUp({Fuel:1})
+assert.equal(roomStatus(base,2).mode,'paused')
+assert.equal(roomStatus(base,1).mode,'built')
 act(base,'charge',0)
+assert.equal(roomStatus(base,0).label,'3 power')
+assert.equal(roomStatus(base,2).mode,'built')
 const startCash=base.cash
 for(const [id,plan] of plans.entries()){
   stockUp(plan.parts)

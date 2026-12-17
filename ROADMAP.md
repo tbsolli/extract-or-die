@@ -35,9 +35,9 @@
 
 - **V0.7.4.1** Automatically show Loot after moves with finds.
 
-## Next priorities
+- **V0.7.5** Living Hideout. Interactive bunker with live room status, upgrade controls and trophy display.
 
-- **V0.7.5** A living Hideout.
+## Next priorities
 
 - Compare Manhunt survival rates, payouts and drop accessibility across sectors.
 

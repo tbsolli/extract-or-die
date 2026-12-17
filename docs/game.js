@@ -18,6 +18,40 @@ export const upgrades = [
   ['Workshop','+20% sale value per level'],
   ['Safe box','Keep one more top item on death']
 ]
+// Level one is cash only. Each row corresponds to a facility in upgrades.
+export const recipes=[
+  [{},{Wire:2},{Battery:2,Radio:1},{Wire:4,Radio:2,Lens:1}],
+  [{},{Bolts:2},{Tools:2,Fuel:1},{Bolts:5,Tools:3,Fuel:2}],
+  [{},{Tape:2},{Tape:3,Sensor:1},{Tape:4,Battery:2,Sensor:2}]
+]
+export function requirements(s,id){
+  return Object.entries(recipes[id][s.levels[id]]??{}).map(([name,count])=>{
+    const items=s.stash.filter(item=>item.name===name).sort((a,b)=>a.base-b.base)
+    return {name,count,items:items.slice(0,count)}
+  })
+}
+export function canBuild(s,id){
+  return s.levels[id]<recipes[id].length && s.cash>=price(s.levels[id]) &&
+    requirements(s,id).every(row=>row.items.length===row.count)
+}
+export function materials(s){
+  const demand=new Map()
+  for(const [id,level] of s.levels.entries()){
+    for(const [name,count] of Object.entries(recipes[id][level]??{})){
+      demand.set(name,(demand.get(name)||0)+count)
+    }
+  }
+  const reserved=new Set()
+  for(const item of [...s.stash].sort((a,b)=>a.base-b.base)){
+    const left=demand.get(item.name)
+    if(left>0){
+      reserved.add(item)
+      demand.set(item.name,left-1)
+    }
+  }
+  return {reserved,demand}
+}
+
 export const fresh = () => ({owned:[],kit:{},night:false,best:0,cash:0,stash:[],levels:[0,0,0],raid:null,sound:true})
 export const price = level => 200 * 3 ** level
 export const value = (s,item) => Math.round(item.base*(1+s.levels[1]*.2))
@@ -165,13 +199,16 @@ export function act(s,action,id,random=Math.random) {
     if(action==='night'&&s.kit.Optics!=null)s.night=!s.night
     if(action==='deploy'){s.raid={condition:pick([0,0,1,2],random),zone:id,step:0,bag:[],found:[]};restore(s,random)}
     if(action==='sell') s.cash+=total(s,s.stash.splice(id,1))
-    if(action==='bulk') s.cash+=total(s,s.stash.splice(0))
-    if(action==='buy'){
-      const cost=price(s.levels[id])
-      if(s.cash>=cost && s.levels[id]<3){
-        s.cash-=cost
-        s.levels[id]++
-      }
+    if(action==='bulk'){
+      const {reserved}=materials(s)
+      s.cash+=total(s,s.stash.filter(item=>!reserved.has(item)))
+      s.stash=s.stash.filter(item=>reserved.has(item))
+    }
+    if(action==='buy'&&canBuild(s,id)){
+      const used=new Set(requirements(s,id).flatMap(row=>row.items))
+      s.stash=s.stash.filter(item=>!used.has(item))
+      s.cash-=price(s.levels[id])
+      s.levels[id]++
     }
     return
   }

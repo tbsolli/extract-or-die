@@ -18,7 +18,7 @@ After two moves, face a patrol, tripwire or sniper. Retreat quietly for no loot,
 
 Each search replaces the site with three finds on survival. Higher-risk zones and deeper searches increase the chance of uncommon, rare and legendary items over common goods. Risk caps at 95%. The free backpack holds 12 cells. Swap freely with the current site. Only packed items can be extracted. Death loses unsecured items. Exit costs depend on the route.
 
-Sell individually or in bulk from the permanent stash. Each hideout upgrade costs $200, $600 and $1,800 over three levels. Lookout subtracts two percentage points per level, Workshop adds 20% of base sale value per level and Safe box protects the most valuable packed item per level.
+Sell individually or in bulk from the permanent stash. Hideout upgrades cost $200, $600, $1,800 and $5,400 across four levels. Lookout subtracts two percentage points per level, Workshop adds 20% of base sale value per level and Safe box protects the most valuable packed item per level.
 
 ## Presentation and playtesting
 
@@ -47,3 +47,15 @@ The free 4×3 pack can be replaced by a 4×4 Patrol pack ($600) or a 4×5 Expedi
 Fuel takes 2×2 cells, Tools 3×1, Radio and Relic 1×2, and Battery, Medkit, Gold bar and Sensor 2×1. Other loot takes one cell except Vault keys. Tap a find to try the default orientation followed by a rotated fit. Dimmed finds require rearrangement or space. Tap a packed item, optionally rotate, then tap a plus to set the top left corner. Hold a plus to preview the footprint. Cancel leaves the old placement intact. Drop returns the item to the site.
 
 A pre-grid raid gains temporary rows if its existing items would overflow. This preserves every item without changing future pack capacity.
+
+## V0.21.1 materials
+
+Level one is cash only. Upgrades consume the cheapest required copies in the stash alongside cash. Existing levels remain unlocked.
+
+| Facility | Level 2 | Level 3 | Level 4 |
+| --- | --- | --- | --- |
+| Lookout | 2 Wire | 2 Battery, 1 Radio | 4 Wire, 2 Radio, 1 Lens |
+| Workshop | 2 Bolts | 2 Tools, 1 Fuel | 5 Bolts, 3 Tools, 2 Fuel |
+| Safe box | 2 Tape | 3 Tape, 1 Sensor | 4 Tape, 2 Battery, 2 Sensor |
+
+The Hideout tag on site means the combined stash and backpack still lack that item for upcoming upgrades. Sell surplus reserves the combined requirements of the next level of each facility. Individual sales of reserved materials require confirmation. Emergency evacuation still sells all carried materials.

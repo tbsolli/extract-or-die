@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.21.1 — Hideout materials
+
+- Added a fourth level to all three facilities and material costs from level two. Existing progress is retained.
+- Marked needed finds during raids and reserved materials in stash. Replaced bulk sale with Sell surplus and added confirmation for individual sales of reserved items.
+
 ## V0.21 — Inventory Overhaul
 
 - Added touch placement, rotation, footprint preview and automatic fitting. Kept the separate key slot and migrated older raids.

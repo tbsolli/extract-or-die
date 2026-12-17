@@ -13,7 +13,7 @@ After merging, select Settings → Pages → Deploy from a branch → main → /
 ## Mobile smoke test
 
 1. Select Pine Ridge, deploy with the free kit, choose Field pack, take items and search again. Reload at the encounter and verify the same options and backpack. Test bleeding and use a packed medkit after taking damage.
-2. Rotate a rectangular item, move it to a highlighted cell, reload and verify its position. Fill the grid, collect a Vault key without dropping anything, swap items and extract via the forest trail or helicopter. Sell in Stash and buy a Hideout upgrade when affordable.
+2. Rotate a rectangular item, move it to a highlighted cell, reload and verify its position. Fill the grid, collect a Vault key without dropping anything, swap items and extract via the forest trail or helicopter. Check Hideout requirements, sell surplus in Stash and verify reserved items remain. Build an upgrade and reload to verify consumption.
 3. Buy equipment, check both pack sizes and night mode with optics and verify the emergency sale. Push deeper at Relay Station until failure and verify that only protected items and unequipped gear survive from that raid.
 4. Cancel an exit and check cash and pack contents. Reopen and confirm. Check sound on and off during loot collection.
 5. Close and reopen in airplane mode. Check cash and upgrades. Test portrait layouts on both phone and tablet. Vibration depends on browser support.

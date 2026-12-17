@@ -125,3 +125,9 @@ article span{margin-left:auto}
 .tile b{white-space:nowrap}
 .tile .art{min-height:0}
 .tile{padding:2px 0}
+.facility>div{width:100%}
+.part{display:flex;gap:10px;align-items:center;font-size:14px;border-top:1px solid #343c32}
+.part .art{width:36px;height:36px}
+.part b{margin-left:auto;font:700 14px monospace}
+.facility button{width:100%;margin-top:8px}
+.grid .needed{color:var(--lime);font-weight:900;letter-spacing:1px}

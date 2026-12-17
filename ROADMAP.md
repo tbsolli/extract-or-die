@@ -23,7 +23,12 @@
 
 - **V0.6** Moving patrols, timed drops, rising threat, bounty targets, new conditions and optional Manhunt operations.
 
+- **V0.7.1** Living World. Interactive Pine Ridge opening with portrait and landscape layouts.
+
 ## Next priorities
+
+- **V0.7.2** Improve item illustrations and container interactions after testing the first scene.
+- **V0.7.3–0.7.5** Visual combat, illustrated tactical maps and a living Hideout.
 
 - Compare Manhunt survival rates, payouts and drop accessibility across sectors.
 
@@ -32,5 +37,5 @@
 
 ## Deferred polish
 
-- **Later, version TBD.** Graphics overhaul. Add an illustrated bunker view. Improve inventory renders, environments, menus, motion and sound. Verify commercial licensing before integrating external assets.
+- **Later, version TBD.** Extend the visual overhaul to the remaining sectors. Improve inventory renders, environments, menus, motion and sound. Verify commercial licensing before integrating external assets.
 - **V1.0** Art and audio polish, balancing and mobile release preparation.

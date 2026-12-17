@@ -1,3 +1,5 @@
+import {ridgeView,weather} from './ridge.js'
+import {ambience} from './audio.js'
 import {trained,healing} from './operator.js'
 import {career,training} from './report.js'
 import {patrol,patrolRisk,threat,pressure,targets} from './operations.js'
@@ -135,7 +137,7 @@ function lobby(){
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.6</small></h2>`+
+    <h2>Select raid location <small>V0.7.1</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -285,15 +287,47 @@ function battle(r){
       <span>${shot.power?shot.power+' damage':'Withdraw'}<small class="${shot.hit?'risk1':'risk0'}">${shot.hit?shot.hit+'% return hit':'No return hit'}</small></span>`,i,'route',shot.locked||shot.cost>m.ammo)).join('')}
     <p>Combat uses one move in total. You can heal or extract once it ends.</p>`
 }
-function raid(r){
-  if(r.map.enemy)return battle(r)
-  const fx=effects(r)
+function lootPanel(r,fx){
   const {demand}=materials(state)
   const counter=region(r).item
   const pack=backpack(r)
   for(const item of pack)demand.set(item.name,(demand.get(item.name)||0)-1)
   const keys=r.bag.filter(isKey)
   const blocked=r.found.some(item=>!canTake(r,item))
+  return `    <h2>On site <small>${blocked?'Dimmed · No space':'Tap to collect'}</small></h2>
+    <div class="grid found">${r.found.map((item,i)=>button('take',
+    `<small>${tiers[item.tier]} · ${isKey(item)?'Key':size(item,false).join('×')}</small>
+    ${art(item.name)}${item.name} $${value(state,item)}${missionItem(state,item)?'<small class=needed>Contract</small>':''}${fx.active.some(effect=>effect.partner===item.name)?'<small class=needed>★ Combo</small>':item.name===counter&&r.step<=7&&!r.trophy?'<small class=needed>Boss tactic</small>':demand.get(item.name)>0?'<small class=needed>Hideout</small>':''}`,i,'t'+item.tier,!canTake(r,item))).join('')||
+    '<p>No loose items</p>'}</div>
+    ${inventory(r,pack)}
+    ${button('drop',`
+      <span>Key slot · ${keys.length?'Vault key ×'+keys.length:'Empty'}</span>
+      <small>${keys.length?'Drop one · $'+haul(state,keys):'Vault keys'}</small>`,
+      r.bag.findIndex(isKey),'keyslot',!keys.length)}
+`
+}
+
+function depot(r,fx){
+  const panel=r.drawer||0
+  let content=''
+  if(panel===4)content=r.log.length?`<p>${r.log[0]}</p>`:''
+  if(panel===4)content+=lootPanel(r,fx)+cachePanel(r,fx)+button('tactical','Continue raid',0,'primary')
+  if(panel===3)content=briefing(r)+`<p>${conditions[r.condition]} · Check the map for all routes and targets.</p>`+button('tactical','Open map',0,'primary')
+  if(panel===1||panel===2){
+    const paths=choices(r)
+    const id=paths.findIndex(site=>site.to===(panel===1?4:8))
+    const site=paths[id]
+    content=`<h2>${site.name}<small>${site.reward}</small></h2>
+      <p>${conditions[r.condition]} · Noise +${site.noise}</p>
+      <p class="risk1">${site.exposed?'Patrol · ':''}${site.drop?'Supply drop · ':''}${risk(state,site)}% hit · −${damage(state,site.damage+10)} HP</p>
+      <p>Travel and search · 1 move</p>`+button('travel','Search '+site.name,id,'primary')
+  }
+  return ridgeView(state,panel,content,button)
+}
+function raid(r){
+  if(r.map.enemy)return battle(r)
+  const fx=effects(r)
+  if(r.ridge)return depot(r,fx)
   const event=alertText(r)
   const kits=r.bag.filter(item=>item.name==='Medkit').length
   const status=r.bleed?'Bleeding · −5 HP per move':'Stable'
@@ -307,17 +341,9 @@ function raid(r){
     ${event?`<button class="intel" data-action="jump">${r.event==='boss'?art(region(r).trophy):'⚠'} ${event[0]} <small>Choices ↓</small></button>`:''}
     ${cachePanel(r,fx)}
     ${jobList()}
+    ${r.zone===0&&r.step===0?button('returnRidge','South Ridge · Scene',0,'route'):''}
     ${!event?button('jump','Map · '+sectors[r.zone][r.map.at]+(r.ops?.drop!=null?' · Drop active':'')+' ↓',0,'route'):''}
-    <h2>On site <small>${blocked?'Dimmed · No space':'Tap to collect'}</small></h2>
-    <div class="grid found">${r.found.map((item,i)=>button('take',
-    `<small>${tiers[item.tier]} · ${isKey(item)?'Key':size(item,false).join('×')}</small>
-    ${art(item.name)}${item.name} $${value(state,item)}${missionItem(state,item)?'<small class=needed>Contract</small>':''}${fx.active.some(effect=>effect.partner===item.name)?'<small class=needed>★ Combo</small>':item.name===counter&&r.step<=7&&!r.trophy?'<small class=needed>Boss tactic</small>':demand.get(item.name)>0?'<small class=needed>Hideout</small>':''}`,i,'t'+item.tier,!canTake(r,item))).join('')||
-    '<p>No loose items</p>'}</div>
-    ${inventory(r,pack)}
-    ${button('drop',`
-      <span>Key slot · ${keys.length?'Vault key ×'+keys.length:'Empty'}</span>
-      <small>${keys.length?'Drop one · $'+haul(state,keys):'Vault keys'}</small>`,
-      r.bag.findIndex(isKey),'keyslot',!keys.length)}
+    ${lootPanel(r,fx)}
     <div id="decision" class="decision ${event?'alert':''} ${r.event==='boss'?'boss':''}">
     ${event?`<h2>⚠ ${event[0]}</h2><p>${event[1]}</p>`:mapPanel(r)}
     ${r.bleed?'<p class="risk2">Bleeding costs 5 HP even if you avoid a hit.</p>':''}
@@ -418,10 +444,19 @@ function summary(){
     ${button('Raid','New raid',0,'primary')}`
 }
 const screens={Raid:lobby,Stash:stash,Market:marketView,Hideout:hideout,Stats:()=>report(state,button,panel,panel===3?roster():[],active)}
+function syncAmbience(){
+  ambience(!document.hidden&&state.sound&&!!$('.ridge'))
+}
+document.addEventListener('visibilitychange',syncAmbience)
+window.addEventListener('pagehide',()=>ambience(false))
+window.addEventListener('pageshow',syncAmbience)
 function render(){
   $('#cash').textContent='$'+state.cash
   $('#audio').textContent=state.sound?'Sound on':'Sound off'
   $('main').innerHTML=state.raid?(leaving?extraction(state.raid):raid(state.raid)):selected!=null?loadout():result?summary():page==='Skills'?training(state,button):screens[page]()
+  document.body.classList.toggle('inRidge',!!$('.ridge'))
+  weather()
+  syncAmbience()
   if($('#operator'))$('#operator').textContent=[state.profile.name,state.operator.title].filter(Boolean).join(' · ')
   if(notification)$('main').insertAdjacentHTML('afterbegin','<div class="intel" role="status">★ '+notification+'</div>')
   $('footer').innerHTML=state.raid||selected!=null?'':Object.keys(screens).map(name=>button(name,name,0,!result&&page===name?'active':'')).join('')
@@ -493,7 +528,16 @@ document.addEventListener('click',event=>{
   }
   const hp=state.raid?.hp
   const tier=action==='take'?state.raid.found[id].tier:0
-  if(action==='dealer'){
+  if(action==='ridge'){
+    state.raid.drawer=Number(id)
+  }else if(action==='tactical'||action==='returnRidge'){
+    state.raid.ridge=action==='returnRidge'
+    state.raid.drawer=0
+    scrollTo(0,0)
+  }else if(action==='travel'){
+    result=act(state,'search',Number(id))
+    if(state.raid)state.raid.drawer=4
+  }else if(action==='dealer'){
     dealer=Number(id)
     scrollTo(0,0)
   }else if(['accept','purchase','supplyDeal'].includes(action)){
@@ -520,7 +564,7 @@ document.addEventListener('click',event=>{
     editing=null
   }else if(action==='done'){
     editing=null
-  }else if(target.id==='audio')state.sound=!state.sound
+  }else if(target.id==='audio'||action==='rainSound')state.sound=!state.sound
   else if(action==='wipe'){
     if(prompt('Reset only this operator, including stats, loot, medals and progress? Type RESET to confirm.')!=='RESET')return
     roomId=0
@@ -544,6 +588,7 @@ document.addEventListener('click',event=>{
     if(action==='deploy')selected=null
     if(action==='extract')leaving=false
     result=act(state,action,Number(id))
+    if(action==='deploy'&&state.raid?.zone===0)state.raid.ridge=true
     if(result||action==='deploy')scrollTo(0,0)
   }
   if(!['switch','create'].includes(action)){
@@ -553,11 +598,12 @@ document.addEventListener('click',event=>{
   try{save()}catch{warn()}
   const hit=state.raid?.hp<hp || result&&!result.survived
   navigator.vibrate?.(hit?120:12)
-  const cue=action==='claim'?'success':action==='extract'||action==='search'||action==='fight'
+  const cue=action==='travel'?'search':action==='claim'?'success':action==='extract'||action==='search'||action==='fight'
     ? result ? (result.survived?'success':'death') : hit?'hit':action
     : action
   play(cue,state.sound,tier)
   render()
+  if(action==='tactical'&&state.raid.step===0)$('#decision').scrollIntoView()
   if(notification||['mount','unmount','theme','nickname'].includes(action))scrollTo(0,0)
   else if(['room','build','craft','repair'].includes(action))$('#station').scrollIntoView({block:'nearest'})
   if(action==='charge')$('.rooms').previousElementSibling.scrollIntoView({block:'nearest'})

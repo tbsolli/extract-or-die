@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.7.1 — Living World
+
+- Added a playable South Ridge opening scene for new Pine Ridge deployments. Inspect the truck, medical crate and lookout or switch to the tactical map.
+- Added responsive inventory panels, rain, puddle ripples, fog, lantern light and ambient sound. Reduced motion and mute settings are respected.
+- Cached the panorama for offline play. Ongoing older raids keep their original view.
+
 ## V0.6 — Dynamic raids
 
 - Added patrol routes, threat escalation, timed supply drops, Blackout and Military surge.

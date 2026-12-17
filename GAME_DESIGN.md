@@ -169,3 +169,11 @@ Standard raids have a 40% chance of a marked supply drop two patrol moves ahead.
 A bounty target replaces the guard in 20% of standard raids. Jackal, Anvil and Specter have 24 extra HP, 5 extra power and 8 extra accuracy. Victory yields a legendary Black tag worth $600 before modifiers.
 
 Manhunt is opt-in on the loadout screen and resets on deployment. It guarantees a bounty and a marked drop at 8 additional global risk. Defeat the target and extract after at least four moves for $900 independently of the tag. All exits qualify. Stats count opened drops and defeated targets even on death, but only successful Manhunts count as completed. Existing raids without operations data finish without new hazards.
+
+## V0.7.1 — Living World
+
+New Pine Ridge raids open at South Ridge. Inspect the medical crate for the Infirmary route or the truck for Gun shed. The lookout shows patrol and supply intelligence. Previewing costs nothing. Confirming a search performs one normal move with exactly the risk, loot and noise of the map route. The illustrated items are scenery. Actual finds appear in the backpack panel.
+
+Map opens the tactical interface. Before moving, South Ridge can be reopened. After a scene search, manage finds, take a sealed case or leave via extraction. Continue raid returns to the existing tactical interface for all later moves. Existing saves do not require a migration.
+
+The scene uses a WebP background with canvas weather and CSS fog and light. Reduced motion disables those effects. A filtered rain loop follows the game sound setting and stops when the scene is hidden. Rotation moves the drawer between the bottom and the right without starting another move.

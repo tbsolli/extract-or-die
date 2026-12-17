@@ -1,0 +1,60 @@
+body.inRidge{overflow:hidden;padding:0}
+.inRidge header,.inRidge footer{display:none}
+.ridge{position:fixed;inset:0;isolation:isolate;background:#101510;overflow:hidden;color:#fff6e2;--edge:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));--foot:calc(72px + env(safe-area-inset-bottom))}
+.panorama{position:absolute;width:max(100%,151vh);width:max(100%,151dvh);height:max(100%,48vw);left:43%;top:50%;transform:translate(-43%,-50%);background:url(ridge.webp) center/100% 100%}
+.dark .panorama:before,.ridge:after{content:"";position:absolute;inset:0;background:#00142f70;pointer-events:none}
+.ridge:after{z-index:0;background:linear-gradient(#061015b8,transparent 19%,transparent 72%,#080d0dd9)}
+.panorama canvas{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+.lamp,.mist{position:absolute;pointer-events:none}
+.lamp{left:28.5%;top:30%;width:20%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(#ffdb84ae, #ff941839 30%,transparent 68%);mix-blend-mode:screen}
+.mist{inset:22% 2% 37% 30%;background:radial-gradient(ellipse,#d0e4ed61,transparent 65%);opacity:.55}
+@media(prefers-reduced-motion:no-preference){
+  .lamp{animation:flicker 2.7s infinite alternate}
+  .mist{animation:drift 13s ease-in-out infinite alternate}
+  @keyframes flicker{0%,42%,60%,100%{opacity:.9}40%,68%,95%{opacity:.36}}
+  @keyframes drift{from{transform:translateX(-18%);opacity:.23}to{transform:translateX(18%);opacity:.84}}
+}
+.ridgeHud,.ridgeNav,.drawerTop{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ridgeHud,.ridgeNav{position:absolute;left:var(--edge);right:var(--edge);z-index:2}
+.ridgeHud{top:max(10px,env(safe-area-inset-top));text-shadow:0 2px 4px #000}
+.ridge b{font:bold 19px 'Arial Narrow',sans-serif;letter-spacing:2px}
+.ridgeHud small{color:#fff6dc;letter-spacing:0;margin-top:4px}
+.ridgeNav{bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:auto}
+.ridgeNav button,.ridgeHud button,.drawerTop button{background:#121a18e8;border-color:#bcbf9e83;letter-spacing:1px;font-size:13px;text-transform:uppercase}
+.ridgeNav button{flex:1}
+.ridgeNav button:nth-child(2){background:#545d23ec;border-color:#cddf88}
+.pin{position:absolute;z-index:1;background:none;border:none;display:grid;justify-items:center;gap:4px;padding:0;transform:translate(-50%,-50%);color:#fffbd8}
+.pin:active{transform:translate(-50%,-50%) scale(.96)}
+.pin i{border:2px solid #ebefac;border-radius:50%;width:44px;height:44px;background:#131b10a8;box-shadow:0 0 0 5px #eeeead2a,0 2px 8px #111;font:26px/32px Arial}
+.pin span{background:#090f0edb;border-radius:3px;padding:4px 7px;text-transform:uppercase;font:700 12px monospace;letter-spacing:1px}
+.crate{left:32%;top:68%}.truck{left:55%;top:47%}.tower{left:59%;top:24%}
+.drawer{position:absolute;z-index:3;inset:auto var(--edge) var(--foot);padding:12px;border:1px solid #b8bca173;border-radius:12px;background:#101512f5;max-height:72%;overflow:auto;overscroll-behavior:contain}
+.drawerTop{position:sticky;top:-12px;background:#101512;z-index:3;padding:4px 0}
+.drawer .board{grid-auto-rows:clamp(62px,15vw,78px)}
+.drawer .edit .art{display:none}
+.drawer h2{margin-top:12px}
+.drawer .edit{flex-wrap:wrap}
+@media(orientation:landscape){
+ .drawer{left:auto;width:min(44%,445px);top:max(8px,env(safe-area-inset-top));bottom:max(8px,env(safe-area-inset-bottom));max-height:none}
+ .drawer+.ridgeNav{right:48%}
+ .ridge:has(.drawer) .ridgeHud button{visibility:hidden}
+ .tower{top:30%}
+}
+@media(max-aspect-ratio: 1/2){
+ .tower{left:54%}.truck{left:54%}.crate{left:34%}
+}
+.collect{position:absolute;bottom:26%;left:50%;transform:translateX(-50%);background:#151b10dd;border-color:#dfeb8a;z-index:2}
+.collect:active{transform:translateX(-50%) scale(.97)}
+@media(max-aspect-ratio: 3/5){
+ .panorama{left:40%;transform:translate(-40%,-50%);width:135vh;width:135dvh}
+ .tower{left:56%}
+ .truck{left:54%}
+ .crate{left:34%}
+}
+@media(max-aspect-ratio: 11/25){
+ .tower,.truck{left:52%}
+}
+@media(orientation:landscape) and (max-width:700px){
+ .drawer+.ridgeNav button{padding:5px;font-size:11px;letter-spacing:0}
+ .drawer .found{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

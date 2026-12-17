@@ -1,3 +1,4 @@
+import {challenges} from './operator.js'
 import {kitValue} from './gear.js'
 
 const sector=()=>({raids:0,wins:0,loot:0,best:0,bosses:0})
@@ -27,7 +28,8 @@ export function medals(s){
     ['Chain reaction','Extract with an active combo',t.combos??0,1,'Lucky Coin'],
     ['Gold rush','Discover a jackpot',t.jackpots??0,1,'Gold bar'],
     ['Trusted supplier','Reach reputation 3 with every trader',Math.min(...s.market.contacts.map(c=>c.rep)),3,'Radio'],
-    ['Veteran','Complete 100 raids',t.raids,100,'Iron seal']
+    ['Veteran','Complete 100 raids',t.raids,100,'Iron seal'],
+    ...challenges(s)
   ].map(([name,goal,progress,target,icon])=>({name,goal,progress,target,icon,earned:progress>=target}))
 }
 export const earned=s=>medals(s).filter(m=>m.earned).map(m=>m.name)

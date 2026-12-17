@@ -1,3 +1,5 @@
+import {trained,healing} from './operator.js'
+import {career,training} from './report.js'
 import {sectors,guards,ranks,thresholds,perks,rank,edges} from './maps.js'
 import {combatOptions} from './game.js'
 import {missionItem,traders,contract,offer,request,discount,trade} from './market.js'
@@ -129,9 +131,10 @@ function marketView(){
 }
 function lobby(){
   return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><small id="operator"></small>
+    ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.4</small></h2>`+
+    <h2>Select raid location <small>V0.5</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -250,7 +253,7 @@ function mapPanel(r){
         const label=m.at===i?'● Here':site?.shortcut?'Shortcut':i===5&&!m.cleared?'Guard':site?risk(state,site)+'% hit':m.path.includes(i)?'Visited':'—'
         return button('inspect',name+'<small>'+label+'</small>',idx,'node '+(m.at===i?'here':site?.guarded?'guard':''),!site)
       }).join('')}
-    </div><p>Tap a connected site to inspect it. Moving leaves loose loot behind. Revisits add 10 risk points.</p>`
+    </div><p>Tap a connected site to inspect it. Moving leaves loose loot behind. Revisits add ${trained(r,'Backtrack')?4:10} risk points.</p>`
 }
 function battle(r){
   const m=r.map,enemy=guards[r.zone]
@@ -314,7 +317,7 @@ function raid(r){
         <span class="risk${i}">${chance}% hit<small>${loss?'−'+loss+' HP':'No hit'}</small>
         ${warning?'<small class="risk2">'+warning+'</small>':''}</span>`,i,'route',!ready)
     }).join('')}</div>
-    <p>Moving leaves site items behind. Noise raises hit and encounter chances. Check exit risks before leaving. Medkits restore 40 HP and stop bleeding.</p>
+    <p>Moving leaves site items behind. Noise raises hit and encounter chances. Check exit risks before leaving. Medkits restore ${healing(r)} HP and stop bleeding.</p>
     ${r.log.length?'<h2>Raid log</h2>'+r.log.map(line=>'<p>'+line+'</p>').join(''):''}
     <p>${kitNames()} · $${kitValue(state)} at risk</p>
     <div class="actions">${button('heal',fx.blocked?'Heal locked':'Heal ×'+kits,0,'',fx.blocked||!kits||r.hp===100&&!r.bleed)}
@@ -389,6 +392,7 @@ function hideout(){
 function summary(){
   return `<h1>${result.survived?'Extracted':'Raid failed'}</h1>
     <p>${result.route}</p>
+    ${career(state,button)}
     ${result.notes.map(note=>'<div class="intel">'+note+'</div>').join('')}
     ${result.trophy?`<div class="intel">${art(result.trophy)}${result.trophy} · ${result.collected?'Recorded':'Not recorded'}</div>`:''}
     ${result.lostGear.length?'<p class="risk2">Lost: '+result.lostGear.map(i=>gear[i][0]).join(', ')+'</p>':''}
@@ -401,8 +405,8 @@ const screens={Raid:lobby,Stash:stash,Market:marketView,Hideout:hideout,Stats:()
 function render(){
   $('#cash').textContent='$'+state.cash
   $('#audio').textContent=state.sound?'Sound on':'Sound off'
-  $('main').innerHTML=state.raid?(leaving?extraction(state.raid):raid(state.raid)):selected!=null?loadout():result?summary():screens[page]()
-  if($('#operator'))$('#operator').textContent=state.profile.name
+  $('main').innerHTML=state.raid?(leaving?extraction(state.raid):raid(state.raid)):selected!=null?loadout():result?summary():page==='Skills'?training(state,button):screens[page]()
+  if($('#operator'))$('#operator').textContent=[state.profile.name,state.operator.title].filter(Boolean).join(' · ')
   if(notification)$('main').insertAdjacentHTML('afterbegin','<div class="intel" role="status">★ '+notification+'</div>')
   $('footer').innerHTML=state.raid||selected!=null?'':Object.keys(screens).map(name=>button(name,name,0,!result&&page===name?'active':'')).join('')
 }
@@ -515,7 +519,7 @@ document.addEventListener('click',event=>{
   }else if(action==='leave'||action==='back'){
     leaving=action==='leave'
     scrollTo(0,0)
-  }else if(action in screens){
+  }else if(action==='Skills'||action in screens){
     selected=null
     result=null
     page=action

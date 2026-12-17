@@ -26,3 +26,4 @@ See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md
 10. Search once and reload offline. Verify the same case choices. Pack one, find its partner, then drop and recover either piece. Compare the exit preview with the actual payout and check Stats.
 11. In Market accept Quiet route from Echo. Extract alive at Pine Ridge after two quiet moves. Check the $225 payout, reputation and 5% discount after an offline reload. Confirm stock refreshes only after at least two moves.
 12. At Pine Ridge inspect Wolf den and engage. Reload offline during combat. Verify remaining ammunition and enemy HP. Defeat the guard, visit another site and extract. Check Scout in Stats and the vault shortcut on the next deployment.
+13. Earn 30 operator XP, open Skills and learn a skill. Reload offline, verify it remains active and refund it. Check that locked skills require their parent and titles appear in the lobby and Hideout after equipping.

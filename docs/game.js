@@ -1,3 +1,4 @@
+import {newOperator,train,selectTitle,settleOperator,healing,trained} from './operator.js'
 import {newSectors,restoreMap,paths,arrive,settleMap,guards,attacks} from './maps.js'
 import {newMarket,settleMarket} from './market.js'
 import {effects,rollCase,claim} from './relics.js'
@@ -58,7 +59,7 @@ export function materials(s){
   return {reserved,demand}
 }
 
-export const fresh = () => ({sectors:newSectors(),market:newMarket(),stats:newStats(),base:newBase(),trophies:[],owned:[],kit:{},night:false,best:0,cash:0,stash:[],levels:[0,0,0],raid:null,sound:true})
+export const fresh = () => ({operator:newOperator(),sectors:newSectors(),market:newMarket(),stats:newStats(),base:newBase(),trophies:[],owned:[],kit:{},night:false,best:0,cash:0,stash:[],levels:[0,0,0],raid:null,sound:true})
 export const price = level => 200 * 3 ** level
 export const value = (s,item) => Math.round(item.base*(1+s.levels[1]*.2))
 export const total = (s,list) => list.reduce((sum,item)=>sum+value(s,item),0)
@@ -94,6 +95,7 @@ const pick=(list,random)=>list[Math.floor(random()*list.length)]
 export function restore(s,random=Math.random){
   s.market??=newMarket()
   s.stats??=newStats()
+  s.operator??=newOperator(s.stats)
   s.base??=newBase()
   s.trophies??=[]
   s.best??=0
@@ -198,6 +200,7 @@ function finish(s,survived,route="Killed in action",exit,payout){
   }
   const amount=total(s,kept)
   recordRaid(s,{survived,kept,amount,lost:total(s,r.bag)-amount,route,exit,payout,income:s.cash-cash,crafted})
+  notes.push(...settleOperator(s,survived))
   notes.push(...settleMap(s,survived))
   notes.push(...settleMarket(s,survived))
   s.raid=null
@@ -221,10 +224,14 @@ function explore(s,site,random){
   const hit=random()*100<risk(s,site)
   const loss=(hit?damage(s,site.damage+10):0)+(r.bleed?5:0)
   r.hp=Math.max(0,r.hp-loss)
-  if(hit&&random()<.4)r.bleed=true
+  const newBleed=hit&&random()<.4&&!r.bleed
+  if(newBleed){
+    if(trained(r,'Clotting agent')&&!r.clotted)r.clotted=true
+    else r.bleed=true
+  }
   r.noise=Math.max(0,Math.min(6,r.noise+site.noise))
   r.step++
-  r.log=[site.name+(loss?' · −'+loss+' HP':' · Clear'),...r.log].slice(0,4)
+  r.log=[site.name+(loss?' · −'+loss+' HP':' · Clear')+(newBleed&&!r.bleed?' · Bleed blocked':''),...r.log].slice(0,4)
   if(!r.hp)return finish(s,false)
   r.found=site.hit===null&&!site.cost?[]:finds(r,site,random)
   specialLoot(r,site,r.found)
@@ -272,6 +279,8 @@ function fight(s,id,random){
 export function act(s,action,id,random=Math.random) {
   const r=s.raid
   if(!r){
+    if(action==='train')return train(s,id)
+    if(action==='title')return selectTitle(s,id)
     manage(s,action,id)
     if(action==='equip'){
       equip(s,id)
@@ -280,7 +289,7 @@ export function act(s,action,id,random=Math.random) {
     if(s.base.levels[5]&&s.base.forecast==null)s.base.forecast=pick([0,0,1,2],random)
     if(action==='night'&&s.kit.Optics!=null)s.night=!s.night
     if(action==='deploy'&&s.stash.length<=capacity(s)){
-      s.raid={condition:s.base.forecast??pick([0,0,1,2],random),zone:id,step:0,bag:[],found:[]}
+      s.raid={skills:[...s.operator.skills],condition:s.base.forecast??pick([0,0,1,2],random),zone:id,step:0,bag:[],found:[]}
       issueSupplies(s)
       restore(s,random)
     }
@@ -321,7 +330,7 @@ export function act(s,action,id,random=Math.random) {
     const index=r.bag.findIndex(item=>item.name==='Medkit')
     if(index>=0){
       r.bag.splice(index,1)
-      r.hp=Math.min(100,r.hp+40)
+      r.hp=Math.min(100,r.hp+healing(r))
       r.healed=true
       r.bleed=false
       r.log=['Medkit used · Stable',...r.log].slice(0,4)

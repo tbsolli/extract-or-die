@@ -1,3 +1,4 @@
+import {level,levels,points,skills,branches,challenges} from './operator.js'
 import {rank,ranks} from './maps.js'
 import {art} from './art.js'
 import {medals,earned} from './stats.js'
@@ -16,7 +17,7 @@ export function profile(s){
 export function showcase(s){
   const p=profile(s)
   return `<section class="showcase z${p.theme}">
-    <small>${themes[p.theme]} / ${earned(s).length} medals</small><strong>${clean(p.name)}</strong>
+    <small>Lv ${level(s)} · ${clean(s.operator.title)||themes[p.theme]} / ${earned(s).length} medals</small><strong>${clean(p.name)}</strong>
     <div>${p.pins.map(name=>'★ '+clean(name)).join(' · ')||'Pin achievements in Stats'}</div>
     <div class="shelf">${[0,1,2].map(i=>{
       const item=p.loot[i]
@@ -26,7 +27,7 @@ export function showcase(s){
 function overview(s){
   const t=s.stats
   return `<div class="numbers">${stat('Raids',t.raids)}${stat('Survival',rate(t))}${stat('Best haul',money(s.best))}</div>
-    <h2>Last 10 <small>Latest on right</small></h2>
+    <div class="metric">Operator level <b>${level(s)} · ${s.operator.xp} XP</b></div><h2>Last 10 <small>Latest on right</small></h2>
     <div class="trend">${Array.from({length:10},(_,i)=>{
       const r=t.history[9-i]
       return r?'<b class="'+(r.survived?'win':'loss')+'">'+(r.survived?'✓':'×')+'</b>':'<b>–</b>'
@@ -96,4 +97,31 @@ export function shareText(s){
 export function callSign(){
   const input=prompt('Operator name (up to 18 characters)')
   return input?clean(input):''
+}
+
+export function career(s,button){
+  const lv=level(s),xp=s.operator.xp,next=levels[lv]
+  return button('Skills',`<span>Operator · Lv ${lv}<small>${xp}${next?' / '+next:''} XP${next?'':' · MAX'}</small></span>
+    <span>Skills ›<small class="risk0">${points(s)} available</small></span>
+    <progress value="${xp-levels[lv-1]}" max="${next?next-levels[lv-1]:xp-levels[lv-1]+1}" ${next?'':'hidden'}></progress>`,0,'route career')
+}
+export function training(s,button){
+  const list=s.operator.skills,next=levels[level(s)]
+  return button('Raid','‹ Back to raids')+`<h1>Operator · Lv ${level(s)}</h1>
+    <h2>${points(s)} point${points(s)===1?'':'s'} available <small>${s.operator.xp} XP</small></h2>
+    <small class="risk0">${next?(next-s.operator.xp)+' XP to level '+(level(s)+1):'Max level'}</small>
+    <p>Earn one point at levels 2, 4, 7 and 10. Learn the first skill in a branch to unlock the second. Refund in reverse order for free between raids.</p>
+    <details><summary>How to earn operator XP</summary><p>Make at least two moves. Each move earns 5 XP up to 30. Add 10 for a guard and 20 for a boss, even on death. Extract for 15 more, or 25 at night.</p></details>
+    ${branches.map((branch,i)=>`<h2>${branch}<small>0${i+1}</small></h2>`+
+      [2*i,2*i+1].map(id=>{
+        const [name,desc]=skills[id],active=list.includes(name)
+        const locked=id%2?!list.includes(skills[id-1][0]):list.includes(skills[id+1][0])
+        const action=locked?(active?'Linked':'Locked'):active?'Refund':points(s)?'Learn':'1 pt'
+        return button('train',`<span>${active?'✓ ':''}${name}<small>${desc}</small></span><span>${action}</span>`,id,'route talent'+(active?' active':''),locked||(!active&&!points(s)))
+      }).join('')).join('')}
+    <h2>Service titles</h2><p>Complete challenges to wear a title in the lobby and Hideout.</p>
+    ${challenges(s).map(([name,desc,n,target],id)=>{
+      const active=s.operator.title===name
+      return button('title',`<span>${name}<small>${desc}</small></span><span>${n<target?n+'/'+target:active?'Remove':'Wear'}</span>`,id,'route talent'+(active?' active':''),n<target)
+    }).join('')}`
 }

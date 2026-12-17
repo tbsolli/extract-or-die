@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.5 — Operator progression
+
+- Added ten cross-sector levels and six skills. Allocate up to four points and retrain freely between raids.
+- Added four achievement titles to the lobby and Hideout. Stats now tracks lifetime operator XP.
+- Awarded five starting operator XP per previous extraction, capped at 85. Preserved active raids and sector progress.
+
 ## V0.4 — Sector mastery
 
 - Replaced rotating routes with three connected maps. Revisits increase danger.

@@ -1,3 +1,4 @@
+import {trained} from './operator.js'
 import {effect} from './gear.js'
 
 export const sectors=[
@@ -36,7 +37,8 @@ export function paths(r,sites){
     const revisiting=m.path.includes(to)
     const site=sites[types[to]]
     return {...site,name:sectors[r.zone][to],to,guarded,shortcut:shortcut&&to===0,
-      hit:site.hit+(revisiting?10:0),revisiting}
+      noise:site.noise-(to===0&&trained(r,'Safecracker')?2:0),
+      hit:site.hit+(revisiting?(trained(r,'Backtrack')?4:10):0),revisiting}
   })
 }
 export function arrive(r,site){
@@ -71,8 +73,8 @@ export function attacks(s,threat){
   const enemy=guards[r.zone]
   const retaliation=Math.min(95,Math.max(5,enemy.accuracy+Math.round(threat/2)))
   return [
-    {name:'Single shot',cost:1,power:22+power,noise:1,hit:retaliation},
-    {name:'Burst',cost:3,power:52+power,noise:3,hit:Math.min(95,retaliation+12)},
+    {name:'Single shot',cost:1,power:22+power+(trained(r,'Deadeye')?6:0),noise:1,hit:retaliation},
+    {name:'Burst',cost:3,power:52+power,noise:trained(r,'Controlled burst')?2:3,hit:Math.min(95,retaliation+12)},
     {name:'Flank',cost:2,power:42+power,noise:0,hit:Math.max(0,retaliation-30),locked:m.level<2||m.flanked},
     {name:'Retreat',cost:0,power:0,noise:-1,hit:0}
   ].map(a=>({...a,hit:a.power>=m.enemy?0:a.hit}))

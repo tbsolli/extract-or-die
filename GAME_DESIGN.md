@@ -109,3 +109,19 @@ Hauls use the Workshop-adjusted value at extraction, before fees. The emergency 
 Fourteen medals use permanent milestones. Show up to three medals and three distinct replicas from stash. Replicas persist after selling the original and cannot be converted back to items. The three scenes reuse existing zone art. Sharing sends only a player-selected text summary through the system share sheet or a copy prompt.
 
 Up to eight operators have separate local saves per browser installation. The leaderboard ranks these by personal best gross extraction. Slot zero uses the original save key. Reset only affects the active slot. No online accounts, public rankings or cross-device sync.
+
+## V0.25 — Unique loot
+
+The first search offers a choice of two one-cell items. Another case appears on move four if it yields loot. Other moves with loot have a 12% case chance. Choose one before moving. Cases exclude carried special items. Only packed items count, copies never stack and partners need not be adjacent.
+
+| Item | Effect | Partner | Combined effect |
+| --- | --- | --- | --- |
+| Lucky Coin | Multiply rare and legendary roll thresholds by 1.5 | Watch | Multiply by 2 instead |
+| Blood Diamond | +50% haul and +20 danger points | Tape | Reduce penalty to 5 points |
+| Golden Skull | +100% haul, cannot use Medkits | Soap | Restore healing |
+| Field Relay | −5 danger points | Wire | −15 instead |
+| Geiger Counter | +20 points to regional salvage chance | Battery | +60 instead |
+
+Danger affects search hits and forest ambushes. Haul bonuses add to a maximum of ×2.5 and apply only on survival, before the 30% emergency deduction. Carried-in Medkits are exempt. A case item's starting value is independent of weather and night. Death uses unboosted Safe box values. Stash items retain their extraction values without active effects.
+
+Each move yielding loot from move two onwards independently has a 4% chance to reveal a bonus Gold bar and Diamond. Pack them normally. Stats counts jackpots discovered and successful extractions with at least one active pair.

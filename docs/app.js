@@ -1,3 +1,5 @@
+import {effects,relics} from './relics.js'
+import {haul} from './game.js'
 import {earned,medals} from './stats.js'
 import {report,profile,showcase,shareText,callSign} from './report.js'
 import {rooms,plans,project,canConstruct,count,capacity,enough,supplyNames,parts} from './base.js'
@@ -89,7 +91,7 @@ const button=(action,label,id=0,style='',disabled=false)=>
 function lobby(){
   return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><small id="operator"></small>
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
-    <h2>Select raid location <small>V0.23.1</small></h2>`+
+    <h2>Select raid location <small>V0.25</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1}</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -129,7 +131,8 @@ function extraction(r){
   const {ambush,injury,key,payout}=exits(state)
   const route=(id,name,info,disabled=false)=>button('review',`<span>${name}<small>${info}</small></span>›`,id,'route',disabled)
   return `<h1>Extraction</h1>
-    <p>${r.hp} HP · $${total(state,r.bag)} loot · $${kitValue(state)} gear</p>
+    <p>${r.hp} HP · $${haul(state)} loot · $${kitValue(state)} gear</p>
+    ${effects(r).active.length?'<p>Haul ×'+effects(r).multiplier+' included on success. No bonus on death or on supplies brought in.</p>':''}
     <h2>Choose your exit</h2>
     ${route(0,'Forest trail',ambush+'% ambush · −'+injury+' HP'+(injury>=r.hp?' · Lethal':''))}
     ${route(1,'Emergency evacuation','Safe · Sell all loot including materials for $'+payout+' (70%)')}
@@ -147,7 +150,7 @@ function inventory(r,pack){
     const [w,h]=size(other)
     const style=`grid-area:${1+Math.floor(other.pos/4)}/${1+other.pos%4}/span ${h}/span ${w}`
     return `<button style="${style}" class="tile t${other.tier} ${other.turned?'turned':''}" data-action="edit" data-id="${r.bag.indexOf(other)}">
-      ${art(other.name)}<span>${other.name} <b>$${value(state,other)}</b></span></button>`
+      ${art(other.name)}<span>${other.name} <b>$${haul(state,[other])}</b></span></button>`
   }
   const targets=item?Array.from({length:r.capacity},(_,pos)=>pos)
     .filter(pos=>fits(r,item,pos,editing.turned)):[]
@@ -165,10 +168,28 @@ function inventory(r,pack){
       <small>${targets.length?'Tap + for top left':'No fit · Rotate'}</small></div>
       ${w===h?'':button('rotate','Rotate')}${button('discard','Drop')}${button('done','Cancel')}</div>`
   }
-  return `<h2>Pack ${used}/${r.capacity} <small>${item?'Choose position':'Tap to move'} · $${total(state,pack)}</small></h2>
+  return `<h2>Pack ${used}/${r.capacity} <small>${item?'Choose position':'Tap to move'} · $${haul(state,pack)}</small></h2>
     <div class="board">${pack.filter(other=>other!==item).map(tile).join('')}${board}</div>${controls}`
 }
+function cachePanel(r,fx){
+  const offers=(r.offers??[]).map((name,id)=>{
+    const item=relics.find(entry=>entry.name===name)
+    const ready=r.bag.some(other=>other.name===item.partner)
+    return button('claim',`${art(name)}<b>${name}</b><span>${item.info}</span>
+      <small class="${ready?'risk0':'risk1'}">+ ${item.partner} · ${item.extra}</small>`,id,'offer',!canTake(r,item))
+  }).join('')
+  const active=fx.active.map(item=>{
+    const paired=fx.combos.includes(item)
+    return `<div class="bond">${art(item.name)}<div>${item.name} · ${item.info}
+      <small class="${paired?'risk0':'risk1'}">${paired?'★ '+item.combo:'Find '+item.partner} · ${item.extra}</small></div></div>`
+  }).join('')
+  return `${r.jackpot?'<div class="intel">★ Jackpot · Gold bar and Diamond on site</div>':''}
+    ${offers?`<h2>Sealed case <small>Pick one</small></h2><div class="offers">${offers}</div>
+      <p>${canTake(r,{name:r.offers[0]})?'Tap to pack one. Moving leaves the case behind.':'Free a cell to claim an item.'}</p>`:''}
+    ${active?`<h2>Active while packed <small>Haul ×${fx.multiplier}</small></h2>${active}`:''}`
+}
 function raid(r){
+  const fx=effects(r)
   const {demand}=materials(state)
   const counter=region(r).item
   const pack=backpack(r)
@@ -185,15 +206,16 @@ function raid(r){
     <small class="weather">${state.night?'Night ×2':'Day'} / ${conditions[r.condition]}${r.scanned?' / Scanner active':''}</small>
     <div class="report"  role="status">${r.log[0]||'Choose a site below. Pack loot before moving.'}</div>
     ${event?`<button class="intel" data-action="jump">${r.event==='boss'?art(region(r).trophy):'⚠'} ${event[0]} <small>Choices ↓</small></button>`:''}
+    ${cachePanel(r,fx)}
     <h2>On site <small>${blocked?'Dimmed · No space':'Tap to collect'}</small></h2>
     <div class="grid found">${r.found.map((item,i)=>button('take',
     `<small>${tiers[item.tier]} · ${isKey(item)?'Key':size(item,false).join('×')}</small>
-    ${art(item.name)}${item.name} $${value(state,item)}${item.name===counter&&r.step<=7&&!r.trophy?'<small class=needed>Boss tactic</small>':demand.get(item.name)>0?'<small class=needed>Hideout</small>':''}`,i,'t'+item.tier,!canTake(r,item))).join('')||
+    ${art(item.name)}${item.name} $${value(state,item)}${fx.active.some(effect=>effect.partner===item.name)?'<small class=needed>★ Combo</small>':item.name===counter&&r.step<=7&&!r.trophy?'<small class=needed>Boss tactic</small>':demand.get(item.name)>0?'<small class=needed>Hideout</small>':''}`,i,'t'+item.tier,!canTake(r,item))).join('')||
     '<p>No loose items</p>'}</div>
     ${inventory(r,pack)}
     ${button('drop',`
       <span>Key slot · ${keys.length?'Vault key ×'+keys.length:'Empty'}</span>
-      <small>${keys.length?'Drop one · $'+total(state,keys):'Vault keys'}</small>`,
+      <small>${keys.length?'Drop one · $'+haul(state,keys):'Vault keys'}</small>`,
       r.bag.findIndex(isKey),'keyslot',!keys.length)}
     <div id="decision" class="decision ${event?'alert':''} ${r.event==='boss'?'boss':''}">
     ${event?`<h2>⚠ ${event[0]}</h2><p>${event[1]}</p>`:'<h2>Explore <small>Choose a site</small></h2>'}
@@ -212,8 +234,8 @@ function raid(r){
     <p>Moving leaves site items behind. Noise raises hit and encounter chances. Check exit risks before leaving. Medkits restore 40 HP and stop bleeding.</p>
     ${r.log.length?'<h2>Raid log</h2>'+r.log.map(line=>'<p>'+line+'</p>').join(''):''}
     <p>${kitNames()} · $${kitValue(state)} at risk</p>
-    <div class="actions">${button('heal','Heal ×'+kits,0,'',!kits||r.hp===100&&!r.bleed)}
-    ${button('leave',r.bag.length?'Extract $'+total(state,r.bag):'Leave',0,'primary')}</div>`
+    <div class="actions">${button('heal',fx.blocked?'Heal locked':'Heal ×'+kits,0,'',fx.blocked||!kits||r.hp===100&&!r.bleed)}
+    ${button('leave',r.bag.length?'Extract $'+haul(state):'Leave',0,'primary')}</div>`
 }
 function stash(){
   const {reserved}=materials(state)
@@ -327,7 +349,7 @@ document.addEventListener('click',event=>{
     const terms=target.querySelector('small').textContent
     const warning=r.found.length?'\nLeave '+r.found.length+(r.found.length===1?' loose item behind.':' loose items behind.'):''
     $('#question').textContent='Extract via '+title+'?'
-    $('#terms').textContent=terms+'\nLoot $'+total(state,r.bag)+' · Gear $'+kitValue(state)+warning
+    $('#terms').textContent=terms+'\nLoot $'+haul(state)+' · Gear $'+kitValue(state)+warning
     const confirm=dialog.querySelector('.primary')
     confirm.dataset.id=id
     confirm.disabled=true
@@ -411,7 +433,7 @@ document.addEventListener('click',event=>{
   try{save()}catch{warn()}
   const hit=state.raid?.hp<hp || result&&!result.survived
   navigator.vibrate?.(hit?120:12)
-  const cue=action==='extract'||action==='search'
+  const cue=action==='claim'?'success':action==='extract'||action==='search'
     ? result ? (result.survived?'success':'death') : hit?'hit':action
     : action
   play(cue,state.sound,tier)

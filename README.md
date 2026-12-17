@@ -23,3 +23,4 @@ See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md
 7. In Hideout, build the Workbench ($350 and one Bolts), start a Medkit with two Soap and one Tape, finish a two-move raid, and bring the result on your next deployment. Check offline reload with a pending order.
 8. Check that an older stash above 60 items retains its contents. Sell or consume items or build Storage to resume deployment.
 9. Open Stats → Profile. Rename your operator, choose a scene and display a stash item. Pin a medal in Awards. Create another operator, switch back via the local leaderboard and verify separate cash, records and displays after reload. Share opens the system sheet or a copy prompt.
+10. Search once and reload offline. Verify the same case choices. Pack one, find its partner, then drop and recover either piece. Compare the exit preview with the actual payout and check Stats.

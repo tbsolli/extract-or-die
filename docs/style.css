@@ -178,3 +178,10 @@ progress{width:100%;height:7px;accent-color:var(--lime)}
 .collection button{font-size:12px;padding:4px}
 .collection svg{margin:auto}
 .collection:empty:after{content:'Extract loot to fill your shelf.';grid-column:1/-1;color:var(--muted)}
+.offers{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.offer{display:flex;flex-direction:column;align-items:center;gap:6px;background:#212820;border-color:#768465;font:13px/1.32 Arial}
+.offer b{color:#deedbf;letter-spacing:0}
+.offer small,.bond small{letter-spacing:0;font-size:12px;text-transform:none}
+.offers+p{margin:6px 0;font-size:12px}
+.bond{display:flex;gap:7px;align-items:center;font-size:13px;line-height:1.45;background:#20261d;margin-top:4px;padding:5px;border-left:2px solid var(--lime)}
+.bond .art{width:36px;height:32px;flex:none}

@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.25 — Unique loot
+
+- Added sealed cases, five special items, five pair effects and a chance to uncover a gold and diamond jackpot.
+- Added active effect hints, extraction previews, two statistics and the Chain reaction and Gold rush achievements. Preserved previous profiles, raids and awards.
+
 ## V0.23.1 — Operator records
 
 - Added lifetime stats, sector and rarity breakdowns, 30 raid reports and 14 achievements. Retained previous personal bests and trophies.

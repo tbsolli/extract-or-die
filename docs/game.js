@@ -1,3 +1,4 @@
+import {effects,rollCase,claim} from './relics.js'
 import {newStats,recordRaid} from './stats.js'
 import {newBase,manage,baseDemand,capacity,issueSupplies,settleBase,parts} from './base.js'
 import {available,nextEvent,specialChoices,specialLoot,story} from './events.js'
@@ -115,7 +116,7 @@ export const damage=(s,base)=>Math.round(base*(100-effect(s,'Armor'))/100)
 function danger(s){
   const {zone,step,noise,condition}=s.raid
   const [,,start,growth]=zones[zone]
-  return start+growth*step+noise*(condition===2?10:6)+[0,10,-5][condition]+
+  return effects(s.raid).danger+start+growth*step+noise*(condition===2?10:6)+[0,10,-5][condition]+
     (s.night?12:0)-2*s.levels[0]-effect(s,'Weapon')-(s.base.levels[4]&&s.kit.Weapon!=null?3:0)-(s.raid.scanned?10:0)
 }
 export function risk(s,site=choices(s.raid)[0]){
@@ -125,13 +126,19 @@ export function risk(s,site=choices(s.raid)[0]){
 // Keep one saved loot list so old raids, sales and Safe box rules still work.
 export const canTake=(r,item)=>isKey(item)||!!placement(r,item)
 
+// Freeze the extraction bonus only on success. Preview the same rounded prices.
+const scaled=(item,factor)=>item.brought?item.base:Math.round(item.base*factor)
+export function haul(s,list=s.raid.bag){
+  const factor=effects(s.raid).multiplier
+  return total(s,list.map(item=>({...item,base:scaled(item,factor)})))
+}
 export function exits(s){
   const r=s.raid
   return {
     ambush:Math.max(10,Math.min(95,20+danger(s))),
     injury:damage(s,100)+ (r.bleed?5:0),
     key:r.bag.findIndex(isKey),
-    payout:Math.floor(total(s,r.bag)*.7)
+    payout:Math.floor(haul(s)*.7)
   }
 }
 function extract(s,id,random){
@@ -157,14 +164,15 @@ function extract(s,id,random){
     return finish(s,true,'Helicopter · −$1,000',3)
   }
 }
-function loot({zone,step},site,random){
+function loot({zone,step},site,random,luck){
   const roll=random()*100/(1+.55*zone+.12*step+.6*site.bonus)
-  const tier=roll<1?3:roll<6?2:roll<24?1:0
+  const tier=roll<luck?3:roll<6*luck?2:roll<24?1:0
   const name=pick(goods[tier],random)
   return {tier,name,base:[15,40,100,300][tier]+5*goods[tier].indexOf(name)}
 }
 function finds(r,site,random){
-  const items=Array.from({length:3},()=>loot(r,site,random))
+  const {luck}=effects(r)
+  const items=Array.from({length:3},()=>loot(r,site,random,luck))
   if(site.reward==='Medkit'||(site.reward==='Supplies'&&random()<.35))
     items[0]={name:'Medkit',tier:1,base:55}
   if(site.reward==='Tools')items[0]={name:'Tools',tier:1,base:50}
@@ -174,6 +182,10 @@ function finds(r,site,random){
 }
 function finish(s,survived,route="Killed in action",exit,payout){
   const r=s.raid
+  const {combos,multiplier}=effects(r)
+  if(survived){
+    for(const item of r.bag)item.base=scaled(item,multiplier)
+  }
   const kept=r.bag.sort((a,b)=>b.base-a.base).slice(0,survived?r.bag.length:s.levels[2])
   if(payout==null)s.stash.unshift(...kept)
   const collected=survived&&r.trophy&&kept.some(item=>item.name===r.trophy)
@@ -181,6 +193,11 @@ function finish(s,survived,route="Killed in action",exit,payout){
   const cash=s.cash
   const crafted=s.base.job?.left===1&&r.step>=2
   const notes=settleBase(s,survived)
+  if(survived&&multiplier>1)notes.push('Haul ×'+multiplier)
+  if(survived&&combos.length){
+    s.stats.combos=(s.stats.combos??0)+1
+    notes.push(combos.map(item=>item.combo).join(' + '))
+  }
   const amount=total(s,kept)
   recordRaid(s,{survived,kept,amount,lost:total(s,r.bag)-amount,route,exit,payout,income:s.cash-cash,crafted})
   s.raid=null
@@ -207,9 +224,11 @@ function explore(s,site,random){
     r.log[0]='Boss down · '+r.log[0]
   }
   if(r.found.length && random()<.06)r.found[2]={name:'Vault key',tier:3,base:315}
-  if(r.found.length&&(r.event==='secret'||random()<.09)){
+  if(r.found.length&&(r.event==='secret'||random()<.09+effects(r).salvage)){
     r.found.push({name:parts[r.zone],tier:2,base:125})
   }
+  rollCase(r,random)
+  if(r.jackpot)s.stats.jackpots=(s.stats.jackpots??0)+1
   const multiplier=(s.night?2:1)*(r.condition===1?1.5:1)
   for(const item of r.found)item.base=Math.round(item.base*multiplier)
   if(r.event!=null)r.lastEvent=r.event
@@ -247,6 +266,13 @@ export function act(s,action,id,random=Math.random) {
     }
     return
   }
+  if(action==='claim'){
+    const name=r.offers?.[id]
+    if(!name||!canTake(r,{name}))return
+    claim(r,id)
+    action='take'
+    id=0
+  }
   if(action==='take' && r.found[id]){
     const item=r.found[id]
     const place=isKey(item)?{}:placement(r,item)
@@ -256,7 +282,7 @@ export function act(s,action,id,random=Math.random) {
     }
   }
   if(action==='drop' && r.bag[id]) r.found.push(...r.bag.splice(id,1))
-  if(action==='heal'&&(r.hp<100||r.bleed)){
+  if(action==='heal'&&!effects(r).blocked&&(r.hp<100||r.bleed)){
     const index=r.bag.findIndex(item=>item.name==='Medkit')
     if(index>=0){
       r.bag.splice(index,1)

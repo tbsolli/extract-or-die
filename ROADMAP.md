@@ -7,7 +7,7 @@
 - **V0.2 — High Stakes.** Equipment economy, tougher raids, conditions, night raids and four exit options.
 - **V0.2.1** Extraction confirmation and contextual audio.
 - **V0.2.2** Separate stackable key slot.
-- **V0.21** Grid inventory, varied item sizes, illustrations and larger packs.
+- **V0.21** Inventory Overhaul. Touch grid, rotation, 26 original illustrations and two purchasable packs.
 - **V0.22** Expanded events, bosses and secret locations.
 - **V0.23** Hideout expansion, materials and progression.
 - **V0.25** Item synergies and jackpot events.

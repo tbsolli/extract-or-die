@@ -12,11 +12,11 @@ Single-player mobile extraction roguelite inspired by Escape from Tarkov, Balatr
 | Iron Works | 10% | 6 points |
 | Relay Station | 20% | 7 points |
 
-Start with 100 HP. Choose a field pack, car wreck, medic tent, arms crate or vault from three rotating offers. A vault guarantees a rare or better item. Noise ranges from zero to six and adds six percentage points per level to the hit chance. Each route shows its final hit chance and damage before selection. A hit has a 40% chance to cause bleeding. Bleeding costs five HP on each subsequent move, even when hiding. Packing, healing and extracting are free. Consume a packed medkit to recover up to 40 HP and stop bleeding.
+Start with 100 HP. Choose a field pack, car wreck, medic tent, arms crate or vault from three rotating offers. A vault guarantees a rare or better item. Noise ranges from zero to six and adds six percentage points per level to the hit chance. Each route shows its final hit chance and damage before selection. A hit has a 40% chance to cause bleeding. Bleeding costs five HP on each subsequent move, even when hiding. Packing and healing take no move. Consume a packed medkit to recover up to 40 HP and stop bleeding.
 
 After two moves, face a patrol, tripwire or sniper. Retreat quietly for no loot, take a moderate risk or push for a guaranteed rare or better item. Further encounters roll after ordinary searches at 18% plus six percentage points per noise level. At zero HP the raid ends.
 
-Each search replaces the site with three finds on survival. Higher-risk zones and deeper searches increase the chance of uncommon, rare and legendary items over common goods. Risk caps at 95%. A backpack holds eight items. Swap freely with the current site. Only packed items can be extracted. Death loses unsecured items. Leaving empty is free.
+Each search replaces the site with three finds on survival. Higher-risk zones and deeper searches increase the chance of uncommon, rare and legendary items over common goods. Risk caps at 95%. The free backpack holds 12 cells. Swap freely with the current site. Only packed items can be extracted. Death loses unsecured items. Exit costs depend on the route.
 
 Sell individually or in bulk from the permanent stash. Each hideout upgrade costs $200, $600 and $1,800 over three levels. Lookout subtracts two percentage points per level, Workshop adds 20% of base sale value per level and Safe box protects the most valuable packed item per level.
 
@@ -39,3 +39,11 @@ Each new raid rolls clear conditions (50%), crossfire (+10 points of risk and 50
 - Helicopter costs $1,000 cash. Like the tunnel and evacuation it guarantees survival.
 
 Test whether equipment costs justify the risk of a night raid. Compare outcomes with and without max upgrades.
+
+## V0.21 inventory
+
+The free 4×3 pack can be replaced by a 4×4 Patrol pack ($600) or a 4×5 Expedition pack ($1,800). Purchased packs follow the same equip and loss rules as other gear. On death the free pack is available again.
+
+Fuel takes 2×2 cells, Tools 3×1, Radio and Relic 1×2, and Battery, Medkit, Gold bar and Sensor 2×1. Other loot takes one cell except Vault keys. Tap a find to try the default orientation followed by a rotated fit. Dimmed finds require rearrangement or space. Tap a packed item, optionally rotate, then tap a plus to set the top left corner. Hold a plus to preview the footprint. Cancel leaves the old placement intact. Drop returns the item to the site.
+
+A pre-grid raid gains temporary rows if its existing items would overflow. This preserves every item without changing future pack capacity.

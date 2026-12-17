@@ -1,3 +1,5 @@
+import {backpack,isKey,placement,restoreGrid} from './grid.js'
+export {backpack,isKey}
 import {equip,effect,loseKit} from './gear.js'
 export const zones = [
   ['Pine Ridge', 'Low', 0, 5],
@@ -64,6 +66,7 @@ export function restore(s,random=Math.random){
     Object.assign(r,{hp:100,noise:0,bleed:false,log:[],event:null})
     routes(r,random)
   }
+  if(r)restoreGrid(r,effect(s,'Pack')||12)
   return s
 }
 export const conditions=['Clear','Crossfire · +10% hit, +50% value','Fog · −5% hit, double noise penalty']
@@ -79,9 +82,7 @@ export function risk(s,site=choices(s.raid)[0]){
   return Math.min(95,Math.max(0,danger(s)+site.hit))
 }
 // Keep one saved loot list so old raids, sales and Safe box rules still work.
-export const isKey=item=>item.name==='Vault key'
-export const backpack=r=>r.bag.filter(item=>!isKey(item))
-export const canTake=(r,item)=>isKey(item)||backpack(r).length<8
+export const canTake=(r,item)=>isKey(item)||!!placement(r,item)
 
 export function exits(s){
   const r=s.raid
@@ -174,7 +175,14 @@ export function act(s,action,id,random=Math.random) {
     }
     return
   }
-  if(action==='take' && r.found[id] && canTake(r,r.found[id])) r.bag.push(...r.found.splice(id,1))
+  if(action==='take' && r.found[id]){
+    const item=r.found[id]
+    const place=isKey(item)?{}:placement(r,item)
+    if(place){
+      r.found.splice(id,1)
+      r.bag.push(Object.assign(item,place))
+    }
+  }
   if(action==='drop' && r.bag[id]) r.found.push(...r.bag.splice(id,1))
   if(action==='heal'&&(r.hp<100||r.bleed)){
     const index=r.bag.findIndex(item=>item.name==='Medkit')

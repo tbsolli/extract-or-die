@@ -1,3 +1,4 @@
+import {sectors} from './maps.js'
 import {art} from './art.js'
 import {fits,isKey,transfer,move,cells} from './grid.js'
 
@@ -5,8 +6,11 @@ export function container(r,button){
   if(!r.container)return ''
   const name=r.container
   const image=art(name+(r.closed?'':' open'))
-  if(r.closed)return button('unseal',image+`<span>${name}<small>${r.found.length} items · No move cost</small></span><span>Open</span>`,0,'route unseal')
-  return `<div class="opened">${image}<small>${name} · Tap or drag loot</small></div>`
+  const site=sectors[r.zone][r.map.at]
+  const backdrop=`<span class="siteView" aria-hidden="true" style="background-position:${50*r.zone}% ${12.5*r.map.at}%"></span>`
+  const heading=backdrop+image+`<span>${site}<small>${name} · ${r.closed?r.found.length+' items':'Tap or drag loot'}</small></span>`
+  if(r.closed)return button('unseal',heading+'<span>Open<small>Free</small></span>',0,'route unseal')
+  return `<div class="opened">${heading}</div>`
 }
 export function soundFor(item){
   if(item.tier===3)return 'legendary'
@@ -23,7 +27,7 @@ export function reveal(play,sound){
     el.style.setProperty('--delay',140+230*i+'ms')
     el.classList.add('discover')
     el.addEventListener('animationstart',()=>{
-      if(el.isConnected&&!document.hidden)play(el.classList.contains('t3')?'legendary':'rustle',sound)
+      if(el.isConnected&&!document.hidden)play(el.classList.contains('t3')?'legendary':el.classList.contains('t2')?'rare':'rustle',sound)
     },{once:true})
   })
 }

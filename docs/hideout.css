@@ -7,7 +7,7 @@
 .roomDoor{padding:0;border:0;border-radius:0;overflow:hidden}
 .cutaway{position:relative;isolation:isolate;display:block;width:100%;height:100%;text-align:left;background:#141911;color:#fffaef}
 .cutaway:before,.cutaway:after{content:'';position:absolute;inset:0;z-index:-1}
-.cutaway:before{background:url(bunker.webp) var(--col) var(--row)/200% 400% no-repeat}
+.cutaway:before{background:var(--sheet,url(bunker.webp)) var(--col) var(--row)/var(--scale,200% 400%) no-repeat}
 .cutaway:after{background:linear-gradient(0deg,#070906fc,transparent 54%)}
 .blueprint:before{filter:grayscale(.9) brightness(.65)}
 .blueprint:after{background:linear-gradient(#17283622,#060e13e8),repeating-linear-gradient(125deg,#cee5e512 0 1px,transparent 1px 7px)}
@@ -42,4 +42,15 @@
  .roomLabel{font-size:13px}
  .roomBadge{font-size:9px;top:3px}
  .roomLabel small{font-size:10px}
+}
+.levelLights{position:absolute;right:6px;top:8px;width:50px;height:7px;border:2px solid #151711;background:linear-gradient(90deg,#c9fc82 var(--progress),#343831 var(--progress));box-shadow:0 0 6px #000}
+.levelLights:after{content:'';display:block;height:100%;background:repeating-linear-gradient(90deg,transparent 0 8%,#101510 8% 10%)}
+.paused .levelLights{filter:sepia(1)}
+.history summary{cursor:pointer;padding:12px 0;color:var(--lime);font-size:13px}
+.history div{display:grid;grid-template-columns:repeat(2,1fr);gap:3px}
+.history .cutaway{aspect-ratio:1.5;height:auto}
+.history b{position:absolute;bottom:4px;left:6px;font:700 11px monospace}
+@media(prefers-reduced-motion:no-preference){
+ .constructed .cutaway:before{animation:commission .65s ease-out}
+ @keyframes commission{from{opacity:.3;transform:scale(1.08)}40%{filter:brightness(1.6)}}
 }

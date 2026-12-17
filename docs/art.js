@@ -25,6 +25,11 @@ const gun=(wood,stock)=>shape('M5 39l24-6v12L6 56Z',stock)+box(24,31,40,14,'blac
   shape('M32 44l-5 15h9l4-15M48 44q1 15 8 21l9-4-9-17Z','black')+
   box(56,33,21,10,wood)+box(77,35,19,5,'black')+box(86,30,3,7,'steel')+
   line('M30 34h22','#aab2a7')+repeat(4,i=>line('M'+(59+i*4)+' 35v5'))
+// Small highlights and seams keep silhouettes distinct in the loadout list.
+const ribbing=(x,y,n,h)=>repeat(n,i=>line('M'+(x+3*i)+' '+y+'v'+h,'#111614',1.5))
+const webbing=repeat(3,i=>box(29,28+i*5,42,3,'olive',1)+ribbing(34,28+i*5,12,3))
+const scope=box(32,21,20,8,'black')+box(30,19,5,12,'steel')+box(48,19,7,12,'black')+
+  box(38,28,9,4,'black')+line('M35 22h12','#c8d0be',1)
 const lens=disc(50,44,32,'black')+disc(50,44,26,'steel')+disc(50,44,22,'black')+
   disc(50,44,17,'glass')+disc(45,39,5,'#cbf5ec')
 const icons={
@@ -64,12 +69,15 @@ const icons={
   Relic:box(33,8,34,68,'brass',12)+disc(50,31,22,'brass')+disc(50,31,13,'glass')+line('M41 61h18M43 68h14','#f3d395',3),
   'Vault key':box(30,38,56,10,'brass')+box(68,45,8,13,'brass')+box(80,45,7,9,'brass')+disc(27,43,18,'brass')+disc(25,43,9,'#151b17'),
   Medkit:box(10,18,80,55,'red',10)+box(10,13,80,55,'red',10)+strap(17)+strap(75)+cross,
-  Makarov:shape('M13 25H85V40H47L36 65H17L24 39H13Z','black')+box(13,25,73,11,'steel')+box(25,41,12,19,'tan')+line('M40 52h16V40'),
-  MP5:gun('black','steel')+box(70,30,8,16,'black'),
-  'AK-74':gun('tan','tan'),
-  M4A1:gun('olive','black')+box(34,24,18,8,'black')+box(63,41,7,15,'black'),
-  'Tactical vest':armor('olive'),'Heavy armor':armor('black'),
-  'Night vision':box(16,25,68,34,'olive')+repeat(2,i=>disc(29+i*42,48,21,'black')+disc(29+i*42,48,14,'glass')+disc(24+i*42,44,4,'#c7ede4')),
+  Makarov:shape('M13 25H85V40H47L36 65H17L24 39H13Z','black')+box(13,25,73,11,'steel')+shape('M26 40H43L34 62H19Z','tan')+line('M40 52h16V40')+
+    ribbing(17,27,5,7)+disc(31,49,2,'brass')+box(76,22,5,3,'black')+line('M38 27h44','#f3eedb',1),
+  MP5:gun('black','black')+box(58,30,21,16,'black')+ribbing(61,32,6,12)+disc(78,30,4,'steel')+box(5,36,5,22,'black'),
+  'AK-74':gun('tan','tan')+line('M8 44l12-4m-10 9 9-5','#664122',1)+box(33,28,19,4,'steel')+line('M52 46l7 16','#81897f',1),
+  M4A1:gun('olive','black')+scope+ribbing(59,33,6,9)+box(63,41,7,15,'black')+box(91,33,7,9,'steel'),
+  'Tactical vest':armor('olive')+webbing+box(41,30,17,7,'tan'),
+  'Heavy armor':armor('black')+box(6,18,14,28,'black',5)+box(80,18,14,28,'black',5)+
+    box(27,25,46,21,'steel',4)+box(31,28,38,15,'black')+line('M35 32h30','#979f94',1),
+  'Night vision':box(42,10,16,25,'black')+box(37,9,26,10,'steel')+box(16,25,68,34,'olive')+repeat(2,i=>disc(29+i*42,48,21,'black')+disc(29+i*42,48,14,'glass')+disc(24+i*42,44,4,'#c7ede4')),
   'Black tag':box(24,9,52,68,'black')+disc(50,21,6,'tan')+repeat(3,i=>box(33,38+9*i,34,4,'tan')),
   'Patrol pack':bag('olive',false),'Expedition pack':bag('tan',true)
 }

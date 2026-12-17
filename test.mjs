@@ -1,4 +1,4 @@
-import {roomStatus} from './docs/hideout.js'
+import {roomStatus,interior} from './docs/hideout.js'
 import assert from 'node:assert/strict'
 import {backpack,act,fresh,risk,total,restore,choices} from './docs/game.js'
 
@@ -829,3 +829,12 @@ for(const zone of [0,1,2]){
     }
   }
 }
+
+// Each interior keeps the same row across milestones, including restored levels.
+for(const id of [0,3,6]){
+  const views=Array.from({length:10},(_,i)=>interior(id,i+1))
+  assert.equal(new Set(views).size,4)
+  for(let i=1;i<10;i++)assert.equal(views[i]!==views[i-1],i%3===0)
+}
+assert.equal(new Set([0,3,6].map(id=>interior(id,10))).size,3)
+assert.doesNotMatch(interior(2,1),/expansion/)

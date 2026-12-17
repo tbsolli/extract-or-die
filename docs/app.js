@@ -2,7 +2,7 @@ import {bunker,roomDetail,roomTabs} from './hideout.js'
 import {chart,bindChart} from './tactical.js'
 import {arena,combatTurn,exchange} from './combat.js'
 import {debrief,countHaul} from './debrief.js'
-import {stageSite,pending,sealed} from './scavenge.js'
+import {stageSite,pending,sealed,lootCleared} from './scavenge.js'
 import {searchView} from './searchView.js'
 import {container,enableDrag,reveal,soundFor} from './loot.js'
 import {ridgeView,weather} from './ridge.js'
@@ -146,7 +146,7 @@ function lobby(){
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.8.2</small></h2>`+
+    <h2>Select raid location <small>V0.8.3</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -232,22 +232,25 @@ function inventory(r,pack){
   return `<h2>Pack ${used}/${r.capacity} <span class="packMeter" aria-hidden="true" style="--slots:${r.capacity};--filled:${100*used/r.capacity}%"></span><small>${item?'Choose position':'Tap to move'} · $${haul(state,pack)}</small></h2>
     <div class="board">${pack.filter(other=>other!==item).map(tile).join('')}${board}</div>${controls}`
 }
-function cachePanel(r,fx){
+function cachePanel(r){
   const offers=(r.closed?[]:r.offers??[]).map((name,id)=>{
     const item=relics.find(entry=>entry.name===name)
     const ready=r.bag.some(other=>other.name===item.partner)
     return button('claim',`${art(name)}<b>${name}</b><span>${item.info}</span>
       <small class="${ready?'risk0':'risk1'}">+ ${item.partner} · ${item.extra}</small>`,id,'offer',!canTake(r,item))
   }).join('')
+  return `${!r.closed&&r.jackpot?'<div class="intel">★ Jackpot · Gold bar and Diamond on site</div>':''}
+    ${offers?`<h2>Sealed case <small>Pick one</small></h2><div class="offers">${offers}</div>
+      <p>${canTake(r,{name:r.offers[0]})?'Tap to pack one. Moving leaves the case behind.':'Free a cell to claim an item.'}</p>`:''}
+  `
+}
+function activeRelics(fx){
   const active=fx.active.map(item=>{
     const paired=fx.combos.includes(item)
     return `<div class="bond">${art(item.name)}<div>${item.name} · ${item.info}
       <small class="${paired?'risk0':'risk1'}">${paired?'★ '+item.combo:'Find '+item.partner} · ${item.extra}</small></div></div>`
   }).join('')
-  return `${!r.closed&&r.jackpot?'<div class="intel">★ Jackpot · Gold bar and Diamond on site</div>':''}
-    ${offers?`<h2>Sealed case <small>Pick one</small></h2><div class="offers">${offers}</div>
-      <p>${canTake(r,{name:r.offers[0]})?'Tap to pack one. Moving leaves the case behind.':'Free a cell to claim an item.'}</p>`:''}
-    ${active?`<h2>Active while packed <small>Haul ×${fx.multiplier}</small></h2>${active}`:''}`
+  return `${active?`<h2>Active while packed <small>Haul ×${fx.multiplier}</small></h2>${active}`:''}`
 }
 function progression(s,id){
   const z=s.sectors[id],level=rank(z.xp)
@@ -291,12 +294,15 @@ function lootPanel(r,fx){
     ${art(item.name)}${item.name} $${value(state,item)}${r.ops?.hunt&&item.name==="Black tag"?'<small class="needed">Patch objective</small>':""}${missionItem(state,item)?'<small class=needed>Contract</small>':''}${fx.active.some(effect=>effect.partner===item.name)?'<small class=needed>★ Combo</small>':item.name===counter&&r.step<=7&&!r.trophy?'<small class=needed>Boss tactic</small>':demand.get(item.name)>0?'<small class=needed>Hideout</small>':''}`,i,'t'+item.tier,!canTake(r,item))).join('')||
     '<p>No loose items</p>'}</div>
 `
+  const showCaseFirst=!r.found.length&&r.offers?.length
   return `${r.site?searchView(r,button):container(r,button)}${finds}
+    ${showCaseFirst?cachePanel(r):''}
     ${inventory(r,pack)}
     ${button('drop',`
       <span>Key slot · ${keys.length?'Vault key ×'+keys.length:'Empty'}</span>
       <small>${keys.length?'Drop one · $'+haul(state,keys):'Vault keys'}</small>`,
       r.bag.findIndex(isKey),'keyslot',!keys.length)}
+    ${showCaseFirst?'':cachePanel(r)}${activeRelics(fx)}
 `
 }
 
@@ -304,7 +310,7 @@ function depot(r,fx){
   const panel=r.drawer||0
   let content=''
   if(panel===4)content=r.log.length?`<p>${r.log[0]}</p>`:''
-  if(panel===4)content+=lootPanel(r,fx)+cachePanel(r,fx)+button('tactical','Continue raid',0,'primary')
+  if(panel===4)content+=lootPanel(r,fx)+button('tactical','Continue raid',0,'primary')
   if(panel===3)content=briefing(r)+`<p>${conditions[r.condition]} · Check the map for all routes and targets.</p>`+button('tactical','Open map',0,'primary')
   if(panel===1||panel===2){
     const paths=choices(r)
@@ -317,7 +323,20 @@ function depot(r,fx){
   }
   return ridgeView(state,panel,content,button)
 }
-let tab=0,unbind
+let tab=0,unbind,protectChoiceUntil=0
+function afterLoot(r){
+  if(r.found.length)return
+  // The last item may have been dragged to a cell far below the search area.
+  const pane=$('.packing,.drawer')
+  if(pane)pane.scrollTop=0
+  if(lootCleared(r)){
+    tab=0
+    r.ridge=false
+    r.drawer=0
+  }
+  // A second tap on the last item must not choose a relic or an encounter.
+  protectChoiceUntil=performance.now()+350
+}
 function routeButton(r,site,i){
       if(site.guarded)return button('search',`<span>${site.name}<small>${hostile(r).name} · ${hostile(r).hp} HP</small></span><span class="risk1">Engage<small>${r.ops?.bounty?'Black tag':'Rare+'}</small></span>`,i,'route')
       const ready=available(r,site)
@@ -337,6 +356,10 @@ function raid(r){
   const event=alertText(r)
   const kits=r.bag.filter(item=>item.name==='Medkit').length
   const loose=r.found.length+(r.offers?.length?1:0)
+  const canPack=tab===1&&(r.found.some(item=>canTake(r,item))||r.offers?.some(name=>canTake(r,{name})))
+  const next=tab===1&&r.step&&!sealed(r)&&!r.closed&&!canPack&&!editing
+  const cleared=r.step&&lootCleared(r)
+  const emptySearch=cleared&&r.site?.spots[r.site.last]?.count===0
   const log=r.log[0]||'Tap a linked site to preview a route.'
   const weather=(state.night?'Night':'Day')+' · '+conditions[r.condition]+(r.scanned?' · Scanner':'')
   const site=sectors[r.zone][r.map.at]
@@ -344,7 +367,7 @@ function raid(r){
   let body
   if(tab===1){
     body=`<div class="mapSheet packing"><div class="report">${log}</div>
-      ${lootPanel(r,fx)}${cachePanel(r,fx)}</div>`
+      ${lootPanel(r,fx)}</div>`
   }else if(tab===2){
     body=`<div class="mapSheet"><h2>${zones[r.zone][0]} <small>${ranks[r.map.level]} · ${r.map.ammo} rounds</small></h2>
       <p>${weather}</p>${briefing(r)}${jobList()}
@@ -363,12 +386,12 @@ function raid(r){
   }else if(event){
     body=`<div class="mapSheet"><div id="decision" class="decision alert ${r.event==='boss'?'boss':''}">
       ${r.event==='boss'?arena(state,true):''}
-      <h2>⚠ ${event[0]}</h2><p>${event[1]}</p>
+      <h2>⚠ ${event[0]}</h2><p>${emptySearch?'Nothing found. ':''}${event[1]}</p>
       ${sealed(r)?'<small class="risk1">Moving skips the free search</small>':loose?'<small class="risk1">Moving leaves loose loot behind</small>':''}
       ${choices(r).map((option,i)=>routeButton(r,option,i)).join('')}
       </div><p>${log}</p>${briefing(r)}</div>`
   }else{
-    body=`<div class="mapBody">${chart(state)}
+    body=`<div class="mapBody${cleared?' chooseNext':''}">${chart(state)}
       <div class="mapSide">
       <div class="mapExtra"><h2>Field report <small>${ranks[r.map.level]}</small></h2>
         <p>${weather}</p>${briefing(r)}${jobList()}
@@ -376,13 +399,14 @@ function raid(r){
       <div class="mapRail"><div>${r.ops?'Patrol · '+sectors[r.zone][patrol(r)]+' → '+sectors[r.zone][patrol(r,1)]:site}
       <small>${r.ops?.drop!=null?'Drop · '+(4-r.step)+' moves left · ':''}Threat ${threat(r)}/3 · ${r.map.ammo} rounds</small></div>
       <div class="scaleBar"><button data-zoom="0.8" aria-label="Zoom out">−</button><button data-zoom="reset" aria-label="Reset map">100%</button><button data-zoom="1.25" aria-label="Zoom in">+</button></div></div>
-      <div id="routeCard" aria-live="polite"><p>${log}</p><small>${loose?'Open Loot to pack finds before moving':weather}</small></div></div></div>`
+      <div id="routeCard" aria-live="polite">${cleared?`<p class="nextPrompt">Choose your next stop</p><small>${emptySearch?'Nothing found · ':''}Tap a highlighted site to preview</small>`:
+        `<p>${log}</p><small>${loose?'Open Loot to pack finds before moving':weather}</small>`}</div></div></div>`
   }
   return `<section class="tactical"><div class="mapStatus">
     <div><strong>${zones[r.zone][0]}</strong><small>${state.night?'Night':'Day'} · Move ${r.step} · ${site}</small></div>
     <div><b class="${r.hp<=35?'risk2':'risk0'}">${r.hp} HP</b><small class="${r.bleed?'risk2':''}">${r.bleed?'−5 HP/move · ':''}Noise ${r.noise}/6</small></div></div>
     ${body}
-    <div class="mapNav">${nav(0,event?'Event':'Map',event?'Pending':'Routes')}${nav(1,loose?'Loot · '+loose:pending(r)?'Loot':'Pack',pending(r)?'Search':r.closed?'Open':r.offers?.length?'Case':r.found.length?'Collect':backpack(r).reduce((n,item)=>n+cells(item).length,0)+'/'+r.capacity)}
+    <div class="mapNav">${next?button('raidTab','Next ›<small>'+(event?'Event':'Map')+'</small>',0,'nextStop'):nav(0,event?'Event':'Map',event?'Pending':'Routes')}${nav(1,loose?'Loot · '+loose:pending(r)?'Loot':'Pack',pending(r)?'Search':r.closed?'Open':r.offers?.length?'Case':r.found.length?'Collect':backpack(r).reduce((n,item)=>n+cells(item).length,0)+'/'+r.capacity)}
     ${nav(2,'Intel',r.ops?.hunt?'Hunt':'Log')}
     ${button('heal','Heal<small>'+(fx.blocked?'Locked':'×'+kits)+'</small>',0,'',fx.blocked||!kits||r.hp===100&&!r.bleed)}
     ${button('leave','Leave<small>$'+haul(state)+'</small>',0,'leave')}</div></section>`
@@ -473,7 +497,8 @@ function render(){
   if(notification)$('main').insertAdjacentHTML('afterbegin','<div class="intel" role="status">★ '+notification+'</div>')
   $('footer').innerHTML=state.raid||selected!=null?'':Object.keys(screens).map(name=>button(name,name,0,!result&&page===name?'active':'')).join('')
 }
-enableDrag(()=>editing||leaving?null:state.raid,(item,drop)=>{
+enableDrag(()=>editing||leaving?null:state.raid,(item,drop,collected)=>{
+  if(collected)afterLoot(state.raid)
   if(drop)act(state,'drop',state.raid.bag.indexOf(item))
   try{save()}catch{warn()}
   play(drop?'drop':soundFor(item),state.sound)
@@ -493,6 +518,7 @@ document.addEventListener('click',async event=>{
   const target=event.target.closest('button')
   if(!target)return
   const {action,id}=target.dataset
+  if((action==='search'||action==='claim')&&performance.now()<protectChoiceUntil)return
   if(action==='search'){
     const site=choices(state.raid)[id]
     if(site.guarded&&!confirm('Engage '+hostile(state.raid).name+'? Loose loot will be left behind. You must fight or retreat before extracting.'))return
@@ -628,6 +654,7 @@ document.addEventListener('click',async event=>{
     stageSite(state)
     tab=r.site||r.offers?.length?1:0
   }
+  if(r&&['take','claim','inspectSpot'].includes(action))afterLoot(r)
   if(!['switch','create'].includes(action)){
     const unlocked=earned(state).filter(name=>!before.includes(name))
     if(unlocked.length)notification=[notification,'Unlocked · '+unlocked.join(' · ')].filter(Boolean).join(' · ')

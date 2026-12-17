@@ -11,7 +11,7 @@ export function ridgeView(s,panel,drawer,button){
     ${button('rainSound',s.sound?'Sound on':'Muted')}</div>
     ${drawer?`<div class="drawer"><div class="drawerTop"><b>${panel===4?'Backpack':panel===3?'Lookout':'Route intel'}</b>${button('ridge','Close',0)}</div>${drawer}</div>`:''}
     ${r.step&&!panel?button('ridge','Collect loot',4,'collect'):''}
-    <div class="ridgeNav">${button('tactical','Map')}${button('ridge','Backpack',4)}${button('leave','Leave')}</div>
+    <div class="ridgeNav">${panel===4&&r.step?button('tactical','Next ›',0,'nextStop'):button('tactical','Map')}${button('ridge','Backpack',4)}${button('leave','Leave')}</div>
   </div>`
 }
 

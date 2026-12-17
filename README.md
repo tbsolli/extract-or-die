@@ -40,3 +40,4 @@ See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md
 24. Open Intel and expand the risk explanation. Check Attack patrol during Footsteps nearby. Review Forest trail at full health without armor and with Heavy armor. Verify the lethal warning or remaining health in both the route and confirmation.
 25. Compare each level in Build history for Generator, Storage and Bitcoin Farm. Check the gold MAX badge at level ten and confirm all ten illustrations load offline.
 26. Open Generator and tap the left arrow for Trophy Room. Cycle through all eight rooms, scroll, rotate and check Rooms returns to the overview offline.
+27. Clear a site by tap and by drag. Verify outstanding cases appear above the pack, optional searches keep Next available, and a cleared site shows the next event or highlighted map routes without advancing time. Check an empty last search, full pack, manual rearrangement and offline play.

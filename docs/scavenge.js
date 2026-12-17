@@ -60,3 +60,8 @@ export function inspectSpot(s,id){
   delete spot.items
   delete spot.offers
 }
+
+// Optional searches stay available until the player decides to move on.
+export function lootCleared(r){
+  return !r.closed&&!r.found.length&&!r.offers?.length&&!pending(r)
+}

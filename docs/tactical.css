@@ -1,7 +1,6 @@
 body.onMap{padding:0;overflow:hidden}
 .onMap header,.onMap footer{display:none}
 .tactical{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#101410}
-.tactical button{touch-action:manipulation}
 .mapStatus,.mapNav,.scaleBar,.mapRail{display:flex;align-items:center;gap:5px}
 .mapStatus{justify-content:space-between;padding:8px 12px;border-bottom:1px solid #404936}
 .mapStatus strong{font-size:18px;letter-spacing:0;margin:0}
@@ -80,4 +79,14 @@ body.onMap{padding:0;overflow:hidden}
  #routeCard{min-height:58px;padding:2px 6px}
  #routeCard .route{padding:4px;font-size:13px}
  #routeCard .route span+span{font-size:12px}
+}
+.mapNav .nextStop,.ridgeNav .nextStop{color:#e4ffb4;background:#344922;border-color:var(--lime)}
+.nextStop small{color:inherit}
+.chooseNext .poi:disabled:not(.here){opacity:.52}
+.chooseNext .poi:enabled span{box-shadow:0 0 0 2px #101410d9,0 0 10px #dfff8a45}
+#routeCard .nextPrompt{font-size:16px;color:var(--lime);font-weight:700}
+#routeCard .nextPrompt+small{font-size:11px;letter-spacing:0}
+@media(prefers-reduced-motion:no-preference){
+ .chooseNext .poi:enabled i{animation:routeHint .85s ease-out 2}
+ @keyframes routeHint{from{outline:2px solid currentColor;outline-offset:0}to{outline:2px solid transparent;outline-offset:8px}}
 }

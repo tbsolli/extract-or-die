@@ -111,7 +111,7 @@ export function enableDrag(current,commit){
     setTimeout(()=>el.removeEventListener('click',block,true),350)
     if(dest===undefined)return
     if(dest==='drop')commit(item,true)
-    else if(source==='take'?transfer(r,item,dest==='key'?undefined:dest):move(r,item,dest,item.turned))commit(item,false)
+    else if(source==='take'?transfer(r,item,dest==='key'?undefined:dest):move(r,item,dest,item.turned))commit(item,false,source==='take')
   })
   window.addEventListener('blur',cancel)
   window.addEventListener('pointercancel',cancel)

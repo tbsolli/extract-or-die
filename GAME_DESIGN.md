@@ -240,3 +240,9 @@ Use risk for the chance the player gets hit. Show damage separately and color ro
 ## Room navigation
 
 The sticky room tabs include previous and next arrows in overview order. Navigation wraps in both directions, includes unbuilt rooms and never spends resources. Rooms returns directly to the overview.
+
+## Leaving a cleared site
+
+A successful pickup by tap or drag, a case choice or the last empty search returns the player to the map when no loose items, unclaimed case or affordable searches remain. Pending encounters take precedence. This also applies in the opening Ridge scene. No move is spent and no route is preselected. The player previews a highlighted destination before moving.
+
+When items remain, keep the pack open for swaps. Once the free search is complete, highlight Next if nothing else fits or only optional searches remain. Show unclaimed case choices above the pack once loose items are gone. Suppress accidental second taps on newly revealed encounters or case choices for 350 ms.

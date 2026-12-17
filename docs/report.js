@@ -35,6 +35,7 @@ function overview(s){
     ${line('Total moves / deepest raid',t.moves+' / '+t.deepest)}
     ${line('Night extractions',t.night)}${line('Bosses defeated',t.bosses)}
     ${line('Workbench orders',t.orders)}
+    ${line('Combo extractions',t.combos??0)}${line('Jackpots found',t.jackpots??0)}
     <h2>Economy</h2>
     ${line('Extracted value',money(t.loot))}
     ${line('Average haul per extraction',t.wins?money(Math.round(t.loot/t.wins)):'—')}

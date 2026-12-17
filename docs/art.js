@@ -28,6 +28,12 @@ const gun=(wood,stock)=>shape('M5 39l24-6v12L6 56Z',stock)+box(24,31,40,14,'blac
 const lens=disc(50,44,32,'black')+disc(50,44,26,'steel')+disc(50,44,22,'black')+
   disc(50,44,17,'glass')+disc(45,39,5,'#cbf5ec')
 const icons={
+  'Lucky Coin':disc(50,43,35,'brass')+disc(50,43,28,'tan')+shape('M50 18L56 35 75 35 60 47 66 66 50 55 34 66 40 47 25 35 44 35Z','brass'),
+  'Blood Diamond':shape('M8 31L26 13H74L92 31 50 76Z','red')+line('M8 31H92M26 13L38 31 50 76 64 31 74 13M38 31L50 13 64 31','#ffc398'),
+  'Golden Skull':disc(50,36,32,'brass')+box(31,48,38,28,'brass',8)+disc(37,37,10,'black')+disc(63,37,10,'black')+shape('M50 46L45 56H55Z','black')+repeat(4,i=>line('M'+(38+i*8)+' 64v11')),
+  'Field Relay':box(19,24,62,54,'black',7)+box(25,30,50,18,'olive')+line('M33 38h8l5-5 7 10 5-5h10','#cfee9d')+box(65,3,6,22,'steel')+disc(36,62,8,'steel')+disc(63,62,7,'red'),
+  'Geiger Counter':box(17,9,66,68,'tan',9)+disc(50,38,24,'black')+disc(50,38,20,'brass')+repeat(3,i=>`<g transform="rotate(${i*120} 50 38)">`+shape('M50 38L41 24H59Z','black')+'</g>')+disc(50,38,4,'black'),
+
   Filter:box(25,9,50,68,'steel',9)+repeat(8,i=>line('M'+(29+i*6)+' 20v45','#483c29',3))+box(22,9,56,12,'olive')+box(22,63,56,12,'olive'),
   Rotor:disc(50,43,38,'black')+repeat(6,i=>`<g transform="rotate(${i*60} 50 43)">`+shape('M49 43L35 13 52 10Z','steel')+'</g>')+disc(50,43,10,'brass'),
   Chip:box(18,12,64,62,'olive')+repeat(8,i=>line('M'+(23+i*8)+' 68v10','#e9bd6b',4))+box(26,19,48,44,'black')+box(32,25,36,32,'steel'),

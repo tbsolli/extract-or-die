@@ -24,6 +24,8 @@ export function medals(s){
     ['Engineer','Build all eight rooms',s.base.levels.filter(Boolean).length,8,'Tools'],
     ['Assembly line','Finish workbench orders',t.orders,10,'Repair Kit'],
     ['Quartermaster','Earn $50,000 from stash sales',t.sales,50000,'Power Bank'],
+    ['Chain reaction','Extract with an active combo',t.combos??0,1,'Lucky Coin'],
+    ['Gold rush','Discover a jackpot',t.jackpots??0,1,'Gold bar'],
     ['Veteran','Complete 100 raids',t.raids,100,'Iron seal']
   ].map(([name,goal,progress,target,icon])=>({name,goal,progress,target,icon,earned:progress>=target}))
 }

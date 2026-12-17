@@ -91,7 +91,7 @@ export function issueSupplies(s){
     const kit=s.stash.filter(item=>item.name==='Medkit').sort((a,b)=>a.base-b.base)[0]
     if(kit){
       s.stash.splice(s.stash.indexOf(kit),1)
-      s.raid.bag.push({name:kit.name,tier:kit.tier,base:kit.base})
+      s.raid.bag.push({name:kit.name,tier:kit.tier,base:kit.base,brought:true})
     }
   }
   if(b.scan&&b.levels[5]&&spend(s,{'Signal Scanner':1}))s.raid.scanned=true

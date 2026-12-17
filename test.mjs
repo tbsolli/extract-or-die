@@ -348,3 +348,58 @@ assert.equal(log.stats.raids,40)
 assert.equal(log.stats.zones[1].wins,39)
 assert.equal(log.stats.history[0].number,40)
 assert.equal(base.stats.orders,4)
+
+import {effects,relics,rollCase} from './docs/relics.js'
+import {haul,exits} from './docs/game.js'
+for(const item of relics){
+  const s=fresh()
+  act(s,'deploy',0,()=>0)
+  act(s,'search',0,()=>.5)
+  assert.equal(new Set(s.raid.offers).size,2)
+  s.raid.offers=[item.name]
+  act(s,'claim',0)
+  act(s,'claim',0)
+  assert.equal(s.raid.bag.length,1)
+  assert.equal(effects(s.raid).active.length,1)
+  s.raid.found=[{name:item.partner,base:20,tier:0}]
+  act(s,'take',0)
+  assert.equal(effects(s.raid).combos[0].combo,item.combo)
+  assert.deepEqual(restore(structuredClone(s)),s)
+  act(s,'drop',0)
+  assert.equal(effects(s.raid).active.length,0)
+  act(s,'take',0)
+  const gross=haul(s)
+  const payout=exits(s).payout
+  const copy=structuredClone(s)
+  act(copy,'extract',1)
+  assert.equal(copy.cash,payout)
+  assert.equal(copy.stats.loot,gross)
+  act(s,'extract',0,()=>.99)
+  assert.equal(total(s,s.stash),gross)
+  assert.equal(s.stats.combos,1)
+  assert.ok(earned(s).includes('Chain reaction'))
+}
+const cursed=fresh()
+act(cursed,'deploy',0,()=>0)
+const cr=cursed.raid
+cr.step=2
+cr.hp=45
+cr.bag=['Medkit','Golden Skull','Blood Diamond'].map((name,i)=>({name,tier:2,base:100,brought:i===0,pos:i}))
+assert.equal(haul(cursed),600)
+assert.equal(risk(cursed),30)
+act(cursed,'heal')
+assert.equal(cr.hp,45)
+cr.bag.push({name:'Soap'},{name:'Tape'})
+assert.equal(risk(cursed),15)
+act(cursed,'heal')
+assert.equal(cr.hp,85)
+cr.found=[{name:'Film'}]
+rollCase(cr,()=>0)
+assert.equal(cr.jackpot,true)
+assert.equal(cr.found.length,3)
+const doomed=fresh()
+doomed.levels[2]=1
+act(doomed,'deploy',0,()=>0)
+doomed.raid.bag=[{name:'Golden Skull',base:120,tier:2}]
+act(doomed,'extract',0,()=>0)
+assert.equal(doomed.stash[0].base,120)

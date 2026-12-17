@@ -13,9 +13,10 @@
 - **V0.23** Base Building. Eight rooms, four crafting orders, regional parts, ten-level upgrades and raid-based production.
 - **V0.23.1** Operator statistics, 14 achievements, local profiles and leaderboard, Hideout display and text sharing.
 
+- **V0.25** Five special items and pair effects, sealed cases, jackpot finds and two new achievements.
+
 ## Next priorities
 
-- **V0.25** Item synergies and jackpot events.
 - **V0.3** Traders, marketplace, missions and economy.
 - **V0.4** Maps, enemies and random encounters.
 - **V0.5** Skills, levels, expanded achievements and long-term progression.

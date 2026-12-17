@@ -76,7 +76,7 @@ const sites = [
 ]
 const encounters = [
   ['Footsteps nearby','A patrol crosses the trail.',
-    ['Hide','Search van','Ambush']],
+    ['Hide','Search van','Attack patrol']],
   ['Tripwire','A grenade guards a supply drop.',
     ['Back away','Cut the wire','Rush the drop']],
   ['Sniper','A red dot tracks across your pack.',
@@ -113,7 +113,7 @@ export function restore(s,random=Math.random){
   if(r)restoreGrid(r,effect(s,'Pack')||12)
   return s
 }
-export const conditions=['Clear','Crossfire · +10% hit, +50% value','Fog · −5% hit, increased noise penalty','Blackout · +6% hit, +25% value','Military surge · +14% hit, +75% value']
+export const conditions=['Clear','Crossfire · +10% risk, +50% value','Fog · −5% risk, increased noise penalty','Blackout · +6% risk, +25% value','Military surge · +14% risk, +75% value']
 export const damage=(s,base)=>Math.round(base*(100-effect(s,'Armor'))/100)
 function danger(s){
   const {zone,step,noise,condition}=s.raid
@@ -149,7 +149,7 @@ function extract(s,id,random){
   if(id===0){
     if(random()*100<ambush){
       r.hp=Math.max(0,r.hp-injury)
-      return finish(s,r.hp>0,'Forest ambush',0)
+      return finish(s,r.hp>0,'Attacked on the forest trail',0)
     }
     return finish(s,true,'Forest trail',0)
   }

@@ -146,7 +146,7 @@ function lobby(){
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.8.0</small></h2>`+
+    <h2>Select raid location <small>V0.8.1</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -179,22 +179,23 @@ function loadout(){
     ${gear.map(([name,cost,slot,power],id)=>{
       const owned=state.owned.includes(id)
       const active=state.kit[slot]===id
-      const effect=slot==='Pack'?'4 × '+power/4+' · '+power+' cells':slot==='Weapon'?'−'+power+'% hit chance':slot==='Armor'?'−'+power+'% damage':'Unlock night raids'
+      const effect=slot==='Pack'?'4 × '+power/4+' · '+power+' cells':slot==='Weapon'?'−'+power+'% risk of getting hit':slot==='Armor'?'−'+power+'% damage':'Unlock night raids'
       return button('equip',`${art(name)}<span>${name}<small>${effect}</small></span>
         <span>${active?'Remove':owned?'Equip':'Buy $'+cost}</span>`,id,'route '+(active?'active':''),!owned&&state.cash<cost)
     }).join('')}
-    ${state.kit.Optics!=null?button('night',state.night?'Night · 2× loot value, +12% hit':'Day · Switch to night',0,'route active'):''}
+    ${state.kit.Optics!=null?button('night',state.night?'Night · 2× loot value, +12% risk':'Day · Switch to night',0,'route active'):''}
     <p>Free pack · 4 × 3. Equip one item per category. Buying equips immediately. Remove all to run free.</p>
     <div class="actions">${button('Raid','Back')}${over?button('Stash','Clear overflow',0,'primary'):button('deploy',state.hunt?'Deploy · Hunt':state.night?'Deploy · Night':'Deploy · Day',selected,'primary')}</div>`
 }
 function extraction(r){
   const {ambush,injury,key,payout}=exits(state)
+  const outcome=injury>=r.hp?'You die if hit':(r.hp-injury)+' HP left if hit'
   const route=(id,name,info,disabled=false)=>button('review',`<span>${name}<small>${info}</small></span>›`,id,'route',disabled)
   return `<h1>Extraction</h1>
     <p>${r.hp} HP · $${haul(state)} loot · $${kitValue(state)} gear</p>
     ${effects(r).active.length?'<p>Haul ×'+effects(r).multiplier+' included on success. No bonus on death or on supplies brought in.</p>':''}
     <h2>Choose your exit</h2>
-    ${route(0,'Forest trail',ambush+'% ambush · −'+injury+' HP'+(injury>=r.hp?' · Lethal':''))}
+    ${route(0,'Forest trail',ambush+'% chance of enemy attack · −'+injury+' HP · '+outcome)}
     ${route(1,'Emergency evacuation','Safe · Sell all loot including materials for $'+payout+' (70%)')}
     ${route(2,'Underground tunnel','Safe · Uses one Vault key from the key slot',key<0)}
     ${route(3,'Helicopter','Safe · Pay $1,000 cash',state.cash<1000)}
@@ -259,7 +260,7 @@ function briefing(r){
   if(!o)return ''
   return `<section class="dispatch">
     <b>Threat ${threat(r)}/3 · +${pressure(r)} risk ${o.hunt?'incl. hunt':''}</b>
-    <div>Patrol +${patrolRisk(r)} · ${names[patrol(r)]} → ${names[patrol(r,1)]}</div>
+    <div>Patrol · +${patrolRisk(r)} risk · ${names[patrol(r)]} → ${names[patrol(r,1)]}</div>
     ${o.drop!=null?`<div class="supply">Drop · ${names[o.drop]} · ${4-r.step} moves left<br>Diamond + key · +8 risk</div>`:''}
     ${o.bounty?`<div class="risk1">${o.hunt?'Manhunt':'Bounty'} · ${hostile(r).name} ${r.map.cleared?'down':'at '+names[5]}${o.hunt?'<br>Kill and extract · '+Math.min(r.step,4)+'/4 moves · $900':''}</div>`:''}
     ${objectives(state)}
@@ -274,7 +275,7 @@ function battle(r){
     <p>A killing shot prevents return fire. Win for ${r.ops?.bounty?'a legendary Black tag':'rare loot'}. Each hit costs ${wound} HP. Retreat ends the fight without loot.</p>
     ${r.bleed?'<p class="risk2">Bleeding · −5 HP when combat ends, including retreat.</p>':''}
     ${combatOptions(state).map((shot,i)=>button('fight',`<span>${shot.name}<small>${shot.locked?(m.flanked?'Already used':'Requires Tracker'):shot.cost?shot.cost+' ammo · +'+shot.noise+' noise':'No ammo · −1 noise'}</small></span>
-      <span>${shot.power?shot.power+' damage':'Withdraw'}<small class="${shot.hit?'risk1':'risk0'}">${shot.hit?shot.hit+'% return hit':'No return hit'}</small></span>`,i,'route',shot.locked||shot.cost>m.ammo)).join('')}
+      <span>${shot.power?shot.power+' damage':'Withdraw'}<small class="${shot.hit?'risk1':'risk0'}">${shot.hit?shot.hit+'% they hit you':'No risk'}</small></span>`,i,'route',shot.locked||shot.cost>m.ammo)).join('')}
     <p>Combat uses one move in total. You can heal or extract once it ends.</p></div></section>`
 }
 function lootPanel(r,fx){
@@ -311,7 +312,7 @@ function depot(r,fx){
     const site=paths[id]
     content=`<h2>${site.name}<small>${site.reward}</small></h2>
       <p>${conditions[r.condition]} · Noise +${site.noise}</p>
-      <p class="risk1">${site.exposed?'Patrol · ':''}${site.drop?'Supply drop · ':''}${risk(state,site)}% hit · −${damage(state,site.damage+10)} HP</p>
+      <p class="risk1">${site.exposed?'Patrol · ':''}${site.drop?'Supply drop · ':''}${risk(state,site)}% chance you get hit · −${damage(state,site.damage+10)} HP</p>
       <p>Travel and search · 1 move</p>`+button('travel','Search '+site.name,id,'primary')
   }
   return ridgeView(state,panel,content,button)
@@ -326,7 +327,7 @@ function routeButton(r,site,i){
       return button('search',`
         <span>${site.to!=null?'Move · ':''}${site.name}<small>${site.exposed?'Patrol · ':''}${site.drop?'Drop · ':''}${site.shortcut?'Shortcut · ':''}${site.reward} · Noise ${site.noise>0?'+':''}${site.noise}</small>
         ${site.cost?`<small class="risk1">${ready?'Uses':'Needs'} 1 ${site.cost}</small>`:''}</span>
-        <span class="risk${i}">${chance}% hit<small>${loss?'−'+loss+' HP':'No hit'}</small>
+        <span class="risk${chance>=60?2:chance>=30?1:0}">${chance}% risk<small>${chance?'−'+loss+' HP if hit':'No attack'}</small>
         ${warning?'<small class="risk2">'+warning+'</small>':''}</span>`,i,'route',!ready)
 }
 function raid(r){
@@ -348,6 +349,10 @@ function raid(r){
     body=`<div class="mapSheet"><h2>${zones[r.zone][0]} <small>${ranks[r.map.level]} · ${r.map.ammo} rounds</small></h2>
       <p>${weather}</p>${briefing(r)}${jobList()}
       ${r.zone===0&&!r.step?button('returnRidge','South Ridge · Scene',0,'route'):''}
+      <details><summary>What does risk mean?</summary>
+        <p>30% risk means a 30% chance you get hit. If the route says −40 HP, a hit costs you 40 health. At 0 HP you die.</p>
+        <p>Bleeding costs another 5 HP per move, even when you avoid an attack. Use a Medkit to stop it.</p>
+        <p>On the forest trail, enemies may attack as you leave. If you survive the hit, you still escape. Safe exits avoid the attack.</p></details>
       <p>Tap a linked site, then tap its route to move. Moving leaves loose items behind. Pinch to zoom and drag to pan.</p>
       <p>Search the green point for normal loot. Extra searches cost noise, never moves. The +2 spot has better odds of rare loot. Blue hidden caches always contain rare or legendary loot. Each noise point adds 6 risk points, or 10 in fog.</p>
       <p>Patrols advance each move. Threat rises every 3 moves. Revisits add ${trained(r,'Backtrack')?4:10} risk points. Noise increases danger. Route odds include all risks.</p>
@@ -375,7 +380,7 @@ function raid(r){
   }
   return `<section class="tactical"><div class="mapStatus">
     <div><strong>${zones[r.zone][0]}</strong><small>${state.night?'Night':'Day'} · Move ${r.step} · ${site}</small></div>
-    <div><b class="${r.hp<=35?'risk2':'risk0'}">${r.hp} HP</b><small class="${r.bleed?'risk2':''}">${r.bleed?'Bleed −5 · ':''}Noise ${r.noise}/6</small></div></div>
+    <div><b class="${r.hp<=35?'risk2':'risk0'}">${r.hp} HP</b><small class="${r.bleed?'risk2':''}">${r.bleed?'−5 HP/move · ':''}Noise ${r.noise}/6</small></div></div>
     ${body}
     <div class="mapNav">${nav(0,event?'Event':'Map',event?'Pending':'Routes')}${nav(1,loose?'Loot · '+loose:pending(r)?'Loot':'Pack',pending(r)?'Search':r.closed?'Open':r.offers?.length?'Case':r.found.length?'Collect':backpack(r).reduce((n,item)=>n+cells(item).length,0)+'/'+r.capacity)}
     ${nav(2,'Intel',r.ops?.hunt?'Hunt':'Log')}

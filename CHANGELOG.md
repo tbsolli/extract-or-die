@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.8.1 — Clearer raid decisions
+
+- Distinguish attacking a patrol from being attacked on the forest trail. Show the chance of an enemy attack and whether the player survives a hit before confirming extraction.
+- Clarify risk, damage, bleeding and enemy fire. Add an expandable explanation in Intel. No balance changes.
+
 ## V0.8.0 — Living Raids · Site searches
 
 - Explore three interactive points in each of 27 locations. Green searches preserve the original loot. Extra searches trade noise for a chance at more items.

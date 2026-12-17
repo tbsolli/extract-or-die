@@ -1,0 +1,62 @@
+export const siteMultiplier=s=>(s.night?2:1)*[1,1.5,1,1.25,1.75][s.raid.condition]
+
+const supplies=['Wire','Tape','Bolts','Soap','Battery','Film','Tools','Fuel']
+const valuables=['Radio','Sensor','Watch','Lens','Diamond','Gold bar']
+function sideSpot(cost,random,multiplier){
+  const secret=cost===2&&random()<.12
+  const stripped=!secret&&random()<.18
+  const empty=stripped||(!secret&&random()<(cost===1 ? .3 : .2))
+  const items=[]
+  if(!empty){
+    const rare=secret||random()<(cost===1 ? .1 : .6)
+    const index=rare?Math.floor(random()*(secret?6:4)):Math.floor(random()*8)
+    const tier=(rare?2:0)+Math.floor(index/4)
+    const name=(rare?valuables:supplies)[index]
+    items.push({name,tier,base:Math.round(([15,40,100,300][tier]+index%4*5)*multiplier)})
+  }
+  return {cost,secret,stripped,items}
+}
+
+export function stageSite(s,random=Math.random){
+  const r=s.raid
+  if(r.site)return
+  delete r.container
+  delete r.site
+  r.closed=false
+  if(!r.found.length)return
+  const multiplier=siteMultiplier(s)
+  const main={cost:0,items:r.found,offers:r.offers,jackpot:r.jackpot}
+  const spots=[main,sideSpot(1,random,multiplier),sideSpot(2,random,multiplier)]
+  for(let i=2;i>0;i--){
+    const j=Math.floor(random()*(i+1))
+    ;[spots[i],spots[j]]=[spots[j],spots[i]]
+  }
+  r.site={spots}
+  r.found=[]
+  r.offers=[]
+  r.jackpot=false
+}
+
+export const searchable=(r,spot)=>spot&&!spot.open&&!spot.stripped&&r.noise+spot.cost<=6
+export const pending=r=>r.site?.spots.some(spot=>searchable(r,spot))
+export const sealed=r=>r.site?.spots.some(spot=>!spot.cost&&!spot.open)
+
+export function inspectSpot(s,id){
+  const r=s.raid,spot=r.site?.spots[id]
+  if(r.map.enemy||!searchable(r,spot))return
+  spot.open=true
+  r.noise+=spot.cost
+  if(!spot.cost){
+    r.offers=spot.offers
+    r.jackpot=spot.jackpot
+  }else{
+    const t=s.stats
+    t.sideSearches=(t.sideSearches??0)+1
+    if(spot.secret)t.secretsFound=(t.secretsFound??0)+1
+  }
+  r.site.last=id
+  spot.count=spot.items.length
+  r.found.unshift(...spot.items)
+  delete spot.items
+  delete spot.offers
+}

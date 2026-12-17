@@ -2,6 +2,8 @@ import {bunker,roomDetail} from './hideout.js'
 import {chart,bindChart} from './tactical.js'
 import {arena,combatTurn,exchange} from './combat.js'
 import {debrief,countHaul} from './debrief.js'
+import {stageSite,pending,sealed} from './scavenge.js'
+import {searchView} from './searchView.js'
 import {container,enableDrag,reveal,soundFor} from './loot.js'
 import {ridgeView,weather} from './ridge.js'
 import {ambience} from './audio.js'
@@ -144,7 +146,7 @@ function lobby(){
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.7.7</small></h2>`+
+    <h2>Select raid location <small>V0.8.0</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -282,13 +284,13 @@ function lootPanel(r,fx){
   for(const item of pack)demand.set(item.name,(demand.get(item.name)||0)-1)
   const keys=r.bag.filter(isKey)
   const blocked=r.found.some(item=>!canTake(r,item))
-  const finds=r.closed?'':`<h2>On site <small>${blocked?'Dimmed · No space':'Tap to collect'}</small></h2>
+  const finds=r.closed||(r.site&&!r.found.length)?'':`<h2>On site <small>${blocked?'Dimmed · No space':'Tap to collect'}</small></h2>
     <div class="grid found">${r.found.map((item,i)=>button('take',
     `<small>${tiers[item.tier]} · ${isKey(item)?'Key':size(item,false).join('×')}</small>
     ${art(item.name)}${item.name} $${value(state,item)}${r.ops?.hunt&&item.name==="Black tag"?'<small class="needed">Patch objective</small>':""}${missionItem(state,item)?'<small class=needed>Contract</small>':''}${fx.active.some(effect=>effect.partner===item.name)?'<small class=needed>★ Combo</small>':item.name===counter&&r.step<=7&&!r.trophy?'<small class=needed>Boss tactic</small>':demand.get(item.name)>0?'<small class=needed>Hideout</small>':''}`,i,'t'+item.tier,!canTake(r,item))).join('')||
     '<p>No loose items</p>'}</div>
 `
-  return `${container(r,button)}${finds}
+  return `${r.site?searchView(r,button):container(r,button)}${finds}
     ${inventory(r,pack)}
     ${button('drop',`
       <span>Key slot · ${keys.length?'Vault key ×'+keys.length:'Empty'}</span>
@@ -347,6 +349,7 @@ function raid(r){
       <p>${weather}</p>${briefing(r)}${jobList()}
       ${r.zone===0&&!r.step?button('returnRidge','South Ridge · Scene',0,'route'):''}
       <p>Tap a linked site, then tap its route to move. Moving leaves loose items behind. Pinch to zoom and drag to pan.</p>
+      <p>Search the green point for normal loot. Extra searches cost noise, never moves. The +2 spot has better odds of rare loot. Blue hidden caches always contain rare or legendary loot. Each noise point adds 6 risk points, or 10 in fog.</p>
       <p>Patrols advance each move. Threat rises every 3 moves. Revisits add ${trained(r,'Backtrack')?4:10} risk points. Noise increases danger. Route odds include all risks.</p>
       <p>Medkits restore ${healing(r)} HP and stop bleeding.</p>
       <p>${kitNames()} · $${kitValue(state)} at risk</p>
@@ -356,7 +359,7 @@ function raid(r){
     body=`<div class="mapSheet"><div id="decision" class="decision alert ${r.event==='boss'?'boss':''}">
       ${r.event==='boss'?arena(state,true):''}
       <h2>⚠ ${event[0]}</h2><p>${event[1]}</p>
-      ${loose?'<small class="risk1">Moving leaves loose loot behind</small>':''}
+      ${sealed(r)?'<small class="risk1">Moving skips the free search</small>':loose?'<small class="risk1">Moving leaves loose loot behind</small>':''}
       ${choices(r).map((option,i)=>routeButton(r,option,i)).join('')}
       </div><p>${log}</p>${briefing(r)}</div>`
   }else{
@@ -374,7 +377,7 @@ function raid(r){
     <div><strong>${zones[r.zone][0]}</strong><small>${state.night?'Night':'Day'} · Move ${r.step} · ${site}</small></div>
     <div><b class="${r.hp<=35?'risk2':'risk0'}">${r.hp} HP</b><small class="${r.bleed?'risk2':''}">${r.bleed?'Bleed −5 · ':''}Noise ${r.noise}/6</small></div></div>
     ${body}
-    <div class="mapNav">${nav(0,event?'Event':'Map',event?'Pending':'Routes')}${nav(1,loose?'Loot · '+loose:'Pack',r.closed?'Open':r.offers?.length?'Case':r.found.length?'Collect':backpack(r).reduce((n,item)=>n+cells(item).length,0)+'/'+r.capacity)}
+    <div class="mapNav">${nav(0,event?'Event':'Map',event?'Pending':'Routes')}${nav(1,loose?'Loot · '+loose:pending(r)?'Loot':'Pack',pending(r)?'Search':r.closed?'Open':r.offers?.length?'Case':r.found.length?'Collect':backpack(r).reduce((n,item)=>n+cells(item).length,0)+'/'+r.capacity)}
     ${nav(2,'Intel',r.ops?.hunt?'Hunt':'Log')}
     ${button('heal','Heal<small>'+(fx.blocked?'Locked':'×'+kits)+'</small>',0,'',fx.blocked||!kits||r.hp===100&&!r.bleed)}
     ${button('leave','Leave<small>$'+haul(state)+'</small>',0,'leave')}</div></section>`
@@ -456,7 +459,7 @@ function render(){
   if(packScroll&&$('.packing'))$('.packing').scrollTop=packScroll
   unbind=bindChart($('main').querySelector('.tactical'),id=>{
     const r=state.raid
-    $('#routeCard').innerHTML=routeButton(r,choices(r)[id],id)+(r.found.length||r.offers?.length?'<small class="risk1">Moving leaves loose loot behind</small>':'')
+    $('#routeCard').innerHTML=routeButton(r,choices(r)[id],id)+(sealed(r)?'<small class="risk1">Moving skips the free search</small>':r.found.length||r.offers?.length?'<small class="risk1">Moving leaves loose loot behind</small>':'')
     play('inspect',state.sound)
   })
   weather()
@@ -495,7 +498,7 @@ document.addEventListener('click',async event=>{
     const r=state.raid
     const title=target.querySelector('span').firstChild.textContent
     const terms=target.querySelector('small').textContent
-    const warning=r.found.length?'\nLeave '+r.found.length+(r.found.length===1?' loose item behind.':' loose items behind.'):''
+    const warning=(sealed(r)?'\nFree search still available.':'')+(r.found.length?'\nLeave '+r.found.length+(r.found.length===1?' loose item behind.':' loose items behind.'):'')
     $('#question').textContent='Extract via '+title+'?'
     const hunt=huntStatus(state)
     const outcome=hunt?'\nManhunt · '+(hunt.grade?grades[hunt.grade]+' +$900 if successful':hunt.missing+' · No bonus'):''
@@ -533,6 +536,7 @@ document.addEventListener('click',async event=>{
   }
   const hp=state.raid?.hp
   const prior=state.raid
+  const previousFinds=prior?.found.length??0
   const turn=combatTurn(prior,action,Number(id))
   const step=prior?.step
   const picked=action==='take'?state.raid.found[id]:action==='equip'?{name:gear[id][0]}:null
@@ -614,9 +618,8 @@ document.addEventListener('click',async event=>{
   const r=state.raid
   if(!r||action==='deploy')tab=0
   if(r&&step!=null&&step!==r.step){
-    r.container=r.found.length?([4,2].includes(r.map.at)?'Locker':[0,5,8].includes(r.map.at)?'Crate':'Duffel'):null
-    r.closed=!!r.container
-    tab=r.found.length||r.offers?.length?1:0
+    stageSite(state)
+    tab=r.site||r.offers?.length?1:0
   }
   if(!['switch','create'].includes(action)){
     const unlocked=earned(state).filter(name=>!before.includes(name))
@@ -637,13 +640,14 @@ document.addEventListener('click',async event=>{
     try{await exchange(turn,prior,hp-prior.hp,state.sound)}
     finally{animating=false;$('main').inert=false}
   }
-  const cue=action==='travel'?'search':action==='claim'?'success':action==='extract'||action==='search'||action==='fight'
+  const cue=action==='inspectSpot'?r.found.length>previousFinds?'unseal':'rustle':action==='travel'?'search':action==='claim'?'success':action==='extract'||action==='search'||action==='fight'
     ? result ? (result.survived?'success':'death') : hit?'hit':action
     : action
   if(ended||!turn)play(ended?(result.survived?'home':'fallen'):picked?soundFor(picked):cue,state.sound,tier)
   render()
   if(action==='build')$('.roomPhoto')?.classList.add('constructed')
   if(ended)countHaul()
+  if(action==='inspectSpot')reveal(play,state.sound,r.found.length-previousFinds)
   if(action==='unseal'){
     $('.opened')?.classList.add('opening')
     reveal(play,state.sound)

@@ -1,3 +1,4 @@
+import {inspectSpot,siteMultiplier} from './scavenge.js'
 import {deployOps,routeIntel,advance,pressure,settleOps} from './operations.js'
 import {newOperator,train,selectTitle,settleOperator,healing,trained} from './operator.js'
 import {newSectors,restoreMap,paths,arrive,settleMap,hostile,attacks} from './maps.js'
@@ -216,6 +217,7 @@ function finish(s,survived,route="Killed in action",exit,payout){
 function explore(s,site,random){
   const r=s.raid
   if(!site||!available(r,site))return
+  delete r.site
   if(site.guarded){
     delete r.map.report
     r.map.enemy=hostile(r).hp
@@ -255,7 +257,7 @@ function explore(s,site,random){
   advance(r,site)
   rollCase(r,random)
   if(r.jackpot)s.stats.jackpots=(s.stats.jackpots??0)+1
-  const multiplier=(s.night?2:1)*[1,1.5,1,1.25,1.75][r.condition]
+  const multiplier=siteMultiplier(s)
   for(const item of r.found)item.base=Math.round(item.base*multiplier)
   if(r.event!=null)r.lastEvent=r.event
   r.event=nextEvent(r,random)
@@ -318,6 +320,7 @@ export function act(s,action,id,random=Math.random) {
     return
   }
   if(r.map.enemy)return action==='fight'?fight(s,id,random):undefined
+  if(action==='inspectSpot')return inspectSpot(s,id)
   if(action==='unseal')r.closed=false
   if(r.closed&&action==='claim')return
   if(action==='claim'){

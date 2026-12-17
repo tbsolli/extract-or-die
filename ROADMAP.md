@@ -41,7 +41,11 @@
 
 - **V0.7.7** Manhunt patches. Sector records, extraction preview, trophy display and Night hunter achievement.
 
+- **V0.8.0** Living Raids. Three interactive search points at each of 27 sites, hidden caches and noise costs.
+
 ## Next priorities
+
+- Playtest extra search frequency, noise and loot value before expanding encounters, injuries or item condition.
 
 - Compare Manhunt completion rates, payouts and drop accessibility across sectors.
 

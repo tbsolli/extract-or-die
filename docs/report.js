@@ -46,6 +46,7 @@ function overview(s){
       const {attempts,wins,golds}=huntRecord(s,i)
       return line(name,wins+'/'+attempts+' won · '+(attempts?Math.round(100*wins/attempts)+'%':'—')+' · '+golds+' gold')
     }).join('')}</details>
+    ${line('Extra searches',t.sideSearches??0)}${line('Hidden caches opened',t.secretsFound??0)}
     <h2>Economy</h2>
     ${line('Extracted value',money(t.loot))}
     ${line('Average haul per extraction',t.wins?money(Math.round(t.loot/t.wins)):'—')}

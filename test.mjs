@@ -875,3 +875,60 @@ import {huntRecord,huntStatus,goldCount} from './docs/operations.js'
   act(s,'deploy',0,()=>0)
   assert.equal(huntStatus(s),null)
 }
+
+import {stageSite,pending,sealed} from './docs/scavenge.js'
+import {landmarks,searchView} from './docs/searchView.js'
+for(const zone of [0,1,2]){
+  for(let at=0;at<9;at++){
+    const s=fresh()
+    act(s,'deploy',zone,()=>0)
+    act(s,'search',0,()=>.99)
+    const r=s.raid
+    r.map.at=at
+    r.noise=0
+    const items=structuredClone(r.found),offers=structuredClone(r.offers)
+    stageSite(s,()=>0)
+    assert.ok(pending(r)&&sealed(r))
+    assert.equal(landmarks[zone][at].length,9)
+    assert.equal((searchView(r,(_,html)=>html).match(/<i style/g)||[]).length,3)
+    assert.deepEqual(r.found,[])
+    assert.deepEqual(r.offers,[])
+    const secret=r.site.spots.findIndex(x=>x.secret)
+    const free=r.site.spots.findIndex(x=>!x.cost)
+    const stripped=r.site.spots.findIndex(x=>x.stripped)
+    act(s,'inspectSpot',stripped)
+    assert.equal(r.noise,0)
+    act(s,'inspectSpot',secret)
+    assert.equal(r.noise,2)
+    assert.ok(r.found[0].tier>=2)
+    const saved=restore(JSON.parse(JSON.stringify(s)))
+    act(s,'inspectSpot',secret)
+    stageSite(s,()=>.99)
+    assert.deepEqual(JSON.parse(JSON.stringify(s)),saved)
+    act(saved,'inspectSpot',free)
+    assert.deepEqual(saved.raid.found.slice(0,items.length),items)
+    assert.deepEqual(saved.raid.offers,offers)
+    assert.equal(saved.raid.step,1)
+    assert.equal(saved.stats.secretsFound,1)
+    assert.equal(pending(saved.raid),false)
+    act(saved,'search',0,()=>.99)
+    assert.equal(saved.raid.site,undefined)
+  }
+}
+{
+  const s=fresh()
+  act(s,'deploy',0,()=>0)
+  act(s,'search',1,()=>.99)
+  const r=s.raid
+  stageSite(s,()=>.99)
+  r.noise=5
+  act(s,'inspectSpot',2)
+  assert.equal(r.found.length,0)
+  act(s,'inspectSpot',1)
+  assert.equal(r.noise,6)
+  assert.equal(s.stats.sideSearches,1)
+  assert.equal(r.found.length,1)
+  act(s,'inspectSpot',0)
+  assert.equal(r.found[0].name,'Medkit')
+  assert.equal(r.noise,6)
+}

@@ -1,7 +1,8 @@
+import {equip,effect,loseKit} from './gear.js'
 export const zones = [
-  ['Pine Ridge', 'Low', 0, 2],
-  ['Iron Works', 'Medium', 5, 3],
-  ['Relay Station', 'High', 10, 4]
+  ['Pine Ridge', 'Low', 0, 5],
+  ['Iron Works', 'Medium', 10, 6],
+  ['Relay Station', 'High', 20, 7]
 ]
 export const tiers = ['Common','Uncommon','Rare','Legendary']
 const goods = [
@@ -15,7 +16,7 @@ export const upgrades = [
   ['Workshop','+20% sale value per level'],
   ['Safe box','Keep one more top item on death']
 ]
-export const fresh = () => ({cash:0,stash:[],levels:[0,0,0],raid:null,sound:true})
+export const fresh = () => ({owned:[],kit:{},night:false,best:0,cash:0,stash:[],levels:[0,0,0],raid:null,sound:true})
 export const price = level => 200 * 3 ** level
 export const value = (s,item) => Math.round(item.base*(1+s.levels[1]*.2))
 export const total = (s,list) => list.reduce((sum,item)=>sum+value(s,item),0)
@@ -54,6 +55,10 @@ function routes(r,random){
 }
 export function restore(s,random=Math.random){
   s.best??=0
+  s.owned??=[]
+  s.kit??={}
+  s.night??=false
+  if(s.raid)s.raid.condition??=0
   const r=s.raid
   if(r && !r.routes){
     Object.assign(r,{hp:100,noise:0,bleed:false,log:[],event:null})
@@ -61,11 +66,49 @@ export function restore(s,random=Math.random){
   }
   return s
 }
+export const conditions=['Clear','Crossfire · +10% hit, +50% value','Fog · −5% hit, double noise penalty']
+export const damage=(s,base)=>Math.round(base*(100-effect(s,'Armor'))/100)
+function danger(s){
+  const {zone,step,noise,condition}=s.raid
+  const [,,start,growth]=zones[zone]
+  return start+growth*step+noise*(condition===2?10:6)+[0,10,-5][condition]+
+    (s.night?12:0)-2*s.levels[0]-effect(s,'Weapon')
+}
 export function risk(s,site=choices(s.raid)[0]){
   if(site.hit===null)return 0
-  const {zone,step,noise}=s.raid
-  const [,,start,growth]=zones[zone]
-  return Math.min(95,Math.max(0,start+growth*step+noise*5+site.hit-2*s.levels[0]))
+  return Math.min(95,Math.max(0,danger(s)+site.hit))
+}
+export function exits(s){
+  const r=s.raid
+  return {
+    ambush:Math.max(10,Math.min(95,20+danger(s))),
+    injury:damage(s,100)+ (r.bleed?5:0),
+    key:r.bag.findIndex(item=>item.name==='Vault key'),
+    payout:Math.floor(total(s,r.bag)*.7)
+  }
+}
+function extract(s,id,random){
+  const r=s.raid
+  const {ambush,injury,key,payout}=exits(s)
+  if(id===0){
+    if(random()*100<ambush){
+      r.hp=Math.max(0,r.hp-injury)
+      return finish(s,r.hp>0,'Forest ambush')
+    }
+    return finish(s,true,'Forest trail')
+  }
+  if(id===1){
+    s.cash+=payout
+    return finish(s,true,'Emergency sale',payout)
+  }
+  if(id===2&&key>=0){
+    r.bag.splice(key,1)
+    return finish(s,true,'Tunnel · Key used')
+  }
+  if(id===3&&s.cash>=1000){
+    s.cash-=1000
+    return finish(s,true,'Helicopter · −$1,000')
+  }
 }
 function loot({zone,step},site,random){
   const roll=random()*100/(1+.55*zone+.12*step+.6*site.bonus)
@@ -82,26 +125,29 @@ function finds(r,site,random){
     items[0]={name:pick(goods[2],random),tier:2,base:110}
   return items
 }
-function finish(s,survived){
+function finish(s,survived,route="Killed in action",payout){
   const r=s.raid
   const kept=r.bag.sort((a,b)=>b.base-a.base).slice(0,survived?8:s.levels[2])
-  s.stash.unshift(...kept)
+  if(payout==null)s.stash.unshift(...kept)
   s.raid=null
   const record=survived&&total(s,kept)>s.best
   if(record)s.best=total(s,kept)
-  return {survived,kept,record,lost:r.bag.length-kept.length,step:r.step,hp:r.hp}
+  return {route,payout,lostGear:survived?[]:loseKit(s),survived,kept,record,lost:r.bag.length-kept.length,step:r.step,hp:r.hp}
 }
 function explore(s,site,random){
   const r=s.raid
   const hit=random()*100<risk(s,site)
-  const damage=(hit?site.damage:0)+(r.bleed?5:0)
-  r.hp=Math.max(0,r.hp-damage)
+  const loss=(hit?damage(s,site.damage+10):0)+(r.bleed?5:0)
+  r.hp=Math.max(0,r.hp-loss)
   if(hit&&random()<.4)r.bleed=true
   r.noise=Math.max(0,Math.min(6,r.noise+site.noise))
   r.step++
-  r.log=[site.name+(damage?' · −'+damage+' HP':' · Clear'),...r.log].slice(0,4)
+  r.log=[site.name+(loss?' · −'+loss+' HP':' · Clear'),...r.log].slice(0,4)
   if(!r.hp)return finish(s,false)
   r.found=site.hit===null?[]:finds(r,site,random)
+  if(r.found.length && random()<.06)r.found[2]={name:'Vault key',tier:3,base:315}
+  const multiplier=(s.night?2:1)*(r.condition===1?1.5:1)
+  for(const item of r.found)item.base=Math.round(item.base*multiplier)
   r.event=r.event==null && r.step>=2 && (r.step===2||random()<.18+.06*r.noise)
     ?pick([0,1,2],random):null
   routes(r,random)
@@ -109,7 +155,9 @@ function explore(s,site,random){
 export function act(s,action,id,random=Math.random) {
   const r=s.raid
   if(!r){
-    if(action==='deploy'){s.raid={zone:id,step:0,bag:[],found:[]};restore(s,random)}
+    if(action==='equip')equip(s,id)
+    if(action==='night'&&s.kit.Optics!=null)s.night=!s.night
+    if(action==='deploy'){s.raid={condition:pick([0,0,1,2],random),zone:id,step:0,bag:[],found:[]};restore(s,random)}
     if(action==='sell') s.cash+=total(s,s.stash.splice(id,1))
     if(action==='bulk') s.cash+=total(s,s.stash.splice(0))
     if(action==='buy'){
@@ -133,5 +181,5 @@ export function act(s,action,id,random=Math.random) {
     }
   }
   if(action==='search')return explore(s,choices(r)[id??0],random)
-  if(action==='extract')return finish(s,true)
+  if(action==='extract')return extract(s,id,random)
 }

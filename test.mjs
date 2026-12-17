@@ -554,3 +554,81 @@ function enterDen(xp=0){
   assert.equal(run.raid.found.at(-1).name,'Filter')
   assert.ok(run.raid.map.shortcut&&run.raid.map.cache)
 }
+
+import {points,level,levels,skills} from './docs/operator.js'
+import {combatOptions} from './docs/game.js'
+{
+  const op=fresh()
+  delete op.operator
+  op.stats.wins=100
+  restore(op)
+  assert.equal(level(op),3)
+  assert.equal(points(op),1)
+  act(op,'train',1)
+  assert.deepEqual(op.operator.skills,[])
+  act(op,'train',0)
+  act(op,'train',2)
+  assert.deepEqual(op.operator.skills,['Trauma care'])
+  assert.equal(points(op),0)
+  act(op,'train',0)
+  assert.equal(points(op),1)
+  op.operator.xp=levels.at(-1)
+  for(let i=0;i<6;i++)act(op,'train',i)
+  assert.equal(points(op),0)
+  act(op,'train',0)
+  assert.deepEqual(op.operator.skills,skills.slice(0,4).map(row=>row[0]))
+  act(op,'title',0)
+  assert.equal(op.operator.title,'')
+  act(op,'title',3)
+  assert.equal(op.operator.title,'Field veteran')
+  assert.ok(earned(op).includes('Field veteran'))
+  act(op,'deploy',0,()=>0)
+  act(op,'train',1)
+  assert.equal(points(op),0)
+  op.raid.hp=30
+  op.raid.bag.push({name:'Medkit'})
+  act(op,'heal')
+  assert.equal(op.raid.hp,80)
+  act(op,'search',1,()=>0)
+  assert.ok(op.raid.clotted&&!op.raid.bleed)
+  assert.deepEqual(restore(structuredClone(op)),op)
+  assert.equal(combatOptions(op)[1].noise,2)
+  assert.equal(combatOptions(op)[0].power,28)
+  act(op,'search',0,()=>0)
+  assert.ok(op.raid.bleed)
+  const other=fresh()
+  assert.equal(level(other),1)
+  assert.deepEqual(other.operator.skills,[])
+  other.operator.xp=160
+  act(other,'train',4)
+  act(other,'train',5)
+  act(other,'deploy',0,()=>0)
+  act(other,'search',1,()=>.99)
+  const routes=choices(other.raid)
+  assert.equal(routes.find(site=>site.to===0).noise,1)
+  assert.equal(routes.find(site=>site.to===7).hit,4)
+  act(other,'extract',1)
+  assert.equal(other.operator.xp,160)
+}
+{
+  const op=enterDen()
+  act(op,'fight',1,()=>.99)
+  act(op,'fight',0,()=>.99)
+  act(op,'search',0,()=>.99)
+  act(op,'extract',1)
+  assert.equal(op.operator.xp,35)
+  assert.equal(points(op),1)
+  act(op,'deploy',0,()=>0)
+  op.raid.step=8
+  op.raid.hp=1
+  act(op,'extract',0,()=>0)
+  assert.equal(op.operator.xp,65)
+  op.night=true
+  act(op,'deploy',0,()=>0)
+  op.raid.step=2
+  op.raid.map.cleared=true
+  op.operator.nightWins=4
+  act(op,'extract',1)
+  assert.equal(op.operator.xp,110)
+  assert.ok(earned(op).includes('Night stalker'))
+}

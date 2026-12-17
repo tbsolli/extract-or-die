@@ -204,3 +204,8 @@ progress{width:100%;height:7px;accent-color:var(--lime)}
 .node:disabled:not(.here){color:#929a8e;background:#191c19;border-color:#393f36;opacity:1}
 #decision button:focus{outline:2px solid var(--lime)}
 .field+p{font-size:12px}
+.career{flex-wrap:wrap;align-items:center;border-color:#566347;background:linear-gradient(110deg,#2a3324,#151b15)}
+.career progress{margin-top:8px}
+.talent{gap:12px;align-items:center}
+.talent.active:disabled{opacity:1}
+.talent small{font-size:12px;text-transform:none;font-weight:400}

@@ -19,10 +19,12 @@
 
 - **V0.4** Nine sites per sector, optional armed guards, combat, encounters and sector mastery.
 
+- **V0.5** Ten operator levels, three skill branches, free retraining, four challenges and wearable titles.
+
 ## Next priorities
 
 - Playtest shortcut frequency, guard rewards and time to Pathfinder before tuning further.
-- **V0.5** Skills, levels, expanded achievements and long-term progression.
+- Compare combat, exploration and medicine builds. Check how long it takes to earn the fourth point.
 
 ## Deferred polish
 

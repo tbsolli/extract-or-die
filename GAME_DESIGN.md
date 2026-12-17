@@ -147,3 +147,15 @@ Each operator earns XP separately per sector at raid end. Award 4 per distinct d
 - Pathfinder (180 XP) finds an extra regional part on the first vault visit per raid.
 
 Existing saves receive five XP per previous successful extraction in the sector, capped at 20 XP each. An active legacy raid resumes at the entry with its existing health, loot and encounter. Stats track site coverage and guard victories from this release onward.
+
+## V0.5 — Operator progression
+
+Operator XP spans all maps within a local profile. Existing profiles start with 5 XP per prior win up to 85. After at least two moves, earn 5 XP per move (maximum 30), 10 for the guard and 20 for a boss even on death. A successful exit adds 15 XP or 25 at night. Sector XP remains separate.
+
+Levels 1–10 start at 0, 30, 85, 160, 260, 390, 550, 750, 1000 and 1300 XP. Earn a point at levels 2, 4, 7 and 10. Each branch requires the first skill before the second. Refund in reverse order for free between raids. Each deployment keeps its own skill selection.
+
+- Medicine improves medkits to 50 HP, then prevents the first bleed.
+- Combat reduces burst noise to 2, then adds 6 damage to single shots.
+- Exploration reduces revisit risk to 4 extra points, then reduces vault route noise by 2.
+
+Visit every site, defeat a guard in each sector, survive five night guard victories or reach level ten to earn permanent medals and selectable titles. Night victories count from V0.5 and require two moves. Titles are cosmetic.

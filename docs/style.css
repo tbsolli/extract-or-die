@@ -269,3 +269,16 @@ progress{width:100%;height:7px;accent-color:var(--lime)}
  .discover:is(.t2,.t3):after,.opening:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 28%,#fff7 48%,transparent 63%);animation:glint .72s var(--delay,0s) both}
  @keyframes glint{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 }
+.patches,.huntCard{display:flex;align-items:center;gap:10px;background:repeating-linear-gradient(115deg,#1b201b 0 2px,#191e19 2px 4px);border:1px solid #444a39;border-radius:8px;padding:10px}
+.patches>div{flex:1;min-width:0;text-align:center;font-weight:bold;font-size:14px}
+.patch{display:block;width:clamp(55px,17vw,88px);flex:none;margin:0 auto 6px;filter:drop-shadow(0 3px 2px #0009);color:#626c60}
+.grade1{color:#e39960}.grade2{color:#c2d5e5}.grade3{color:#ffd572}
+.huntCard{margin:8px 0}
+.huntCard .patch{margin:0}
+.huntCard p{margin:4px 0 0;font-size:13px;line-height:1.4}
+.huntCard b{color:#ffe7a9;font-size:15px}
+.huntCard small,.patches small{letter-spacing:0;margin:3px 0;font-size:11px}
+@media(prefers-reduced-motion:no-preference){
+ .debrief .patch{animation:stamp .45s ease-out}
+ @keyframes stamp{from{transform:scale(1.45) rotate(-18deg);opacity:0}75%{transform:scale(.92)}}
+}

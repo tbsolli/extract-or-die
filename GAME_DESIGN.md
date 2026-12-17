@@ -217,3 +217,9 @@ Rooms shows eight stations in a two-column cutaway, switching to four columns on
 Generator, Storage and Bitcoin Farm use the original room at levels 1–3. The interior changes at levels 4, 7 and 10. A ten-segment light strip tracks individual upgrades. Build history shows unlocked designs from level 4 onward, derived from saved levels. No extra purchases or save migration are needed.
 
 Container backdrops follow the current map site across all three sectors. Rare and legendary reveals use separate sound cues and a short glint. Reduced motion suppresses the reveal sequence. The pack meter counts occupied cells, excluding keys. The existing movement, loot odds and economy stay unchanged.
+
+## Manhunt patches
+
+A successful Manhunt awards a permanent sector patch. Bronze requires defeating the target and extracting alive after at least four moves. Carry the Black tag through extraction for silver. For gold, also deploy at night and reach the supply drop by move four. Visiting the drop counts even if its loot is left behind. Any successful exit counts, including an emergency sale. The cash bonus remains $900 regardless of grade.
+
+Intel tracks objectives. The confirmation dialog previews the outcome if the player survives. Each sector displays its highest grade in Hideout / Display. Gold in all sectors unlocks the Night hunter achievement. Per-sector attempts, wins and gold completions count settled Manhunts from V0.7.7 onward, including immediate exits as failed attempts. Older saves retain lifetime completions without inferred grades.

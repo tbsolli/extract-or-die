@@ -209,7 +209,7 @@ function finish(s,survived,route="Killed in action",exit,payout){
   s.raid=null
   const record=survived&&total(s,kept)>s.best
   if(record)s.best=total(s,kept)
-  return {zone:r.zone,previousStreak,previousBest,night,guard:r.map.cleared,
+  return {patch:r.ops?.patch,zone:r.zone,previousStreak,previousBest,night,guard:r.map.cleared,
     lastSite:r.log[0]?.split(' · ')[0]||zones[r.zone][0],missing:r.bag.slice(kept.length),
     notes,route,payout,collected,trophy:r.trophy,lostGear:survived?[]:loseKit(s),survived,kept,record,lost:r.bag.length-kept.length,step:r.step,hp:r.hp}
 }

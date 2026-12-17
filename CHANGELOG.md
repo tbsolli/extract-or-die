@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.7.7 — Manhunt patches
+
+- Earn permanent sector patches, compare Manhunt completion rates and unlock Night hunter by earning gold in all three sectors.
+- Track objectives in Intel, preview the grade before extraction and review patches in Hideout / Display. Existing payouts and lifetime totals are unchanged.
+
 ## V0.7.6 — Living Inventory and Hideout upgrades
 
 - Rebuild the Generator, Storage and Bitcoin Farm interiors at levels 4, 7 and 10. Review unlocked designs in Build history.

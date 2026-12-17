@@ -37,8 +37,34 @@ export function settleOps(s,survived){
   if(o.recovered)t.drops=(t.drops??0)+1
   if(o.bounty&&r.map.cleared)t.bounties=(t.bounties??0)+1
   if(!o.hunt)return []
-  if(!survived||!r.map.cleared||r.step<4)return ['Manhunt failed · No bonus']
+  const record=huntRecord(s,r.zone)
+  t.zones[r.zone].hunt=record
+  record.attempts++
+  const {grade}=huntStatus(s)
+  if(!survived||!grade)return ['Manhunt failed · No bonus']
+  record.wins++
+  if(grade===3)record.golds++
+  o.patch={grade,improved:grade>record.best}
+  record.best=Math.max(record.best,grade)
   s.cash+=900
   t.hunts=(t.hunts??0)+1
   return ['Manhunt complete · +$900']
+}
+
+// Evaluate before settlement so the extraction preview and reward cannot drift.
+export const grades=['Unranked','Bronze','Silver','Gold']
+export function huntStatus(s){
+  const r=s.raid
+  if(!r?.ops?.hunt)return null
+  const tag=r.bag.some(item=>item.name==='Black tag')
+  const complete=r.map.cleared&&r.step>=4
+  const grade=!complete?0:!tag?1:s.night&&r.ops.recovered?3:2
+  const missing=!r.map.cleared?'Target alive':r.step<4?(4-r.step)+' more moves needed':''
+  return {tag,grade,missing}
+}
+export function huntRecord(s,zone){
+  return s.stats.zones[zone].hunt??{attempts:0,wins:0,golds:0,best:0}
+}
+export function goldCount(s){
+  return targets.filter((_,zone)=>huntRecord(s,zone).best===3).length
 }

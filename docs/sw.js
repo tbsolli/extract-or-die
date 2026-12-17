@@ -1,5 +1,5 @@
-const version='eod-0721'
-const files=['./','index.html','audio.js','art.js','goods.webp','rare.webp','cases.webp','loot.js','grid.js','stats.js','report.js','app.js','debrief.js','debrief.webp','gear.js','events.js','base.js','relics.js','market.js','operations.js','operator.js','maps.js','game.js','ridge.js','ridge.css','ridge.webp','style.css','manifest.webmanifest','0.jpg','1.jpg','2.jpg','180.png','192.png','512.png']
+const version='eod-073'
+const files=['./','index.html','audio.js','art.js','goods.webp','rare.webp','cases.webp','loot.js','grid.js','stats.js','report.js','app.js','combat.js','combat.css','hostiles.webp','arenas.webp','carbine.webp','sidearm.webp','debrief.js','debrief.webp','gear.js','events.js','base.js','relics.js','market.js','operations.js','operator.js','maps.js','game.js','ridge.js','ridge.css','ridge.webp','style.css','manifest.webmanifest','0.jpg','1.jpg','2.jpg','180.png','192.png','512.png']
 self.oninstall=e=>e.waitUntil(caches.open(version).then(cache=>cache.addAll(files)))
 self.onactivate=e=>e.waitUntil(Promise.all([
   self.clients.claim(),

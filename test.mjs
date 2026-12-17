@@ -772,3 +772,29 @@ import {debrief} from './docs/debrief.js'
   const report=debrief(run,lost,()=> '')
   assert.ok(report.includes('−$1,305')&&report.includes('$305')&&report.includes('MP5'))
 }
+
+// Presentation reads the original turn and the resolved raid, even on death.
+import {arena,combatTurn,outcome} from './docs/combat.js'
+{
+  const run=enterDen()
+  const r=run.raid
+  assert.match(arena(run),/opponent0/)
+  assert.match(arena(run),/sidearm/)
+  const shot=combatTurn(r,'fight',1)
+  assert.equal(shot.rounds,3)
+  act(run,'fight',1,()=>.99)
+  assert.deepEqual(outcome(shot,r,0),{down:false,text:'−52 HP'})
+  const final=combatTurn(r,'fight',0)
+  act(run,'fight',0,()=>.99)
+  assert.equal(outcome(final,r,0).down,true)
+  assert.equal(combatTurn(r,'search',1),undefined)
+  r.ops.bounty=true
+  run.kit.Weapon=3
+  assert.match(arena(run),/opponent1/)
+  assert.match(arena(run),/carbine/)
+  r.event='boss'
+  assert.match(arena(run,true),/The Ranger/)
+  assert.equal(combatTurn(r,'search',1).rounds,0)
+  assert.equal(combatTurn(r,'search',0).retreat,true)
+  assert.equal(combatTurn(r,'search',2).rounds,1)
+}

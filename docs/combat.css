@@ -1,0 +1,58 @@
+.arena{--land:0%;--sprite:0%;position:relative;overflow:hidden;isolation:isolate;border:1px solid #505642;border-radius:10px;background:#18201e;aspect-ratio:1.45;width:100%;max-height:345px;color:#fff8e8}
+.arena.sector1{--land:50%}
+.arena.sector2{--land:100%}
+.arena.opponent1{--sprite:50%}
+.arena.opponent2{--sprite:100%}
+.terrain{position:absolute;inset:-1%;background:url(arenas.webp) center var(--land)/100% 300% no-repeat;filter:brightness(.84)}
+.afterDark .terrain{filter:brightness(.48) saturate(.8)}
+.barrier{clip-path:polygon(0 66%,17% 66%,17% 73%,27% 73%,27% 100%,0 100%)}
+.actor{position:absolute;bottom:14%;height:64%;aspect-ratio:1;left:49%;transform:translateX(-50%);filter:drop-shadow(1px 2px 2px #0009)}
+.actor:before{content:"";position:absolute;bottom:-5%;left:15%;width:75%;height:10%;background:radial-gradient(ellipse,#020707ed,transparent 70%)}
+.actor i{position:absolute;inset:0;background:url(hostiles.webp) var(--sprite) top/300% 200% no-repeat}
+.opponent2 .actor{height:70%}
+.viewmodel{position:absolute;width:53%;aspect-ratio:1;left:55%;top:58%;background:url(carbine.webp) center/contain no-repeat;transform-origin:80% 65%;filter:drop-shadow(1px 2px 3px #0006)}
+.sight{position:absolute;top:47%;left:49%;transform:translate(-50%,-50%);width:44px;height:44px;background:linear-gradient(#fff,#fff) center/100% 2px no-repeat,linear-gradient(#fff,#fff) center/2px 100% no-repeat;mask:radial-gradient(circle,transparent 28%,black 30%);opacity:.85}
+.targetInfo{position:absolute;top:0;left:0;padding:11px;width:100%;background:linear-gradient(135deg,#060a0bf5,transparent 70%);text-shadow:1px 2px 3px #000}
+.targetInfo strong{font-size:clamp(20px,5vw,28px);margin:3px 0;color:white}
+.targetInfo small{font-size:10px;color:#fff}
+.opponent1 .targetInfo small{color:#ffca80}
+.opponent2 .targetInfo small{color:#ff9681}
+.targetInfo progress{width:30%;height:7px;margin:3px 0}
+.impact:not(:empty){position:absolute;bottom:8px;left:10px;background:#101610e8;color:#fff1cb;border-left:3px solid #f6be56;padding:8px;font:bold 14px monospace}
+.firing .viewmodel:before{content:"";position:absolute;width:55%;aspect-ratio:1;left:-24%;top:-19%;background:radial-gradient(circle,#fff 5%,#ffed9c 13%,#ff9e219c 26%,transparent 60%);animation:flash .108s var(--shots) both}
+.firing .viewmodel{animation:kick .108s var(--shots)}
+.duck .actor{left:21%;height:48%;transition:left .34s ease-out,height .2s}
+.duck .actor i{background-position-y:bottom}
+.defeated .actor{opacity:0;transform:translate(-48%,32%) rotate(-12deg);transition:.38s ease-in}
+.wounded:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 50px 12px #aa241a;animation:flash .65s both}
+.withdraw .viewmodel{transform:translateY(70%);transition:.3s}
+@keyframes flash{0%,24%{opacity:1}90%,100%{opacity:0}}
+@keyframes kick{0%{transform:translate(0,0)}25%{transform:translate(4%,2%) rotate(6deg)}100%{transform:translate(0,0)}}
+.engagement{margin-top:10px}
+.engagement .intel{margin:7px 0}
+.engagement p{font-size:13px;margin:7px 0}
+.engagement .route{gap:5px}
+.engagement .route small{font-size:10px}
+.engagement .route span+span{font-size:12px}
+@media(orientation:landscape) and (min-width:540px){
+ body:has(.engagement){max-width:1080px;padding-inline:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ .engagement{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+ .engagement .arena{position:sticky;top:8px;aspect-ratio:1.2;max-height:85dvh}
+ .engagement .intel{margin-top:0}
+}
+.viewmodel.sidearm{background-image:url(sidearm.webp);width:50%;left:51%;top:60%}
+.firing .sidearm:before{left:-18%;top:-22%}
+.arena .targetInfo{pointer-events:none}
+.opponent2 .targetInfo strong{font-size:clamp(16px,4.5vw,23px)}
+@media(orientation:landscape) and (max-height:480px) and (min-width:540px){
+ body:has(.engagement){padding-bottom:8px}
+ body:has(.engagement) header{height:46px}
+ .engagement{margin-top:6px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
+ .engagement .route{padding:4px 7px;font-size:13px}
+ .engagement .intel{font-size:12px;gap:4px;padding:5px}
+ .engagement .intel small{font-size:10px;letter-spacing:0}
+ .engagement .intel .art{width:34px;height:32px}
+ .engagement .arena{aspect-ratio:1.12}
+ .engagement .targetInfo strong{font-size:17px}
+ .engagement .targetInfo small{font-size:9px}
+}

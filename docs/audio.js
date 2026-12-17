@@ -49,6 +49,19 @@ export function play(action,enabled,tier=0){
         strike(0,810,.08,.04,true)
         strike(.08,1215,.1,.04,true)
         break
+      case 'volley':
+        for(let i=0;i<tier;i++){
+          const t=i*.108
+          strike(t,2450,.085,.45)
+          strike(t,430,.22,.52)
+          strike(t,93,.18,.15,true)
+          strike(t+.13,760,.32,.14)
+        }
+        break
+      case 'withdraw':
+        strike(0,630,.15,.3)
+        strike(.21,475,.18,.24)
+        break
       case 'weapon':
         strike(0,620,.09,.6)
         strike(.12,2450,.08,.48)

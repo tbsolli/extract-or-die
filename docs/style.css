@@ -92,3 +92,36 @@ dialog button{flex:1}
 .keyslot{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;margin-top:6px;color:#ffc377;background:#282318;border-color:#735d39;font-size:14px}
 .keyslot small{letter-spacing:0;color:inherit}
 .keyslot:disabled{color:var(--muted);background:#191d18;border-color:#394036}
+.art{display:block;width:54px;height:47px;filter:drop-shadow(1px 3px 2px #0009);pointer-events:none}
+.route .art+span,article .art+div{margin-right:auto}
+.route:has(.art){gap:8px;align-items:center;padding:6px 9px;background-image:linear-gradient(105deg,#828c6b1a,transparent)}
+.route .art{width:clamp(37px,12vw,64px);flex:none}
+article span{margin-left:auto}
+.found button{justify-items:center;align-content:center;background:linear-gradient(155deg,#ffffff0e,#0003),#1c211e}
+.found .art{width:62px;height:48px}
+.found small{font-size:9px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(63px,18vw,90px);gap:3px;padding:5px;border:1px solid #525949;border-radius:6px;background:repeating-linear-gradient(45deg,#111511,#111511 2px,#171b15 2px,#171b15 4px)}
+.board button{min-width:0;padding:0;border-radius:4px}
+.cell{border:1px solid #41473e;background:linear-gradient(135deg,#2e342a80,#191d18aa);box-shadow:inset 0 1px 5px #0006}
+.cell.valid{color:var(--lime);border:1px dashed #98ba5b;font-size:22px}
+.cell.origin{background:#526334}
+.tile{display:flex;align-items:center;justify-content:center;flex-direction:column;border:1px solid currentColor;background:linear-gradient(150deg,#ffffff12,#0004),#222a23}
+.tile.t0{color:#cfd5c7}
+.tile.t1{background-color:#1c3630}
+.tile.t2{background-color:#223849}
+.tile.t3{background-color:#48351f}
+.tile .art{height:calc(100% - 19px);width:94%;max-height:125px}
+.tile span{font:bold clamp(10px,2.8vw,13px) Arial;letter-spacing:-.25px;white-space:nowrap}
+.edit{display:flex;align-items:center;gap:5px;margin-top:6px;font:bold 13px Arial}
+.edit div{margin-right:auto}
+.edit small{font-size:10px;letter-spacing:0}
+.edit button{padding:6px;font-size:13px}
+.edit .art{width:38px}
+.edit [data-action=discard]{color:#ffab8e}
+@media(max-width:370px){.edit .art{display:none}.route:has(.art){font-size:13px}.route:has(.art) small{font-size:10px}.route:has(.art) span+span{font-size:12px}}
+.cell.origin{background:#506334;opacity:1;box-shadow:inset 0 0 0 1px #bcdc74}
+.tile.turned .art{transform:rotate(90deg);max-height:65px}
+.tile span{white-space:normal;line-height:1.12}
+.tile b{white-space:nowrap}
+.tile .art{min-height:0}
+.tile{padding:2px 0}

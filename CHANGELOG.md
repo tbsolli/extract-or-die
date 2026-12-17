@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.21 — Inventory Overhaul
+
+- Added touch placement, rotation, footprint preview and automatic fitting. Kept the separate key slot and migrated older raids.
+- Added two purchasable packs and original vector art for all 17 loot and nine gear types.
+
 ## V0.2.2 — Vault key slot
 
 - Stack Vault keys outside the eight backpack slots, including keys in existing raids. Keep their value and normal loss rules.

@@ -6,7 +6,9 @@ export const gear = [
   ['M4A1',5500,'Weapon',20],
   ['Tactical vest',1500,'Armor',20],
   ['Heavy armor',4000,'Armor',40],
-  ['Night vision',8500,'Optics',0]
+  ['Night vision',8500,'Optics',0],
+  ['Patrol pack',600,'Pack',16],
+  ['Expedition pack',1800,'Pack',20]
 ]
 export function equip(s,id){
   const item=gear[id]

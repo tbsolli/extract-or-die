@@ -9,12 +9,12 @@ for (const zone of [0,1,2]) {
     act(s,'search',i===2?1:0,()=>.99)
     for(let j=0;j<3;j++) act(s,'take',0)
   }
-  assert.equal(s.raid.bag.length,8)
+  assert.equal(s.raid.bag.length,9)
   assert.ok(risk(s)>zone*10)
   act(s,'drop',2)
-  assert.equal(s.raid.found.length,2)
+  assert.equal(s.raid.found.length,1)
   act(s,'take',0)
-  assert.equal(act(s,'extract',0,()=>.99).kept.length,8)
+  assert.equal(act(s,'extract',0,()=>.99).kept.length,9)
   const amount=total(s,s.stash)
   act(s,'sell',0)
   act(s,'bulk')
@@ -90,21 +90,58 @@ assert.equal(act(player,'extract',1).payout,28)
 assert.equal(player.cash,3378)
 assert.equal(player.stash.length,1)
 
-// Existing raid with a key between two items. Fill all eight normal slots.
+// Existing raid with a key between two items. Fill all twelve cells.
 const ring=fresh()
 act(ring,'deploy',0)
 const vault={name:'Vault key',base:315,tier:3}
 ring.raid.bag=[{name:'Tape',base:20,tier:0},vault,{name:'Film',base:55,tier:1}]
 const saved=restore(JSON.parse(JSON.stringify(ring)))
 assert.equal(backpack(saved.raid).length,2)
-saved.raid.found=Array.from({length:7},()=>({name:'Wire',base:20,tier:0}))
-for(let i=0;i<7;i++)act(saved,'take',0)
+saved.raid.found=Array.from({length:11},()=>({name:'Wire',base:20,tier:0}))
+for(let i=0;i<11;i++)act(saved,'take',0)
 assert.equal(saved.raid.found.length,1)
 saved.raid.found.push(vault)
 act(saved,'take',1)
-assert.equal(saved.raid.bag.length,10)
-assert.equal(backpack(saved.raid).length,8)
+assert.equal(saved.raid.bag.length,14)
+assert.equal(backpack(saved.raid).length,12)
 const sale=structuredClone(saved)
-assert.equal(act(sale,'extract',1).payout,Math.floor(825*.7))
-assert.equal(act(saved,'extract',2).kept.length,9)
+assert.equal(act(sale,'extract',1).payout,Math.floor(905*.7))
+assert.equal(act(saved,'extract',2).kept.length,13)
 assert.equal(saved.stash.filter(item=>item.name==='Vault key').length,1)
+
+import {cells,move,placement} from './docs/grid.js'
+const legacy=fresh()
+act(legacy,'deploy',0)
+delete legacy.raid.capacity
+legacy.raid.bag=Array.from({length:8},()=>({name:'Fuel',tier:1,base:40}))
+restore(legacy)
+assert.equal(legacy.raid.capacity,32)
+assert.equal(new Set(legacy.raid.bag.flatMap(item=>cells(item))).size,32)
+assert.equal(act(legacy,'extract',1).payout,224)
+const grid=fresh()
+grid.cash=2400
+for(const [id,count] of [[7,16],[8,20]]){
+  act(grid,'equip',id)
+  act(grid,'deploy',1)
+  const r=grid.raid
+  assert.equal(r.capacity,count)
+  r.found=[{name:'Tools'},{name:'Fuel'}]
+  act(grid,'take',0)
+  act(grid,'take',0)
+  const [tools,fuel]=r.bag
+  assert.equal(move(r,tools,2,false),false)
+  assert.equal(move(r,tools,fuel.pos,true),false)
+  assert.equal(move(r,tools,count-4,true),false)
+  assert.equal(move(r,tools,3,true),true)
+  assert.deepEqual(cells(tools),[3,7,11])
+  assert.deepEqual(restore(structuredClone(grid)),grid)
+  r.bag=[]
+  r.hp=1
+  act(grid,'extract',0,()=>0)
+  assert.ok(!grid.owned.includes(id))
+}
+act(grid,'deploy',0)
+assert.equal(grid.raid.capacity,12)
+grid.raid.bag=[0,1,2,4,5,6,8,9,10].map(pos=>({name:'Wire',pos}))
+assert.deepEqual(placement(grid.raid,{name:'Tools'}),{pos:3,turned:true})
+assert.equal(placement(grid.raid,{name:'Fuel'}),undefined)

@@ -1,7 +1,10 @@
+import {cells,size,move,fits} from './grid.js'
+import {installArt,art} from './art.js'
 import {play} from './audio.js'
 import {gear,kitValue} from './gear.js'
 import {backpack,isKey,canTake,exits,damage,conditions,restore,choices,alertText,fresh,zones,tiers,upgrades,price,value,total,risk,act} from './game.js'
 
+installArt()
 const $=selector=>document.querySelector(selector)
 const key='eod-v1'
 let selected=null,leaving=false
@@ -14,7 +17,7 @@ const button=(action,label,id=0,style='',disabled=false)=>
 
 function lobby(){
   return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p>
-    <h2>Select raid location <small>V0.2.2</small></h2>`+
+    <h2>Select raid location <small>V0.21</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1}</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -31,12 +34,12 @@ function loadout(){
     ${gear.map(([name,cost,slot,power],id)=>{
       const owned=state.owned.includes(id)
       const active=state.kit[slot]===id
-      const effect=slot==='Weapon'?'−'+power+'% hit chance':slot==='Armor'?'−'+power+'% damage':'Unlock night raids'
-      return button('equip',`<span>${name}<small>${effect}</small></span>
+      const effect=slot==='Pack'?'4 × '+power/4+' · '+power+' cells':slot==='Weapon'?'−'+power+'% hit chance':slot==='Armor'?'−'+power+'% damage':'Unlock night raids'
+      return button('equip',`${art(name)}<span>${name}<small>${effect}</small></span>
         <span>${active?'Remove':owned?'Equip':'Buy $'+cost}</span>`,id,'route '+(active?'active':''),!owned&&state.cash<cost)
     }).join('')}
     ${state.kit.Optics!=null?button('night',state.night?'Night · 2× loot value, +12% hit':'Day · Switch to night',0,'route active'):''}
-    <p>One weapon, one armor and one optic. Buying equips immediately. Remove all to run free.</p>
+    <p>Free pack · 4 × 3. Equip one item per category. Buying equips immediately. Remove all to run free.</p>
     <div class="actions">${button('Raid','Back')}${button('deploy',state.night?'Deploy · Night':'Deploy · Day',selected,'primary')}</div>`
 }
 function extraction(r){
@@ -52,10 +55,40 @@ function extraction(r){
     <p>Select a route to review and confirm. On death you lose equipped gear and all but your ${state.levels[2]} most valuable packed items.</p>
     ${button('back','Return to raid',0,'primary')}`
 }
+let editing=null
+function inventory(r,pack){
+  const item=editing?.item
+  const occupied=new Set(pack.filter(other=>other!==item).flatMap(other=>cells(other)))
+  const used=pack.reduce((sum,other)=>sum+cells(other).length,0)
+  const tile=(other)=>{
+    const [w,h]=size(other)
+    const style=`grid-area:${1+Math.floor(other.pos/4)}/${1+other.pos%4}/span ${h}/span ${w}`
+    return `<button style="${style}" class="tile t${other.tier} ${other.turned?'turned':''}" data-action="edit" data-id="${r.bag.indexOf(other)}">
+      ${art(other.name)}<span>${other.name} <b>$${value(state,other)}</b></span></button>`
+  }
+  const targets=item?Array.from({length:r.capacity},(_,pos)=>pos)
+    .filter(pos=>fits(r,item,pos,editing.turned)):[]
+  const preview=item&&targets.length?cells(item,targets.includes(item.pos)?item.pos:targets[0],editing.turned):[]
+  const board=Array.from({length:r.capacity},(_,pos)=>{
+    if(occupied.has(pos))return ''
+    const valid=targets.includes(pos)
+    const origin=preview.includes(pos)
+    return button('place',valid?'＋':'',pos,'cell '+(valid?'valid ':'')+(origin?'origin':''),!valid)
+  }).join('')
+  let controls=''
+  if(item){
+    const [w,h]=size(item,editing.turned)
+    controls=`<div class="edit">${art(item.name)}<div>${item.name} · ${w}×${h}
+      <small>${targets.length?'Tap + for top left':'No fit · Rotate'}</small></div>
+      ${w===h?'':button('rotate','Rotate')}${button('discard','Drop')}${button('done','Cancel')}</div>`
+  }
+  return `<h2>Pack ${used}/${r.capacity} <small>${item?'Choose position':'Tap to move'} · $${total(state,pack)}</small></h2>
+    <div class="board">${pack.filter(other=>other!==item).map(tile).join('')}${board}</div>${controls}`
+}
 function raid(r){
   const pack=backpack(r)
   const keys=r.bag.filter(isKey)
-  const full=pack.length===8
+  const blocked=r.found.some(item=>!canTake(r,item))
   const event=alertText(r)
   const kits=r.bag.filter(item=>item.name==='Medkit').length
   const status=r.bleed?'Bleeding · −5 HP per move':'Stable'
@@ -65,13 +98,12 @@ function raid(r){
     <small class="${r.bleed?'risk2':''}">${status}</small></section>
     <small class="weather">${state.night?'Night ×2':'Day'} / ${conditions[r.condition]}</small>
     <div class="report"  role="status">${r.log[0]||'Choose a site below. Pack loot before moving.'}</div>
-    <h2>On site <small>${full&&r.found.some(isKey)?'Tap to collect keys':full?'Pack full · Drop to swap':'Tap to collect'}</small></h2>
+    <h2>On site <small>${blocked?'Dimmed · No space':'Tap to collect'}</small></h2>
     <div class="grid found">${r.found.map((item,i)=>button('take',
-    `<small>${tiers[item.tier]}</small>${item.name}<br>$${value(state,item)}`,i,'t'+item.tier,!canTake(r,item))).join('')||
+    `<small>${tiers[item.tier]} · ${isKey(item)?'Key':size(item,false).join('×')}</small>
+    ${art(item.name)}${item.name} $${value(state,item)}`,i,'t'+item.tier,!canTake(r,item))).join('')||
     '<p>No loose items</p>'}</div>
-    <h2>Backpack ${pack.length}/8 <small>Tap to drop · $${total(state,pack)}</small></h2>
-    <div class="grid">${Array.from({length:8},(_,i)=>pack[i]?button('drop',
-    pack[i].name+'<br>$'+value(state,pack[i]),r.bag.indexOf(pack[i]),'t'+pack[i].tier):'<div>+</div>').join('')}</div>
+    ${inventory(r,pack)}
     ${button('drop',`
       <span>Key slot · ${keys.length?'Vault key ×'+keys.length:'Empty'}</span>
       <small>${keys.length?'Drop one · $'+total(state,keys):'Vault keys'}</small>`,
@@ -90,7 +122,7 @@ function raid(r){
 function stash(){
   return `<h1>Stash</h1><p>${state.stash.length} items secured</p>`+
     (state.stash.length?button('bulk','Sell all · $'+total(state,state.stash),0,'primary'):'Extract with loot to fill your stash.')+
-    state.stash.map((item,i)=>`<article class="t${item.tier}"><div><small>${tiers[item.tier]}</small>${item.name}</div>
+    state.stash.map((item,i)=>`<article class="t${item.tier}">${art(item.name)}<div><small>${tiers[item.tier]}</small>${item.name}</div>
     ${button('sell','Sell $'+value(state,item),i)}</article>`).join('')
 }
 function hideout(){
@@ -106,7 +138,7 @@ function summary(){
     ${result.lostGear.length?'<p class="risk2">Lost: '+result.lostGear.map(i=>gear[i][0]).join(', ')+'</p>':''}
     <p>${result.step} moves · ${result.hp} HP · ${result.lost} items lost</p>
     <p>${result.record?"New record! ":""}Best extraction · $${state.best}</p><h2>${result.payout==null?'Secured':'Sold for $'+result.payout+' · Value'} · $${total(state,result.kept)}</h2>
-    ${result.kept.map(item=>`<article class="t${item.tier}">${item.name} <span>$${value(state,item)}</span></article>`).join('')}
+    ${result.kept.map(item=>`<article class="t${item.tier}">${art(item.name)}${item.name} <span>$${value(state,item)}</span></article>`).join('')}
     ${button('Raid','New raid',0,'primary')}`
 }
 const screens={Raid:lobby,Stash:stash,Hideout:hideout}
@@ -116,6 +148,13 @@ function render(){
   $('main').innerHTML=state.raid?(leaving?extraction(state.raid):raid(state.raid)):selected!=null?loadout():result?summary():screens[page]()
   $('footer').innerHTML=state.raid||selected!=null?'':Object.keys(screens).map(name=>button(name,name,0,!result&&page===name?'active':'')).join('')
 }
+// Preview the footprint while a finger or pointer rests on a valid cell.
+document.addEventListener('pointerdown',event=>{
+  const target=event.target.closest('.cell.valid')
+  if(!editing||!target)return
+  const area=cells(editing.item,Number(target.dataset.id),editing.turned)
+  document.querySelectorAll('.cell').forEach(cell=>cell.classList.toggle('origin',area.includes(Number(cell.dataset.id))))
+})
 document.addEventListener('click',event=>{
   const target=event.target.closest('button')
   if(!target)return
@@ -146,9 +185,23 @@ document.addEventListener('click',event=>{
     if(!dialog.open||target.disabled)return
     dialog.close()
   }
+  if(!['rotate','place','discard'].includes(action))editing=null
   const hp=state.raid?.hp
   const tier=action==='take'?state.raid.found[id].tier:0
-  if(target.id==='audio')state.sound=!state.sound
+  if(action==='edit'){
+    const item=state.raid.bag[id]
+    editing={item,turned:item.turned}
+  }else if(action==='rotate'){
+    editing.turned=!editing.turned
+  }else if(action==='place'){
+    move(state.raid,editing.item,Number(id),editing.turned)
+    editing=null
+  }else if(action==='discard'){
+    act(state,'drop',state.raid.bag.indexOf(editing.item))
+    editing=null
+  }else if(action==='done'){
+    editing=null
+  }else if(target.id==='audio')state.sound=!state.sound
   else if(action==='wipe'){
     if(prompt('Delete cash, gear, stash, upgrades and records on this device? Type RESET to confirm.')!=='RESET')return
     state=fresh()
@@ -179,6 +232,7 @@ document.addEventListener('click',event=>{
     : action
   play(cue,state.sound,tier)
   render()
+  if(editing)$('.edit').scrollIntoView({block:'nearest'})
   if(action==='search'&&state.raid){
     $('main').className=hit?'reveal hit':'reveal'
     scrollTo(0,0)

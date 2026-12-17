@@ -185,3 +185,11 @@ progress{width:100%;height:7px;accent-color:var(--lime)}
 .offers+p{margin:6px 0;font-size:12px}
 .bond{display:flex;gap:7px;align-items:center;font-size:13px;line-height:1.45;background:#20261d;margin-top:4px;padding:5px;border-left:2px solid var(--lime)}
 .bond .art{width:36px;height:32px;flex:none}
+.missions summary{color:var(--lime);font:bold 13px monospace;text-transform:uppercase}
+.missions .metric b{white-space:nowrap}
+@media(max-width:390px){
+  footer{padding-inline:5px;gap:1px}
+  footer button{letter-spacing:0;font-size:11px;min-width:0}
+  article{gap:6px;padding:10px}
+  article .art{width:40px}
+}

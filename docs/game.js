@@ -1,3 +1,4 @@
+import {newMarket,settleMarket} from './market.js'
 import {effects,rollCase,claim} from './relics.js'
 import {newStats,recordRaid} from './stats.js'
 import {newBase,manage,baseDemand,capacity,issueSupplies,settleBase,parts} from './base.js'
@@ -56,7 +57,7 @@ export function materials(s){
   return {reserved,demand}
 }
 
-export const fresh = () => ({stats:newStats(),base:newBase(),trophies:[],owned:[],kit:{},night:false,best:0,cash:0,stash:[],levels:[0,0,0],raid:null,sound:true})
+export const fresh = () => ({market:newMarket(),stats:newStats(),base:newBase(),trophies:[],owned:[],kit:{},night:false,best:0,cash:0,stash:[],levels:[0,0,0],raid:null,sound:true})
 export const price = level => 200 * 3 ** level
 export const value = (s,item) => Math.round(item.base*(1+s.levels[1]*.2))
 export const total = (s,list) => list.reduce((sum,item)=>sum+value(s,item),0)
@@ -95,6 +96,7 @@ function routes(r,random){
   r.routes.push(pick([3,4],random))
 }
 export function restore(s,random=Math.random){
+  s.market??=newMarket()
   s.stats??=newStats()
   s.base??=newBase()
   s.trophies??=[]
@@ -200,6 +202,7 @@ function finish(s,survived,route="Killed in action",exit,payout){
   }
   const amount=total(s,kept)
   recordRaid(s,{survived,kept,amount,lost:total(s,r.bag)-amount,route,exit,payout,income:s.cash-cash,crafted})
+  notes.push(...settleMarket(s,survived))
   s.raid=null
   const record=survived&&total(s,kept)>s.best
   if(record)s.best=total(s,kept)
@@ -287,6 +290,7 @@ export function act(s,action,id,random=Math.random) {
     if(index>=0){
       r.bag.splice(index,1)
       r.hp=Math.min(100,r.hp+40)
+      r.healed=true
       r.bleed=false
       r.log=['Medkit used · Stable',...r.log].slice(0,4)
     }

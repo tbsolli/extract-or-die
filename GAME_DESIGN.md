@@ -125,3 +125,11 @@ The first search offers a choice of two one-cell items. Another case appears on 
 Danger affects search hits and forest ambushes. Haul bonuses add to a maximum of ×2.5 and apply only on survival, before the 30% emergency deduction. Carried-in Medkits are exempt. A case item's starting value is independent of weather and night. Death uses unboosted Safe box values. Stash items retain their extraction values without active effects.
 
 Each move yielding loot from move two onwards independently has a 4% chance to reveal a bonus Gold bar and Diamond. Pack them normally. Stats counts jackpots discovered and successful extractions with at least one active pair.
+
+## V0.3 — Traders and contracts
+
+Market runs locally per operator. Doc handles medical supplies, Forge handles industrial parts and Echo handles intelligence. Each offers a four-contract sequence that repeats. Accept one per trader concurrently. Gaps between raids and deaths never erase banked progress.
+
+Extract alive after at least two moves to advance accepted contracts. Objectives count the final haul before an emergency sale, excluding brought supplies. Items are retained under normal exit rules. Completion pays cash once and raises that trader's reputation by one. Each point reduces purchase prices by 5% up to 20%. At three points the specialty slot unlocks (Power Bank, Repair Kit or Signal Scanner). Earn Trusted supplier by reaching three with all traders.
+
+Any raid of at least two moves refreshes offers, even on death. Each trader sells one of each listed item per cycle. Slot three rotates and prices vary from 85% to 115% of list before discounts. A trader buys one requested item per cycle for 150% of normal Workshop sale value rounded up. The highest-value copy is offered. Check the confirmation before selling reserved items. Stats tracks premium sales under stash sales and records mission income separately from loot and base earnings.

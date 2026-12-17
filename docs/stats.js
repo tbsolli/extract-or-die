@@ -26,6 +26,7 @@ export function medals(s){
     ['Quartermaster','Earn $50,000 from stash sales',t.sales,50000,'Power Bank'],
     ['Chain reaction','Extract with an active combo',t.combos??0,1,'Lucky Coin'],
     ['Gold rush','Discover a jackpot',t.jackpots??0,1,'Gold bar'],
+    ['Trusted supplier','Reach reputation 3 with every trader',Math.min(...s.market.contacts.map(c=>c.rep)),3,'Radio'],
     ['Veteran','Complete 100 raids',t.raids,100,'Iron seal']
   ].map(([name,goal,progress,target,icon])=>({name,goal,progress,target,icon,earned:progress>=target}))
 }

@@ -15,9 +15,10 @@
 
 - **V0.25** Five special items and pair effects, sealed cases, jackpot finds and two new achievements.
 
+- **V0.3** Three traders, 12 contracts, rotating local market, reputation and discounts.
+
 ## Next priorities
 
-- **V0.3** Traders, marketplace, missions and economy.
 - **V0.4** Maps, enemies and random encounters.
 - **V0.5** Skills, levels, expanded achievements and long-term progression.
 

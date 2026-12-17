@@ -35,6 +35,7 @@ function overview(s){
     ${line('Total moves / deepest raid',t.moves+' / '+t.deepest)}
     ${line('Night extractions',t.night)}${line('Bosses defeated',t.bosses)}
     ${line('Workbench orders',t.orders)}
+    ${line('Trader contracts',s.market.contacts.reduce((n,c)=>n+c.rep,0))}${line('Contract rewards',money(s.market.rewards))}${line('Market purchases',money(s.market.spent))}
     ${line('Combo extractions',t.combos??0)}${line('Jackpots found',t.jackpots??0)}
     <h2>Economy</h2>
     ${line('Extracted value',money(t.loot))}

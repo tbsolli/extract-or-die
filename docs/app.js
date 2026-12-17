@@ -1,3 +1,4 @@
+import {missionItem,traders,contract,offer,request,discount,trade} from './market.js'
 import {effects,relics} from './relics.js'
 import {haul} from './game.js'
 import {earned,medals} from './stats.js'
@@ -88,10 +89,47 @@ function changeSlot(id,next){
 const button=(action,label,id=0,style='',disabled=false)=>
   `<button data-action="${action}" data-id="${id}" class="${style}" ${disabled?'disabled':''}>${label}</button>`
 
+let dealer=0
+function jobList(){
+  const active=traders.map((t,i)=>{
+    const job=contract(state,i)
+    if(!job.active)return ''
+    return `<div class="metric"><span>${t.name} · ${job.goal}</span><b>${state.market.contacts[i].progress}/${job.target}</b></div>`
+  }).join('')
+  return active?`<details class="missions"><summary>Active contracts</summary>${active}<p>Extract after 2+ moves. Progress updates on return.</p></details>`:''
+}
+function marketView(){
+  const t=traders[dealer],c=state.market.contacts[dealer]
+  const job=contract(state,dealer)
+  const q=request(state,dealer)
+  const full=state.stash.length>=capacity(state)
+  const reserved=q.item&&materials(state).reserved.has(q.item)
+  return `<h1>Market</h1>
+    <div class="strip">${traders.map((tr,i)=>button('dealer',tr.name+(state.market.contacts[i].job!=null?' •':''),i,i===dealer?'active':'')).join('')}</div>
+    <div class="intel">${art(t.icon)}<div>${t.name} · ${t.role}<small>Rep ${c.rep} · ${discount(c.rep)}% discount</small></div></div>
+    <article class="facility"><div><h2>${job.title}<small>+$${job.reward} · +1 rep</small></h2>
+      <p>${job.goal} · ${c.progress}/${job.target}</p>
+      ${job.active?'<small class="risk0">Active · Keep your loot</small>':button('accept','Accept contract',dealer,'primary')}
+    </div></article>
+    <p>Extract after 2+ moves to progress. Brought supplies do not count. Each contract gives 5% off up to 20%.</p>
+    <h2>Wanted <small>50% above stash price</small></h2>
+    <article>${art(q.name)}<div>${q.name}<small>${q.sold?'Filled':reserved?'Reserved':q.item?'In stash':'Find in raid'}</small></div>
+      ${button('supplyDeal',q.sold?'Sold':q.item?'Sell $'+q.price:'Missing',dealer,'',q.sold||!q.item)}</article>
+    <h2>Stock · Cycle ${state.market.cycle+1}<small>${state.stash.length}/${capacity(state)} slots</small></h2>
+    ${full?'<p class="risk1">Free up stash space to buy.</p>':''}
+    ${t.stock.map((_,slot)=>{
+      const o=offer(state,dealer,slot)
+      const label=o.sold?'Sold out':o.locked?'Rep 3':'Buy $'+o.price
+      return `<article>${art(o.name)}<div>${o.name}<small class="${o.rate<100?'risk0':'risk1'}">${o.rate===100?'Standard':(o.rate>100?'+':'')+(o.rate-100)+'% market'}</small></div>
+        ${button('purchase',label,dealer*4+slot,'',o.sold||o.locked||full||o.price>state.cash)}</article>`
+    }).join('')}
+    <p>One of each per cycle. Prices, stock and requests refresh after any raid of 2+ moves. Discounts included.</p>`
+}
 function lobby(){
   return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><small id="operator"></small>
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
-    <h2>Select raid location <small>V0.25</small></h2>`+
+    ${jobList()||button('Market','Market · View contracts',0,'route')}
+    <h2>Select raid location <small>V0.3</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1}</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -207,10 +245,11 @@ function raid(r){
     <div class="report"  role="status">${r.log[0]||'Choose a site below. Pack loot before moving.'}</div>
     ${event?`<button class="intel" data-action="jump">${r.event==='boss'?art(region(r).trophy):'⚠'} ${event[0]} <small>Choices ↓</small></button>`:''}
     ${cachePanel(r,fx)}
+    ${jobList()}
     <h2>On site <small>${blocked?'Dimmed · No space':'Tap to collect'}</small></h2>
     <div class="grid found">${r.found.map((item,i)=>button('take',
     `<small>${tiers[item.tier]} · ${isKey(item)?'Key':size(item,false).join('×')}</small>
-    ${art(item.name)}${item.name} $${value(state,item)}${fx.active.some(effect=>effect.partner===item.name)?'<small class=needed>★ Combo</small>':item.name===counter&&r.step<=7&&!r.trophy?'<small class=needed>Boss tactic</small>':demand.get(item.name)>0?'<small class=needed>Hideout</small>':''}`,i,'t'+item.tier,!canTake(r,item))).join('')||
+    ${art(item.name)}${item.name} $${value(state,item)}${missionItem(state,item)?'<small class=needed>Contract</small>':''}${fx.active.some(effect=>effect.partner===item.name)?'<small class=needed>★ Combo</small>':item.name===counter&&r.step<=7&&!r.trophy?'<small class=needed>Boss tactic</small>':demand.get(item.name)>0?'<small class=needed>Hideout</small>':''}`,i,'t'+item.tier,!canTake(r,item))).join('')||
     '<p>No loose items</p>'}</div>
     ${inventory(r,pack)}
     ${button('drop',`
@@ -306,7 +345,7 @@ function hideout(){
 function summary(){
   return `<h1>${result.survived?'Extracted':'Raid failed'}</h1>
     <p>${result.route}</p>
-    ${result.notes.length?'<div class="intel">'+result.notes.join(' · ')+'</div>':''}
+    ${result.notes.map(note=>'<div class="intel">'+note+'</div>').join('')}
     ${result.trophy?`<div class="intel">${art(result.trophy)}${result.trophy} · ${result.collected?'Recorded':'Not recorded'}</div>`:''}
     ${result.lostGear.length?'<p class="risk2">Lost: '+result.lostGear.map(i=>gear[i][0]).join(', ')+'</p>':''}
     <p>${result.step} moves · ${result.hp} HP · ${result.lost} items lost</p>
@@ -314,7 +353,7 @@ function summary(){
     ${result.kept.map(item=>`<article class="t${item.tier}">${art(item.name)}${item.name} <span>$${value(state,item)}</span></article>`).join('')}
     ${button('Raid','New raid',0,'primary')}`
 }
-const screens={Raid:lobby,Stash:stash,Hideout:hideout,Stats:()=>report(state,button,panel,panel===3?roster():[],active)}
+const screens={Raid:lobby,Stash:stash,Market:marketView,Hideout:hideout,Stats:()=>report(state,button,panel,panel===3?roster():[],active)}
 function render(){
   $('#cash').textContent='$'+state.cash
   $('#audio').textContent=state.sound?'Sound on':'Sound off'
@@ -383,7 +422,17 @@ document.addEventListener('click',event=>{
   }
   const hp=state.raid?.hp
   const tier=action==='take'?state.raid.found[id].tier:0
-  if(['panel','nickname','create','switch','theme','mount','unmount','pin'].includes(action)){
+  if(action==='dealer'){
+    dealer=Number(id)
+    scrollTo(0,0)
+  }else if(['accept','purchase','supplyDeal'].includes(action)){
+    if(action==='supplyDeal'){
+      const q=request(state,Number(id))
+      const warning=materials(state).reserved.has(q.item)?' This item is reserved for your base.':''
+      if(!confirm('Sell one '+q.name+' for $'+q.price+'?'+warning))return
+    }
+    notification=trade(state,action,Number(id))||''
+  }else if(['panel','nickname','create','switch','theme','mount','unmount','pin'].includes(action)){
     try{operatorAction(action,Number(id))}catch{warn();return}
   }else if(action==='room'){
     roomId=Number(id)
@@ -428,7 +477,7 @@ document.addEventListener('click',event=>{
   }
   if(!['switch','create'].includes(action)){
     const unlocked=earned(state).filter(name=>!before.includes(name))
-    if(unlocked.length)notification='Unlocked · '+unlocked.join(' · ')
+    if(unlocked.length)notification=[notification,'Unlocked · '+unlocked.join(' · ')].filter(Boolean).join(' · ')
   }
   try{save()}catch{warn()}
   const hit=state.raid?.hp<hp || result&&!result.survived

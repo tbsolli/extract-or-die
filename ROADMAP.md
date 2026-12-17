@@ -1,9 +1,9 @@
 # Roadmap
 
-- **V0.15 — Risk and Reward.** Health, bleeding, noise, healing, rotating search sites, encounters, animated reveals and extraction records. Next playtest should compare quiet and aggressive routes.
-
+## Released
 
 - **V0.1 — Playable prototype.** Three locations, eight slots, four rarities, escalating risk, extraction, stash, sales and hideout. Owner confirmed mobile playability.
+- **V0.15 — Risk and Reward.** Health, bleeding, noise, healing, rotating search sites, encounters, animated reveals and extraction records. Next playtest should compare quiet and aggressive routes.
 - **V0.2 — High Stakes.** Equipment economy, tougher raids, conditions, night raids and four exit options.
 - **V0.2.1** Extraction confirmation and contextual audio.
 - **V0.2.2** Separate stackable key slot.
@@ -11,9 +11,16 @@
 - **V0.21.1** Material requirements, level four facilities and surplus sales.
 - **V0.22** Unpredictable Raids. Three new encounters, hidden caches, regional bosses and a permanent trophy collection.
 - **V0.23** Base Building. Eight rooms, four crafting orders, regional parts, ten-level upgrades and raid-based production.
-- **V0.24** Graphics overhaul. Add an illustrated bunker view. Improve inventory renders, environments, menus, motion and sound. Verify commercial licensing before integrating external assets.
+- **V0.23.1** Operator statistics, 14 achievements, local profiles and leaderboard, Hideout display and text sharing.
+
+## Next priorities
+
 - **V0.25** Item synergies and jackpot events.
 - **V0.3** Traders, marketplace, missions and economy.
 - **V0.4** Maps, enemies and random encounters.
-- **V0.5** Skills, levels, achievements and long-term progression.
+- **V0.5** Skills, levels, expanded achievements and long-term progression.
+
+## Deferred polish
+
+- **Later, version TBD.** Graphics overhaul. Add an illustrated bunker view. Improve inventory renders, environments, menus, motion and sound. Verify commercial licensing before integrating external assets.
 - **V1.0** Art and audio polish, balancing and mobile release preparation.

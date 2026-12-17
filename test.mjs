@@ -307,3 +307,44 @@ assert.equal(overflow.stash.length,61)
 act(overflow,'sell',0)
 act(overflow,'deploy',0)
 assert.ok(overflow.raid)
+
+import {earned} from './docs/stats.js'
+const legacyStats=fresh()
+delete legacyStats.stats
+legacyStats.best=3200
+legacyStats.trophies=['Wolf pin','Iron seal','Cipher']
+restore(legacyStats)
+assert.equal(legacyStats.stats.raids,0)
+assert.deepEqual(earned(legacyStats),['High roller','Head hunter'])
+const log=fresh()
+function simulateExit(id,steps=3){
+  act(log,'deploy',1,()=>0)
+  log.raid.step=steps
+  log.raid.hp=6
+  log.raid.bag=[{name:'Relic',tier:3,base:310}]
+  if(id===2)log.raid.bag.push({name:'Vault key',tier:3,base:315})
+  if(id===3)log.cash=1000
+  act(log,'extract',id,()=>.99)
+}
+simulateExit(0,0)
+assert.equal(log.stats.raids,0)
+for(let i=0;i<4;i++)simulateExit(i)
+assert.equal(log.stats.loot,1240)
+assert.equal(log.stats.history[2].payout,217)
+assert.equal(log.stats.streak,4)
+assert.ok(earned(log).includes('All exits'))
+act(log,'bulk')
+assert.equal(log.stats.sales,1240)
+act(log,'deploy',0)
+log.raid.step=4
+log.raid.bag=[{base:120,tier:2,name:'Radio'}]
+act(log,'extract',0,()=>0)
+assert.equal(log.stats.lootLost,120)
+assert.equal(log.stats.streak,0)
+assert.equal(log.stats.longest,4)
+for(let i=0;i<35;i++)simulateExit(1)
+assert.equal(log.stats.history.length,30)
+assert.equal(log.stats.raids,40)
+assert.equal(log.stats.zones[1].wins,39)
+assert.equal(log.stats.history[0].number,40)
+assert.equal(base.stats.orders,4)

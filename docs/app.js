@@ -1,3 +1,5 @@
+import {earned,medals} from './stats.js'
+import {report,profile,showcase,shareText,callSign} from './report.js'
 import {rooms,plans,project,canConstruct,count,capacity,enough,supplyNames,parts} from './base.js'
 import {available,region} from './events.js'
 import {cells,size,move,fits} from './grid.js'
@@ -8,19 +10,86 @@ import {recipes,materials,requirements,canBuild,backpack,isKey,canTake,exits,dam
 
 installArt()
 const $=selector=>document.querySelector(selector)
-const key='eod-v1'
+const slotKey=id=>id?'eod-v1-'+id:'eod-v1'
+const activeKey='eod-active'
+let active=0,panel=0,notification=''
 let selected=null,leaving=false
-let state=fresh(), page='Raid', result
+let state=fresh(),page='Raid',result
 const warn=()=> $('aside').textContent='Storage unavailable. Progress may be lost.'
-try {state=restore(JSON.parse(localStorage.getItem(key))||fresh())} catch {warn()}
-
+function readSlot(id){
+  const raw=localStorage.getItem(slotKey(id))
+  return raw?restore(JSON.parse(raw)):null
+}
+function save(){
+  localStorage.setItem(slotKey(active),JSON.stringify(state))
+}
+try{
+  active=Number(localStorage.getItem(activeKey))||0
+  state=readSlot(active)||fresh()
+}catch{warn()}
+profile(state)
+function roster(){
+  const rows=[]
+  try{
+    for(let id=0;id<8;id++){
+      const s=id===active?state:readSlot(id)
+      if(s)rows.push({id,name:profile(s).name,best:s.best,wins:s.stats.wins,medals:earned(s).length})
+    }
+  }catch{warn()}
+  return rows
+}
+function operatorAction(action,id){
+  const p=profile(state)
+  if(action==='panel'){panel=id;scrollTo(0,0)}
+  else if(action==='nickname'||action==='create'){
+    const name=callSign()
+    if(!name)return
+    const list=roster()
+    if(list.some(row=>row.name.toLowerCase()===name.toLowerCase())){
+      alert('That name is already in use.')
+      return
+    }
+    if(action==='nickname')p.name=name
+    else{
+      const free=Array.from({length:8},(_,i)=>i).find(i=>!list.some(row=>row.id===i))
+      if(free==null)return
+      const next=fresh()
+      profile(next).name=name
+      changeSlot(free,next)
+    }
+  }else if(action==='switch'){
+    const next=readSlot(id)
+    if(next)changeSlot(id,next)
+  }else if(action==='theme')p.theme=(p.theme+1)%3
+  else if(action==='mount'){
+    const item=state.stash[id]
+    if(item&&p.loot.length<3&&!p.loot.some(x=>x.name===item.name))p.loot.push({name:item.name,tier:item.tier})
+  }else if(action==='unmount')p.loot.splice(id,1)
+  else if(action==='pin'){
+    const m=medals(state)[id]
+    if(!m?.earned)return
+    if(p.pins.includes(m.name))p.pins=p.pins.filter(name=>name!==m.name)
+    else if(p.pins.length<3)p.pins.push(m.name)
+  }
+}
+function changeSlot(id,next){
+  save()
+  profile(next)
+  localStorage.setItem(slotKey(id),JSON.stringify(next))
+  localStorage.setItem(activeKey,String(id))
+  active=id
+  state=next
+  result=null
+  roomId=0
+  scrollTo(0,0)
+}
 const button=(action,label,id=0,style='',disabled=false)=>
   `<button data-action="${action}" data-id="${id}" class="${style}" ${disabled?'disabled':''}>${label}</button>`
 
 function lobby(){
-  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p>
+  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><small id="operator"></small>
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
-    <h2>Select raid location <small>V0.23</small></h2>`+
+    <h2>Select raid location <small>V0.23.1</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1}</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -204,13 +273,13 @@ function hideout(){
     const earned=state.trophies.includes(z.trophy)
     return `<div class="part ${earned?'earned':''}">${art(z.trophy)}<div>${z.trophy}<small>${name}</small></div><b>${earned?'Secured':z.boss}</b></div>`
   }).join('')
-  return `<h1>Hideout</h1>${baseView()}<h2>Boss trophies · ${state.trophies.length}/3</h2>${cabinet}
+  return `<h1>Hideout</h1>${showcase(state)}${baseView()}<h2>Boss trophies · ${state.trophies.length}/3</h2>${cabinet}
     <p>Extract alive with a trophy to record it permanently. You can sell it afterwards.</p><h2>Facilities</h2>`+'<p>Upgrades consume the listed items from your stash, cheapest first. Sell surplus keeps materials for each next upgrade.</p>'+upgrades.map(([name,desc],i)=>{
     const level=state.levels[i],max=recipes[i].length
     return `<article class="facility"><div>${name} · ${level}/${max}<p>${desc}</p>
       ${requirements(state,i).map(({name,count,items})=>`<div class="part">${art(name)}${name}<b class="${items.length===count?'risk0':'risk1'}">${items.length}/${count}</b></div>`).join('')}
       ${button('buy',level===max?'Max level':'Upgrade · $'+price(level),i,'primary',!canBuild(state,i))}</div></article>`
-  }).join('')+button('wipe','Reset local progress',0,'reset')
+  }).join('')+button('wipe','Reset this operator',0,'reset')
 }
 function summary(){
   return `<h1>${result.survived?'Extracted':'Raid failed'}</h1>
@@ -223,11 +292,13 @@ function summary(){
     ${result.kept.map(item=>`<article class="t${item.tier}">${art(item.name)}${item.name} <span>$${value(state,item)}</span></article>`).join('')}
     ${button('Raid','New raid',0,'primary')}`
 }
-const screens={Raid:lobby,Stash:stash,Hideout:hideout}
+const screens={Raid:lobby,Stash:stash,Hideout:hideout,Stats:()=>report(state,button,panel,panel===3?roster():[],active)}
 function render(){
   $('#cash').textContent='$'+state.cash
   $('#audio').textContent=state.sound?'Sound on':'Sound off'
   $('main').innerHTML=state.raid?(leaving?extraction(state.raid):raid(state.raid)):selected!=null?loadout():result?summary():screens[page]()
+  if($('#operator'))$('#operator').textContent=state.profile.name
+  if(notification)$('main').insertAdjacentHTML('afterbegin','<div class="intel" role="status">★ '+notification+'</div>')
   $('footer').innerHTML=state.raid||selected!=null?'':Object.keys(screens).map(name=>button(name,name,0,!result&&page===name?'active':'')).join('')
 }
 // Preview the footprint while a finger or pointer rests on a valid cell.
@@ -280,9 +351,19 @@ document.addEventListener('click',event=>{
   if(action==='craft'&&!confirm('Consume the listed materials to craft '+plans[id].name+'?'))return
   if(action==='sell' && materials(state).reserved.has(state.stash[id]) &&
     !confirm('This item is reserved for base use. Sell it anyway?'))return
+  notification=''
+  const before=earned(state)
+  if(action==='share'){
+    const text=shareText(state)
+    if(navigator.share)navigator.share({text}).catch(error=>{if(error.name!=='AbortError')prompt('Copy your profile',text)})
+    else prompt('Copy your profile',text)
+    return
+  }
   const hp=state.raid?.hp
   const tier=action==='take'?state.raid.found[id].tier:0
-  if(action==='room'){
+  if(['panel','nickname','create','switch','theme','mount','unmount','pin'].includes(action)){
+    try{operatorAction(action,Number(id))}catch{warn();return}
+  }else if(action==='room'){
     roomId=Number(id)
   }else if(action==='edit'){
     const item=state.raid.bag[id]
@@ -299,9 +380,11 @@ document.addEventListener('click',event=>{
     editing=null
   }else if(target.id==='audio')state.sound=!state.sound
   else if(action==='wipe'){
-    if(prompt('Delete cash, gear, stash, upgrades and records on this device? Type RESET to confirm.')!=='RESET')return
+    if(prompt('Reset only this operator, including stats, loot, medals and progress? Type RESET to confirm.')!=='RESET')return
     roomId=0
+    const name=state.profile.name
     state=fresh()
+    profile(state).name=name
     page='Raid'
     scrollTo(0,0)
   }else if(action==='select'){
@@ -321,7 +404,11 @@ document.addEventListener('click',event=>{
     result=act(state,action,Number(id))
     if(result||action==='deploy')scrollTo(0,0)
   }
-  try{localStorage.setItem(key,JSON.stringify(state))}catch{warn()}
+  if(!['switch','create'].includes(action)){
+    const unlocked=earned(state).filter(name=>!before.includes(name))
+    if(unlocked.length)notification='Unlocked · '+unlocked.join(' · ')
+  }
+  try{save()}catch{warn()}
   const hit=state.raid?.hp<hp || result&&!result.survived
   navigator.vibrate?.(hit?120:12)
   const cue=action==='extract'||action==='search'
@@ -329,7 +416,8 @@ document.addEventListener('click',event=>{
     : action
   play(cue,state.sound,tier)
   render()
-  if(['room','build','craft','repair'].includes(action))$('#station').scrollIntoView({block:'nearest'})
+  if(notification||['mount','unmount','theme','nickname'].includes(action))scrollTo(0,0)
+  else if(['room','build','craft','repair'].includes(action))$('#station').scrollIntoView({block:'nearest'})
   if(action==='charge')$('.rooms').previousElementSibling.scrollIntoView({block:'nearest'})
   if(editing)$('.edit').scrollIntoView({block:'nearest'})
   if(action==='search'&&state.raid){

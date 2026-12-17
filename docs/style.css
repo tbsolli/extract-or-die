@@ -151,3 +151,30 @@ article span{margin-left:auto}
 .order{background:#151914;padding:8px;margin-top:8px;border-radius:6px}
 .order h2{gap:4px}
 .order h2 .art{width:32px}
+footer{gap:3px}
+footer button{padding:6px 2px;font-size:clamp(11px,3vw,13px)}
+.showcase{margin:14px 0;padding:14px;background:linear-gradient(90deg,#101411ef,#10141170),var(--art) center/cover;border:1px solid #505747;border-radius:9px;font-size:13px;color:#ffe3a6}
+.showcase strong{font-size:23px;color:white;overflow-wrap:anywhere}
+.shelf,.strip,.numbers,.trend{display:flex;gap:5px;margin:12px 0}
+.shelf{margin-bottom:0}
+.shelf>div,.strip button,.numbers>div,.trend b{flex:1;min-width:0;text-align:center}
+.shelf>div,.trend b,.numbers>div{display:grid;place-items:center;padding:6px 1px;background:#121711de;border:1px solid #444a40;border-radius:5px;font-size:12px}
+.shelf>div{min-height:68px}
+.strip button{padding:5px 1px;font-size:13px}
+.numbers strong{font:bold clamp(16px,4vw,22px) monospace;color:var(--lime)}
+.numbers small{letter-spacing:0}
+.trend .win{background:#34472b;color:var(--lime)}
+.trend .loss{background:#462922;color:#ff9880}
+.metric,details{border-bottom:1px solid #30372d;padding:12px 0;font-size:14px}
+.metric{display:flex;justify-content:space-between;gap:4px}
+.metric b{text-align:right;letter-spacing:0}
+.metric+p,details p{margin-top:14px}
+summary{cursor:pointer;padding:7px 0;font-weight:bold}
+.award .art{flex:none;width:40px}
+.award div{flex:1;min-width:0}
+.award p{margin:4px 0;font-size:13px}
+progress{width:100%;height:7px;accent-color:var(--lime)}
+.collection{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.collection button{font-size:12px;padding:4px}
+.collection svg{margin:auto}
+.collection:empty:after{content:'Extract loot to fill your shelf.';grid-column:1/-1;color:var(--muted)}

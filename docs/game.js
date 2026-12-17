@@ -1,3 +1,4 @@
+import {newStats,recordRaid} from './stats.js'
 import {newBase,manage,baseDemand,capacity,issueSupplies,settleBase,parts} from './base.js'
 import {available,nextEvent,specialChoices,specialLoot,story} from './events.js'
 import {backpack,isKey,placement,restoreGrid} from './grid.js'
@@ -54,7 +55,7 @@ export function materials(s){
   return {reserved,demand}
 }
 
-export const fresh = () => ({base:newBase(),trophies:[],owned:[],kit:{},night:false,best:0,cash:0,stash:[],levels:[0,0,0],raid:null,sound:true})
+export const fresh = () => ({stats:newStats(),base:newBase(),trophies:[],owned:[],kit:{},night:false,best:0,cash:0,stash:[],levels:[0,0,0],raid:null,sound:true})
 export const price = level => 200 * 3 ** level
 export const value = (s,item) => Math.round(item.base*(1+s.levels[1]*.2))
 export const total = (s,list) => list.reduce((sum,item)=>sum+value(s,item),0)
@@ -93,6 +94,7 @@ function routes(r,random){
   r.routes.push(pick([3,4],random))
 }
 export function restore(s,random=Math.random){
+  s.stats??=newStats()
   s.base??=newBase()
   s.trophies??=[]
   s.best??=0
@@ -138,21 +140,21 @@ function extract(s,id,random){
   if(id===0){
     if(random()*100<ambush){
       r.hp=Math.max(0,r.hp-injury)
-      return finish(s,r.hp>0,'Forest ambush')
+      return finish(s,r.hp>0,'Forest ambush',0)
     }
-    return finish(s,true,'Forest trail')
+    return finish(s,true,'Forest trail',0)
   }
   if(id===1){
     s.cash+=payout
-    return finish(s,true,'Emergency sale',payout)
+    return finish(s,true,'Emergency sale',1,payout)
   }
   if(id===2&&key>=0){
     r.bag.splice(key,1)
-    return finish(s,true,'Tunnel · Key used')
+    return finish(s,true,'Tunnel · Key used',2)
   }
   if(id===3&&s.cash>=1000){
     s.cash-=1000
-    return finish(s,true,'Helicopter · −$1,000')
+    return finish(s,true,'Helicopter · −$1,000',3)
   }
 }
 function loot({zone,step},site,random){
@@ -170,13 +172,17 @@ function finds(r,site,random){
     items[0]={name:pick(goods[2],random),tier:2,base:110}
   return items
 }
-function finish(s,survived,route="Killed in action",payout){
+function finish(s,survived,route="Killed in action",exit,payout){
   const r=s.raid
   const kept=r.bag.sort((a,b)=>b.base-a.base).slice(0,survived?r.bag.length:s.levels[2])
   if(payout==null)s.stash.unshift(...kept)
   const collected=survived&&r.trophy&&kept.some(item=>item.name===r.trophy)
   if(collected&&!s.trophies.includes(r.trophy))s.trophies.push(r.trophy)
+  const cash=s.cash
+  const crafted=s.base.job?.left===1&&r.step>=2
   const notes=settleBase(s,survived)
+  const amount=total(s,kept)
+  recordRaid(s,{survived,kept,amount,lost:total(s,r.bag)-amount,route,exit,payout,income:s.cash-cash,crafted})
   s.raid=null
   const record=survived&&total(s,kept)>s.best
   if(record)s.best=total(s,kept)
@@ -225,12 +231,14 @@ export function act(s,action,id,random=Math.random) {
       issueSupplies(s)
       restore(s,random)
     }
+    const beforeSale=s.cash
     if(action==='sell') s.cash+=total(s,s.stash.splice(id,1))
     if(action==='bulk'){
       const {reserved}=materials(s)
       s.cash+=total(s,s.stash.filter(item=>!reserved.has(item)))
       s.stash=s.stash.filter(item=>reserved.has(item))
     }
+    s.stats.sales+=s.cash-beforeSale
     if(action==='buy'&&canBuild(s,id)){
       const used=new Set(requirements(s,id).flatMap(row=>row.items))
       s.stash=s.stash.filter(item=>!used.has(item))

@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.23.1 — Operator records
+
+- Added lifetime stats, sector and rarity breakdowns, 30 raid reports and 14 achievements. Retained previous personal bests and trophies.
+- Added independent local operator saves, local rankings, a customizable Hideout showcase and opt-in text sharing.
+- Deferred the graphics overhaul to prioritize gameplay.
 ## V0.23 — Base Building
 
 - Added an eight-room Hideout, tiered upgrades, four crafting orders and three regional parts. Production advances after raids of two or more moves.

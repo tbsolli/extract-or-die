@@ -99,3 +99,13 @@ Storage, Generator and Bitcoin Farm reach level ten. Further upgrades require mo
 | Signal Scanner | 1 Radio, 1 Sensor | 2 |
 
 Orders deliver to stash. Select a Medkit or Scanner in loadout to bring one from stash on the next deployment. Sell surplus also protects materials for currently unlocked construction, one of each supply, one Fuel and one batch of each unlocked crafting order. Manual consumption can use these reserved materials.
+
+## V0.23.1 — Operator records
+
+Stats tracks finished raids with at least one move. The best haul and trophy records from existing saves carry over. Other totals begin when this version is installed. An active raid counts once when it ends. Current and longest streaks count consecutive successful tracked raids. The log retains the latest 30 while totals persist.
+
+Hauls use the Workshop-adjusted value at extraction, before fees. The emergency payout appears in the log. Stash sales and base earnings are separate. Safe box recoveries are separate from extracted value and lost loot. Lost equipment uses replacement cost. Boss wins count even if the player dies later.
+
+Fourteen medals use permanent milestones. Show up to three medals and three distinct replicas from stash. Replicas persist after selling the original and cannot be converted back to items. The three scenes reuse existing zone art. Sharing sends only a player-selected text summary through the system share sheet or a copy prompt.
+
+Up to eight operators have separate local saves per browser installation. The leaderboard ranks these by personal best gross extraction. Slot zero uses the original save key. Reset only affects the active slot. No online accounts, public rankings or cross-device sync.

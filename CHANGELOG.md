@@ -1,5 +1,9 @@
 # Changelog
 
+## V0.8.2 — One-tap room navigation
+
+- Add sticky previous and next controls to room details. Wrap between Generator and Trophy Room and preserve direct access to the overview.
+
 ## V0.8.1 — Clearer raid decisions and distinct Hideout levels
 
 - Distinguish attacking a patrol from being attacked on the forest trail. Show the chance of an enemy attack and whether the player survives a hit before confirming extraction.

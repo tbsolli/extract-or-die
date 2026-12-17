@@ -77,3 +77,13 @@ export function roomDetail(s,id,button,station,partsList){
       <p>1R = one raid of at least two moves, even on death. One power runs all powered rooms for that raid.</p>
     </div></section>`
 }
+
+export function roomTabs(id,tabs){
+  function arrow(direction){
+    if(id==null)return ''
+    const index=(id+direction+rooms.length)%rooms.length
+    const title=(direction<0?'Previous':'Next')+' room · '+rooms[index].name
+    return `<button class="roomArrow" data-action="room" data-id="${index}" aria-label="${title}" title="${title}">${direction<0?'‹':'›'}</button>`
+  }
+  return `<div class="baseTabs">${arrow(-1)}${tabs}${arrow(1)}</div>`
+}

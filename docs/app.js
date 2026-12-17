@@ -1,4 +1,4 @@
-import {bunker,roomDetail} from './hideout.js'
+import {bunker,roomDetail,roomTabs} from './hideout.js'
 import {chart,bindChart} from './tactical.js'
 import {arena,combatTurn,exchange} from './combat.js'
 import {debrief,countHaul} from './debrief.js'
@@ -146,7 +146,7 @@ function lobby(){
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.8.1</small></h2>`+
+    <h2>Select raid location <small>V0.8.2</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -423,9 +423,9 @@ function station(id){
   return '$'+60*state.trophies.length+' per successful raid'
 }
 function hideout(){
-  const nav=['Rooms','Upgrades','Display'].map((name,i)=>button('baseTab',
-    !i&&roomId!=null?'‹ Rooms':name,i,i===baseTab?'active':'')).join('')
-  const tabs='<div class="baseTabs">'+nav+'</div>'
+  const nav=['Rooms','Upgrades','Display'].map((name,i)=>
+    button('baseTab',name,i,i===baseTab?'active':'')).join('')
+  const tabs=roomTabs(roomId,nav)
   if(!baseTab)return tabs+(roomId==null?bunker(state,button):roomDetail(state,roomId,button,station,partsList))
   if(baseTab===1)return tabs+facilities()
   const cabinet=zones.map(([name],zone)=>{
@@ -577,7 +577,9 @@ document.addEventListener('click',async event=>{
   }else if(action==='room'||action==='baseTab'){
     roomId=action==='room'?Number(id):null
     baseTab=action==='baseTab'?Number(id):0
-    scrollTo(0,0)
+    // Keep the sticky arrows under the thumb when switching from a scrolled room.
+    const offset=target.classList.contains('roomArrow')?Math.min(scrollY,$('header').offsetHeight):0
+    scrollTo(0,offset)
   }else if(action==='edit'){
     const item=state.raid.bag[id]
     editing={item,turned:item.turned}

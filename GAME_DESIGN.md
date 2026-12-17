@@ -236,3 +236,7 @@ Each arrival with loot stages three points on the site panorama. Their roles shu
 ## Raid language
 
 Use risk for the chance the player gets hit. Show damage separately and color route risk by percentage. Intel explains bleeding and extraction. Attack patrol is a player action. Forest trail shows the enemy attack probability and the outcome of one hit using current health, armor and bleeding.
+
+## Room navigation
+
+The sticky room tabs include previous and next arrows in overview order. Navigation wraps in both directions, includes unbuilt rooms and never spends resources. Rooms returns directly to the overview.

@@ -33,6 +33,8 @@
 
 - **V0.7.4** Full-screen tactical maps, gesture controls and compact raid navigation.
 
+- **V0.7.4.1** Automatically show Loot after moves with finds.
+
 ## Next priorities
 
 - **V0.7.5** A living Hideout.

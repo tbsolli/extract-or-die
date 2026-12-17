@@ -35,7 +35,7 @@ Each new raid rolls clear conditions (50%), crossfire (+10 points of risk and 50
 
 - Forest trail costs nothing. Ambush chance uses current danger plus 20 points, clamped to 10–95%. An ambush deals 100 damage before armor plus five if bleeding.
 - Emergency evacuation instantly sells the pack for 70% rounded down. Extraction records use gross value.
-- Underground tunnel consumes a packed Vault key.
+- Underground tunnel consumes one Vault key. Collected keys stack in a separate raid slot even with a full pack. Tap the slot to drop one. Keys count toward loot value and follow normal sale and Safe box rules.
 - Helicopter costs $1,000 cash. Like the tunnel and evacuation it guarantees survival.
 
 Test whether equipment costs justify the risk of a night raid. Compare outcomes with and without max upgrades.

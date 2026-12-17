@@ -89,3 +89,6 @@ dialog h2{font:bold 23px Arial;text-transform:none;letter-spacing:0;margin:10px 
 dialog p{color:#d8ded2;white-space:pre-line;line-height:1.6}
 dialog div{display:flex;gap:12px}
 dialog button{flex:1}
+.keyslot{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;margin-top:6px;color:#ffc377;background:#282318;border-color:#735d39;font-size:14px}
+.keyslot small{letter-spacing:0;color:inherit}
+.keyslot:disabled{color:var(--muted);background:#191d18;border-color:#394036}

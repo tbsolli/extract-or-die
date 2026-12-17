@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {act,fresh,risk,total,restore,choices} from './docs/game.js'
+import {backpack,act,fresh,risk,total,restore,choices} from './docs/game.js'
 
 for (const zone of [0,1,2]) {
   const s=fresh()
@@ -89,3 +89,22 @@ player.raid.bag.push({name:'Tape',base:25,tier:0})
 assert.equal(act(player,'extract',1).payout,28)
 assert.equal(player.cash,3378)
 assert.equal(player.stash.length,1)
+
+// Existing raid with a key between two items. Fill all eight normal slots.
+const ring=fresh()
+act(ring,'deploy',0)
+const vault={name:'Vault key',base:315,tier:3}
+ring.raid.bag=[{name:'Tape',base:20,tier:0},vault,{name:'Film',base:55,tier:1}]
+const saved=restore(JSON.parse(JSON.stringify(ring)))
+assert.equal(backpack(saved.raid).length,2)
+saved.raid.found=Array.from({length:7},()=>({name:'Wire',base:20,tier:0}))
+for(let i=0;i<7;i++)act(saved,'take',0)
+assert.equal(saved.raid.found.length,1)
+saved.raid.found.push(vault)
+act(saved,'take',1)
+assert.equal(saved.raid.bag.length,10)
+assert.equal(backpack(saved.raid).length,8)
+const sale=structuredClone(saved)
+assert.equal(act(sale,'extract',1).payout,Math.floor(825*.7))
+assert.equal(act(saved,'extract',2).kept.length,9)
+assert.equal(saved.stash.filter(item=>item.name==='Vault key').length,1)

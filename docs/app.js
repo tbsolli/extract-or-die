@@ -1,6 +1,6 @@
 import {play} from './audio.js'
 import {gear,kitValue} from './gear.js'
-import {exits,damage,conditions,restore,choices,alertText,fresh,zones,tiers,upgrades,price,value,total,risk,act} from './game.js'
+import {backpack,isKey,canTake,exits,damage,conditions,restore,choices,alertText,fresh,zones,tiers,upgrades,price,value,total,risk,act} from './game.js'
 
 const $=selector=>document.querySelector(selector)
 const key='eod-v1'
@@ -14,7 +14,7 @@ const button=(action,label,id=0,style='',disabled=false)=>
 
 function lobby(){
   return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p>
-    <h2>Select raid location <small>V0.2.1</small></h2>`+
+    <h2>Select raid location <small>V0.2.2</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1}</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -46,14 +46,16 @@ function extraction(r){
     <p>${r.hp} HP · $${total(state,r.bag)} loot · $${kitValue(state)} gear</p>
     <h2>Choose your exit</h2>
     ${route(0,'Forest trail',ambush+'% ambush · −'+injury+' HP'+(injury>=r.hp?' · Lethal':''))}
-    ${route(1,'Emergency evacuation','Safe · Sell entire pack now for $'+payout+' (70%)')}
-    ${route(2,'Underground tunnel','Safe · Consumes a packed Vault key',key<0)}
+    ${route(1,'Emergency evacuation','Safe · Sell all loot now for $'+payout+' (70%)')}
+    ${route(2,'Underground tunnel','Safe · Uses one Vault key from the key slot',key<0)}
     ${route(3,'Helicopter','Safe · Pay $1,000 cash',state.cash<1000)}
     <p>Select a route to review and confirm. On death you lose equipped gear and all but your ${state.levels[2]} most valuable packed items.</p>
     ${button('back','Return to raid',0,'primary')}`
 }
 function raid(r){
-  const full=r.bag.length===8
+  const pack=backpack(r)
+  const keys=r.bag.filter(isKey)
+  const full=pack.length===8
   const event=alertText(r)
   const kits=r.bag.filter(item=>item.name==='Medkit').length
   const status=r.bleed?'Bleeding · −5 HP per move':'Stable'
@@ -63,13 +65,17 @@ function raid(r){
     <small class="${r.bleed?'risk2':''}">${status}</small></section>
     <small class="weather">${state.night?'Night ×2':'Day'} / ${conditions[r.condition]}</small>
     <div class="report"  role="status">${r.log[0]||'Choose a site below. Pack loot before moving.'}</div>
-    <h2>On site <small>${full?'Pack full · Drop to swap':'Tap to pack'}</small></h2>
+    <h2>On site <small>${full&&r.found.some(isKey)?'Tap to collect keys':full?'Pack full · Drop to swap':'Tap to collect'}</small></h2>
     <div class="grid found">${r.found.map((item,i)=>button('take',
-    `<small>${tiers[item.tier]}</small>${item.name}<br>$${value(state,item)}`,i,'t'+item.tier,full)).join('')||
+    `<small>${tiers[item.tier]}</small>${item.name}<br>$${value(state,item)}`,i,'t'+item.tier,!canTake(r,item))).join('')||
     '<p>No loose items</p>'}</div>
-    <h2>Backpack ${r.bag.length}/8 <small>Tap to drop · $${total(state,r.bag)}</small></h2>
-    <div class="grid">${Array.from({length:8},(_,i)=>r.bag[i]?button('drop',
-    r.bag[i].name+'<br>$'+value(state,r.bag[i]),i,'t'+r.bag[i].tier):'<div>+</div>').join('')}</div>
+    <h2>Backpack ${pack.length}/8 <small>Tap to drop · $${total(state,pack)}</small></h2>
+    <div class="grid">${Array.from({length:8},(_,i)=>pack[i]?button('drop',
+    pack[i].name+'<br>$'+value(state,pack[i]),r.bag.indexOf(pack[i]),'t'+pack[i].tier):'<div>+</div>').join('')}</div>
+    ${button('drop',`
+      <span>Key slot · ${keys.length?'Vault key ×'+keys.length:'Empty'}</span>
+      <small>${keys.length?'Drop one · $'+total(state,keys):'Vault keys'}</small>`,
+      r.bag.findIndex(isKey),'keyslot',!keys.length)}
     <div class="decision ${event?'alert':''}">
     ${event?`<h2>⚠ ${event[0]}</h2><p>${event[1]}</p>`:'<h2>Explore <small>Choose a site</small></h2>'}
     ${choices(r).map((site,i)=>button('search',`
@@ -121,7 +127,7 @@ document.addEventListener('click',event=>{
     const terms=target.querySelector('small').textContent
     const warning=r.found.length?'\nLeave '+r.found.length+(r.found.length===1?' loose item behind.':' loose items behind.'):''
     $('#question').textContent='Extract via '+title+'?'
-    $('#terms').textContent=terms+'\nPack $'+total(state,r.bag)+' · Gear $'+kitValue(state)+warning
+    $('#terms').textContent=terms+'\nLoot $'+total(state,r.bag)+' · Gear $'+kitValue(state)+warning
     const confirm=dialog.querySelector('.primary')
     confirm.dataset.id=id
     confirm.disabled=true

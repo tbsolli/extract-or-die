@@ -1,9 +1,10 @@
 # Changelog
 
-## V0.8.1 — Clearer raid decisions
+## V0.8.1 — Clearer raid decisions and distinct Hideout levels
 
 - Distinguish attacking a patrol from being attacked on the forest trail. Show the chance of an enemy attack and whether the player survives a hit before confirming extraction.
 - Clarify risk, damage, bleeding and enemy fire. Add an expandable explanation in Intel. No balance changes.
+- Add 18 illustrations for ten distinct interiors per upgradeable room, a gold maximum-level badge and full build history.
 
 ## V0.8.0 — Living Raids · Site searches
 

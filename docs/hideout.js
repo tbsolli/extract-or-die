@@ -18,32 +18,34 @@ export function roomStatus(s,id){
   return {mode:paused?'paused':'built',label:paused&&id!==0?'No power':labels[id],ready}
 }
 
-// Original cutaway at level 1, then three new interiors per upgradeable room.
-const stages=[1,4,7,10]
+// The original bunker supplies level 4. New floors alternate with the expansion.
 const rows=[0,3,6]
+const workshopLevels=[1,2,3,5,7,9]
+const expansionLevels=[6,8,10]
 export function interior(id,level){
-  const row=rows.indexOf(id)
-  const stage=stages.filter(n=>level>=n).length-1
-  if(row<0||stage<=0)return '--col:'+id%2*100+'%;--row:'+Math.floor(id/2)*100/3+'%'
-  return '--sheet:url(expansion.webp);--scale:300% 300%;--col:'+(stage-1)*50+'%;--row:'+row*50+'%'
+  const room=rows.indexOf(id)
+  if(room>=0){
+    const floor=workshopLevels.indexOf(level||1)
+    if(floor>=0)return `--sheet:url(workshops.webp);--scale:300% 600%;--col:${room*50}%;--row:${floor*20}%`
+    const stage=expansionLevels.indexOf(level)
+    if(stage>=0)return `--sheet:url(expansion.webp);--scale:300% 300%;--col:${stage*50}%;--row:${room*50}%`
+  }
+  return '--col:'+id%2*100+'%;--row:'+Math.floor(id/2)*100/3+'%'
 }
 
 function history(id,level){
-  if(!rows.includes(id)||!level)return ''
-  const next=stages.find(n=>n>level)
-  const title=next?'New interior at level '+next:'Final interior'
-  if(level<4)return '<small>'+title+'</small>'
-  return `<details class="history"><summary>${title} · Build history</summary><div>${stages.filter(n=>n<=level).map(n=>
-    `<span class="cutaway" style="${interior(id,n)}"><b>LV ${n}</b></span>`).join('')}</div></details>`
+  if(!rows.includes(id)||level<2)return ''
+  return `<details class="history"><summary>Build history · ${level} interiors</summary><div>${Array.from({length:level},(_,i)=>
+    `<span class="cutaway" style="${interior(id,i+1)}"><b>LV ${i+1}</b></span>`).join('')}</div></details>`
 }
 
 function scene(s,id){
   const {mode,label,ready}=roomStatus(s,id)
   const b=s.base
   const running=mode==='built'&&(id===1?b.job:[0,2,6].includes(id))
-  return `<span class="cutaway ${mode} ${running?'running':''}" style="${interior(id,b.levels[id])}">
+  return `<span class="cutaway ${mode} ${b.levels[id]===10?'mastered':''} ${running?'running':''}" style="${interior(id,b.levels[id])}">
     ${rows.includes(id)&&b.levels[id]?`<span class="levelLights" aria-hidden="true" style="--progress:${b.levels[id]*10}%"></span>`:''}
-    <span class="roomBadge">${b.levels[id]?'LV '+b.levels[id]:project(s,id).required?'LOCKED':'PLAN'}${ready?' ↑':''}</span>
+    <span class="roomBadge">${b.levels[id]?(b.levels[id]===10?'★ MAX':'LV '+b.levels[id]):project(s,id).required?'LOCKED':'PLAN'}${ready?' ↑':''}</span>
     <span class="roomLabel">${rooms[id].name}<small>${label}</small></span>
   </span>`
 }

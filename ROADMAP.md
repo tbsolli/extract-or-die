@@ -43,7 +43,7 @@
 
 - **V0.8.0** Living Raids. Three interactive search points at each of 27 sites, hidden caches and noise costs.
 
-- **V0.8.1** Plain-language raid choices, risk help and forest trail survival preview.
+- **V0.8.1** Plain-language raid choices, risk help and forest trail survival preview. Distinct interiors at every Hideout upgrade.
 
 ## Next priorities
 

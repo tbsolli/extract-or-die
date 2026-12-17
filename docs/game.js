@@ -1,3 +1,4 @@
+import {newBase,manage,baseDemand,capacity,issueSupplies,settleBase,parts} from './base.js'
 import {available,nextEvent,specialChoices,specialLoot,story} from './events.js'
 import {backpack,isKey,placement,restoreGrid} from './grid.js'
 export {backpack,isKey}
@@ -36,7 +37,7 @@ export function canBuild(s,id){
     requirements(s,id).every(row=>row.items.length===row.count)
 }
 export function materials(s){
-  const demand=new Map()
+  const demand=baseDemand(s)
   for(const [id,level] of s.levels.entries()){
     for(const [name,count] of Object.entries(recipes[id][level]??{})){
       demand.set(name,(demand.get(name)||0)+count)
@@ -53,7 +54,7 @@ export function materials(s){
   return {reserved,demand}
 }
 
-export const fresh = () => ({trophies:[],owned:[],kit:{},night:false,best:0,cash:0,stash:[],levels:[0,0,0],raid:null,sound:true})
+export const fresh = () => ({base:newBase(),trophies:[],owned:[],kit:{},night:false,best:0,cash:0,stash:[],levels:[0,0,0],raid:null,sound:true})
 export const price = level => 200 * 3 ** level
 export const value = (s,item) => Math.round(item.base*(1+s.levels[1]*.2))
 export const total = (s,list) => list.reduce((sum,item)=>sum+value(s,item),0)
@@ -92,6 +93,7 @@ function routes(r,random){
   r.routes.push(pick([3,4],random))
 }
 export function restore(s,random=Math.random){
+  s.base??=newBase()
   s.trophies??=[]
   s.best??=0
   s.owned??=[]
@@ -112,7 +114,7 @@ function danger(s){
   const {zone,step,noise,condition}=s.raid
   const [,,start,growth]=zones[zone]
   return start+growth*step+noise*(condition===2?10:6)+[0,10,-5][condition]+
-    (s.night?12:0)-2*s.levels[0]-effect(s,'Weapon')
+    (s.night?12:0)-2*s.levels[0]-effect(s,'Weapon')-(s.base.levels[4]&&s.kit.Weapon!=null?3:0)-(s.raid.scanned?10:0)
 }
 export function risk(s,site=choices(s.raid)[0]){
   if(site.hit===null)return 0
@@ -174,10 +176,11 @@ function finish(s,survived,route="Killed in action",payout){
   if(payout==null)s.stash.unshift(...kept)
   const collected=survived&&r.trophy&&kept.some(item=>item.name===r.trophy)
   if(collected&&!s.trophies.includes(r.trophy))s.trophies.push(r.trophy)
+  const notes=settleBase(s,survived)
   s.raid=null
   const record=survived&&total(s,kept)>s.best
   if(record)s.best=total(s,kept)
-  return {route,payout,collected,trophy:r.trophy,lostGear:survived?[]:loseKit(s),survived,kept,record,lost:r.bag.length-kept.length,step:r.step,hp:r.hp}
+  return {notes,route,payout,collected,trophy:r.trophy,lostGear:survived?[]:loseKit(s),survived,kept,record,lost:r.bag.length-kept.length,step:r.step,hp:r.hp}
 }
 function explore(s,site,random){
   const r=s.raid
@@ -198,6 +201,9 @@ function explore(s,site,random){
     r.log[0]='Boss down · '+r.log[0]
   }
   if(r.found.length && random()<.06)r.found[2]={name:'Vault key',tier:3,base:315}
+  if(r.found.length&&(r.event==='secret'||random()<.09)){
+    r.found.push({name:parts[r.zone],tier:2,base:125})
+  }
   const multiplier=(s.night?2:1)*(r.condition===1?1.5:1)
   for(const item of r.found)item.base=Math.round(item.base*multiplier)
   if(r.event!=null)r.lastEvent=r.event
@@ -207,9 +213,18 @@ function explore(s,site,random){
 export function act(s,action,id,random=Math.random) {
   const r=s.raid
   if(!r){
-    if(action==='equip')equip(s,id)
+    manage(s,action,id)
+    if(action==='equip'){
+      equip(s,id)
+      if(s.owned.includes(s.base.broken))s.base.broken=null
+    }
+    if(s.base.levels[5]&&s.base.forecast==null)s.base.forecast=pick([0,0,1,2],random)
     if(action==='night'&&s.kit.Optics!=null)s.night=!s.night
-    if(action==='deploy'){s.raid={condition:pick([0,0,1,2],random),zone:id,step:0,bag:[],found:[]};restore(s,random)}
+    if(action==='deploy'&&s.stash.length<=capacity(s)){
+      s.raid={condition:s.base.forecast??pick([0,0,1,2],random),zone:id,step:0,bag:[],found:[]}
+      issueSupplies(s)
+      restore(s,random)
+    }
     if(action==='sell') s.cash+=total(s,s.stash.splice(id,1))
     if(action==='bulk'){
       const {reserved}=materials(s)

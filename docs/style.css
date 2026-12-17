@@ -140,3 +140,14 @@ article span{margin-left:auto}
 .decision.boss{border-color:#ce6044;background:linear-gradient(100deg,#43261b,transparent);padding:1px 7px 4px}
 .earned{color:var(--lime)}
 .part:not(.earned) .art:has(+div){filter:grayscale(1);opacity:.6}
+.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.room{display:flex;align-items:center;text-align:left;gap:6px;padding:6px;font-size:clamp(12px,3.5vw,15px);background:linear-gradient(125deg,#353c30,#1d221e)}
+.room.active{background:linear-gradient(125deg,#424e2a,#222a1a);border-color:var(--lime)}
+.room .art{flex:none;width:clamp(36px,11vw,58px)}
+.room small{margin-top:4px;font-size:10px}
+.facility h2{margin:5px 0 10px}
+.facility .route{justify-content:center}
+.facility .order button{width:auto;white-space:nowrap;margin:0;font-size:13px}
+.order{background:#151914;padding:8px;margin-top:8px;border-radius:6px}
+.order h2{gap:4px}
+.order h2 .art{width:32px}

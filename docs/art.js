@@ -28,6 +28,13 @@ const gun=(wood,stock)=>shape('M5 39l24-6v12L6 56Z',stock)+box(24,31,40,14,'blac
 const lens=disc(50,44,32,'black')+disc(50,44,26,'steel')+disc(50,44,22,'black')+
   disc(50,44,17,'glass')+disc(45,39,5,'#cbf5ec')
 const icons={
+  Filter:box(25,9,50,68,'steel',9)+repeat(8,i=>line('M'+(29+i*6)+' 20v45','#483c29',3))+box(22,9,56,12,'olive')+box(22,63,56,12,'olive'),
+  Rotor:disc(50,43,38,'black')+repeat(6,i=>`<g transform="rotate(${i*60} 50 43)">`+shape('M49 43L35 13 52 10Z','steel')+'</g>')+disc(50,43,10,'brass'),
+  Chip:box(18,12,64,62,'olive')+repeat(8,i=>line('M'+(23+i*8)+' 68v10','#e9bd6b',4))+box(26,19,48,44,'black')+box(32,25,36,32,'steel'),
+  'Repair Kit':box(9,20,82,48,'tan',6)+box(9,32,82,12,'black')+strap(22)+strap(69),
+  'Signal Scanner':box(20,18,60,56,'black')+disc(50,46,22,'olive')+disc(50,46,13,'black')+line('M50 46L63 31','#bcdc74',3),
+  'Power Bank':box(21,12,58,61,'black',7)+box(29,19,42,9,'steel')+shape('M52 31L37 50H49L46 66 64 42H52Z','brass'),
+
   'Wolf pin':disc(50,43,34,'brass')+disc(50,43,29,'black')+shape('M26 20L43 30H57L74 20 69 51 50 68 31 51Z','steel')+line('M34 40l10 6M66 40L56 46M45 55h10','#171916',4),
   'Iron seal':shape('M11 25L50 5 89 25V61L50 81 11 61Z','steel')+disc(50,43,27,'red')+line('M33 26h34M50 26v34M33 60h34','#f8cf99',7),
   Cipher:box(11,14,78,58,'black',7)+box(18,20,64,45,'olive')+repeat(8,i=>line('M'+(26+i*7)+' 61v12','#f5cf68',4))+box(33,26,34,29,'brass')+line('M57 34H43v13h14','#493111',4),

@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.23 — Base Building
+
+- Added an eight-room Hideout, tiered upgrades, four crafting orders and three regional parts. Production advances after raids of two or more moves.
+- Added optional Medkits and scanners on deployment, gun recovery, forecasts, power and trophy income.
+- Existing saves retain all loot and upgrades. Clear stash overflow or expand Storage before deploying above capacity.
+
 ## V0.22 — Unpredictable Raids
 
 - Added airdrops, supply convoys, wounded scouts and a secret site in every zone.

@@ -1,3 +1,4 @@
+import {rooms,plans,project,canConstruct,count,capacity,enough,supplyNames,parts} from './base.js'
 import {available,region} from './events.js'
 import {cells,size,move,fits} from './grid.js'
 import {installArt,art} from './art.js'
@@ -18,7 +19,8 @@ const button=(action,label,id=0,style='',disabled=false)=>
 
 function lobby(){
   return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p>
-    <h2>Select raid location <small>V0.22</small></h2>`+
+    ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
+    <h2>Select raid location <small>V0.23</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1}</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -30,9 +32,18 @@ function kitNames(){
 }
 function loadout(){
   const z=region({zone:selected})
+  const b=state.base
+  const over=state.stash.length>capacity(state)
   return `<h1>${zones[selected][0]}</h1>
     <p>Buy once and reuse until lost. Death destroys equipped gear. Stored gear stays safe.</p>
     <div class="intel">${art(z.trophy)}<div><small>Boss · ${z.boss}</small>Boss tactic · Save ${z.item}</div></div>
+    <p>Local salvage · ${parts[selected]}${b.forecast==null?'':'<br>Forecast · '+conditions[b.forecast]}</p>
+    ${supplyNames.map((name,i)=>{
+      if(i&&!b.levels[5])return ''
+      const n=count(state,name)
+      const active=n>0&&(i?b.scan:b.med)
+      return button('supply',`<span>${name} ×${n}<small>${i?'Used on deployment':'Uses two pack cells'}</small></span><span>${active?'Remove':'Bring one'}</span>`,i,'route '+(active?'active':''),!n)
+    }).join('')}
     <h2>Loadout <small>$${kitValue(state)} at risk</small></h2>
     ${gear.map(([name,cost,slot,power],id)=>{
       const owned=state.owned.includes(id)
@@ -43,7 +54,7 @@ function loadout(){
     }).join('')}
     ${state.kit.Optics!=null?button('night',state.night?'Night · 2× loot value, +12% hit':'Day · Switch to night',0,'route active'):''}
     <p>Free pack · 4 × 3. Equip one item per category. Buying equips immediately. Remove all to run free.</p>
-    <div class="actions">${button('Raid','Back')}${button('deploy',state.night?'Deploy · Night':'Deploy · Day',selected,'primary')}</div>`
+    <div class="actions">${button('Raid','Back')}${over?button('Stash','Clear overflow',0,'primary'):button('deploy',state.night?'Deploy · Night':'Deploy · Day',selected,'primary')}</div>`
 }
 function extraction(r){
   const {ambush,injury,key,payout}=exits(state)
@@ -102,7 +113,7 @@ function raid(r){
     <div class="vitals ${r.hp<=35?'critical':''}">+ ${r.hp} HP <span class="signal">Noise ${r.noise}/6</span></div>
     <div class="meter"><div style="width:${r.hp}%"></div></div>
     <small class="${r.bleed?'risk2':''}">${status}</small></section>
-    <small class="weather">${state.night?'Night ×2':'Day'} / ${conditions[r.condition]}</small>
+    <small class="weather">${state.night?'Night ×2':'Day'} / ${conditions[r.condition]}${r.scanned?' / Scanner active':''}</small>
     <div class="report"  role="status">${r.log[0]||'Choose a site below. Pack loot before moving.'}</div>
     ${event?`<button class="intel" data-action="jump">${r.event==='boss'?art(region(r).trophy):'⚠'} ${event[0]} <small>Choices ↓</small></button>`:''}
     <h2>On site <small>${blocked?'Dimmed · No space':'Tap to collect'}</small></h2>
@@ -138,10 +149,54 @@ function raid(r){
 function stash(){
   const {reserved}=materials(state)
   const extra=state.stash.filter(item=>!reserved.has(item))
-  return `<h1>Stash</h1><p>${state.stash.length} secured · ${reserved.size} saved for next upgrades</p>`+
+  return `<h1>Stash</h1><p>${state.stash.length}/${capacity(state)} slots · ${reserved.size} reserved for base use</p>
+    ${state.stash.length>capacity(state)?'<p class="risk1">Overflow secured. Sell or use '+(state.stash.length-capacity(state))+' items before deploying.</p>':''}`+
     (state.stash.length?button('bulk','Sell surplus · $'+total(state,extra),0,'primary',!extra.length):'Extract with loot to fill your stash.')+
     state.stash.map((item,i)=>`<article class="t${item.tier}">${art(item.name)}<div><small>${reserved.has(item)?'Hideout':tiers[item.tier]}</small>${item.name}</div>
     ${button('sell','Sell $'+value(state,item),i)}</article>`).join('')
+}
+let roomId=0
+function partsList(recipe){
+  return Object.entries(recipe).map(([name,n])=>{
+    const have=count(state,name)
+    const source=zones[parts.indexOf(name)]?.[0]
+    return `<div class="part">${art(name)}<div>${name}${source?'<small>'+source+'</small>':''}</div>
+      <b class="${have>=n?'risk0':'risk1'}">${have}/${n}</b></div>`
+  }).join('')
+}
+function station(id){
+  const b=state.base
+  if(!b.levels[id])return ''
+  if(id===0)return ['Fuel','Power Bank'].map((name,i)=>button('charge',
+    'Use '+name+' · +'+(i?6:b.levels[0]+2)+' power',i,'route',!count(state,name))).join('')
+  if(id===1){
+    if(b.job)return `<div class="intel">${art(plans[b.job.id].name)}${plans[b.job.id].name} · ${b.job.left} raid${b.job.left===1?'':'s'} left</div>`
+    return plans.map((plan,i)=>`<div class="order"><h2>${art(plan.name)}${plan.name}
+      ${button('craft','Craft · '+plan.time+'R',i,'',!enough(state,plan.parts))}</h2>${partsList(plan.parts)}</div>`).join('')
+  }
+  if(id===2)return `<b>Next Medkit · ${b.medical}/3 powered raids</b>`
+  if(id===3)return `<b>${state.stash.length}/${capacity(state)} stash slots used</b>`
+  if(id===4)return b.broken==null?'No gun awaiting repair':button('repair','Restore '+gear[b.broken][0]+' · 1 Repair Kit',0,'route',!count(state,'Repair Kit'))
+  if(id===5)return 'Next raid · '+conditions[b.forecast]
+  if(id===6)return '$'+120*b.levels[6]+' per powered raid'
+  return '$'+60*state.trophies.length+' per successful raid'
+}
+function baseView(){
+  const b=state.base
+  const room=rooms[roomId],p=project(state,roomId)
+  const tiles=rooms.map(({name,icon},i)=>button('room',
+    `${art(icon)}<span>${name}<small>${b.levels[i]?'Level '+b.levels[i]:project(state,i)?.required?'Locked':'Unbuilt'}</small></span>`,
+    i,'room '+(i===roomId?'active':''))).join('')
+  return `<div class="intel">⚡ ${b.power} power <small>${b.job?plans[b.job.id].name+' · '+b.job.left+'R':'Bench idle'}</small></div>
+    <div class="rooms">${tiles}</div>
+    <article id="station" class="facility"><div><h2>${room.name}<small>${b.levels[roomId]}/${room.max??1}</small></h2>
+    <p>${room.info}</p>
+    ${[2,6].includes(roomId)&&b.levels[roomId]&&!b.power?'<p class="risk1">Paused · Refuel the generator.</p>':''}
+    ${station(roomId)}
+    ${!p?'':p.required?'<p class="risk1">Build '+p.required+' first.</p>':
+      partsList(p.parts)+button('build',(b.levels[roomId]?'Upgrade':'Build')+' · $'+p.cost,roomId,'primary',!canConstruct(state,p))}
+    </div></article>
+    <p>1R = one finished raid with at least two moves, even on death. Orders consume stash items immediately. One power runs all powered rooms for one raid.</p>`
 }
 function hideout(){
   const cabinet=zones.map(([name],zone)=>{
@@ -149,7 +204,7 @@ function hideout(){
     const earned=state.trophies.includes(z.trophy)
     return `<div class="part ${earned?'earned':''}">${art(z.trophy)}<div>${z.trophy}<small>${name}</small></div><b>${earned?'Secured':z.boss}</b></div>`
   }).join('')
-  return `<h1>Hideout</h1><h2>Boss trophies · ${state.trophies.length}/3</h2>${cabinet}
+  return `<h1>Hideout</h1>${baseView()}<h2>Boss trophies · ${state.trophies.length}/3</h2>${cabinet}
     <p>Extract alive with a trophy to record it permanently. You can sell it afterwards.</p><h2>Facilities</h2>`+'<p>Upgrades consume the listed items from your stash, cheapest first. Sell surplus keeps materials for each next upgrade.</p>'+upgrades.map(([name,desc],i)=>{
     const level=state.levels[i],max=recipes[i].length
     return `<article class="facility"><div>${name} · ${level}/${max}<p>${desc}</p>
@@ -160,6 +215,7 @@ function hideout(){
 function summary(){
   return `<h1>${result.survived?'Extracted':'Raid failed'}</h1>
     <p>${result.route}</p>
+    ${result.notes.length?'<div class="intel">'+result.notes.join(' · ')+'</div>':''}
     ${result.trophy?`<div class="intel">${art(result.trophy)}${result.trophy} · ${result.collected?'Recorded':'Not recorded'}</div>`:''}
     ${result.lostGear.length?'<p class="risk2">Lost: '+result.lostGear.map(i=>gear[i][0]).join(', ')+'</p>':''}
     <p>${result.step} moves · ${result.hp} HP · ${result.lost} items lost</p>
@@ -220,11 +276,15 @@ document.addEventListener('click',event=>{
     dialog.close()
   }
   if(!['rotate','place','discard'].includes(action))editing=null
+  if(action==='build'&&state.base.levels[id]>0&&!confirm('Spend $'+project(state,Number(id)).cost+' and the listed materials to upgrade '+rooms[id].name+'?'))return
+  if(action==='craft'&&!confirm('Consume the listed materials to craft '+plans[id].name+'?'))return
   if(action==='sell' && materials(state).reserved.has(state.stash[id]) &&
-    !confirm('This item is needed for a hideout upgrade. Sell it anyway?'))return
+    !confirm('This item is reserved for base use. Sell it anyway?'))return
   const hp=state.raid?.hp
   const tier=action==='take'?state.raid.found[id].tier:0
-  if(action==='edit'){
+  if(action==='room'){
+    roomId=Number(id)
+  }else if(action==='edit'){
     const item=state.raid.bag[id]
     editing={item,turned:item.turned}
   }else if(action==='rotate'){
@@ -240,6 +300,7 @@ document.addEventListener('click',event=>{
   }else if(target.id==='audio')state.sound=!state.sound
   else if(action==='wipe'){
     if(prompt('Delete cash, gear, stash, upgrades and records on this device? Type RESET to confirm.')!=='RESET')return
+    roomId=0
     state=fresh()
     page='Raid'
     scrollTo(0,0)
@@ -268,6 +329,8 @@ document.addEventListener('click',event=>{
     : action
   play(cue,state.sound,tier)
   render()
+  if(['room','build','craft','repair'].includes(action))$('#station').scrollIntoView({block:'nearest'})
+  if(action==='charge')$('.rooms').previousElementSibling.scrollIntoView({block:'nearest'})
   if(editing)$('.edit').scrollIntoView({block:'nearest'})
   if(action==='search'&&state.raid){
     $('main').className=hit?'reveal hit':'reveal'

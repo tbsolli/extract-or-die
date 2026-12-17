@@ -70,6 +70,7 @@ const icons={
   M4A1:gun('olive','black')+box(34,24,18,8,'black')+box(63,41,7,15,'black'),
   'Tactical vest':armor('olive'),'Heavy armor':armor('black'),
   'Night vision':box(16,25,68,34,'olive')+repeat(2,i=>disc(29+i*42,48,21,'black')+disc(29+i*42,48,14,'glass')+disc(24+i*42,44,4,'#c7ede4')),
+  'Black tag':box(24,9,52,68,'black')+disc(50,21,6,'tan')+repeat(3,i=>box(33,38+9*i,34,4,'tan')),
   'Patrol pack':bag('olive',false),'Expedition pack':bag('tan',true)
 }
 export function installArt(){

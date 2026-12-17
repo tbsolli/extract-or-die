@@ -1,3 +1,4 @@
+import {targets} from './operations.js'
 import {trained} from './operator.js'
 import {effect} from './gear.js'
 
@@ -67,10 +68,14 @@ export const guards=[
   {name:'Enforcer',hp:75,power:29,accuracy:40},
   {name:'Sentinel',hp:90,power:36,accuracy:48}
 ]
+export function hostile(r){
+  const guard=guards[r.zone]
+  return r.ops?.bounty?{name:targets[r.zone],hp:guard.hp+24,power:guard.power+5,accuracy:guard.accuracy+8}:guard
+}
 export function attacks(s,threat){
   const r=s.raid,m=r.map
   const power=effect(s,'Weapon')
-  const enemy=guards[r.zone]
+  const enemy=hostile(r)
   const retaliation=Math.min(95,Math.max(5,enemy.accuracy+Math.round(threat/2)))
   return [
     {name:'Single shot',cost:1,power:22+power+(trained(r,'Deadeye')?6:0),noise:1,hit:retaliation},

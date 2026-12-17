@@ -159,3 +159,13 @@ Levels 1–10 start at 0, 30, 85, 160, 260, 390, 550, 750, 1000 and 1300 XP. Ear
 - Exploration reduces revisit risk to 4 extra points, then reduces vault route noise by 2.
 
 Visit every site, defeat a guard in each sector, survive five night guard victories or reach level ten to earn permanent medals and selectable titles. Night victories count from V0.5 and require two moves. Titles are cosmetic.
+
+## V0.6 — Dynamic raids
+
+New deployments roll a moving patrol. Each move advances it by one link, including encounters and retreats. Entering its site adds 18 risk points plus 4 per threat level. Threat rises every three moves up to level 3, adding 3 global risk points per level. The map reports the current and next patrol positions. Patrols affect the route hit roll and do not consume combat ammunition.
+
+Standard raids have a 40% chance of a marked supply drop two patrol moves ahead. Reach it in the first four moves for a Diamond and Vault key at 8 extra risk. The drop opens once and its items must be packed. This is separate from the Airdrop encounter. Blackout adds 6 risk and 25% loot value. Military surge adds 14 risk and 75% value.
+
+A bounty target replaces the guard in 20% of standard raids. Jackal, Anvil and Specter have 24 extra HP, 5 extra power and 8 extra accuracy. Victory yields a legendary Black tag worth $600 before modifiers.
+
+Manhunt is opt-in on the loadout screen and resets on deployment. It guarantees a bounty and a marked drop at 8 additional global risk. Defeat the target and extract after at least four moves for $900 independently of the tag. All exits qualify. Stats count opened drops and defeated targets even on death, but only successful Manhunts count as completed. Existing raids without operations data finish without new hazards.

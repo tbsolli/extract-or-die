@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.6 — Dynamic raids
+
+- Added patrol routes, threat escalation, timed supply drops, Blackout and Military surge.
+- Added three regional bounty targets, collectible Black tags and an optional Manhunt contract with a $900 bonus.
+- Track drops, bounty kills and successful operations in Stats. Active older raids finish under their previous rules.
+
 ## V0.5 — Operator progression
 
 - Added ten cross-sector levels and six skills. Allocate up to four points and retrain freely between raids.

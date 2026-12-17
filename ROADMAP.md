@@ -21,7 +21,11 @@
 
 - **V0.5** Ten operator levels, three skill branches, free retraining, four challenges and wearable titles.
 
+- **V0.6** Moving patrols, timed drops, rising threat, bounty targets, new conditions and optional Manhunt operations.
+
 ## Next priorities
+
+- Compare Manhunt survival rates, payouts and drop accessibility across sectors.
 
 - Playtest shortcut frequency, guard rewards and time to Pathfinder before tuning further.
 - Compare combat, exploration and medicine builds. Check how long it takes to earn the fourth point.

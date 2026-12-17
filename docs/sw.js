@@ -1,0 +1,12 @@
+const version='eod-01'
+const files=['./','index.html','app.js','game.js','style.css','manifest.webmanifest','0.jpg','1.jpg','2.jpg','180.png','192.png','512.png']
+self.oninstall=e=>e.waitUntil(caches.open(version).then(cache=>cache.addAll(files)))
+self.onactivate=e=>e.waitUntil(Promise.all([
+  self.clients.claim(),
+  caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('eod-')&&k!==version).map(k=>caches.delete(k))))
+]))
+self.onfetch=e=>{
+  if(e.request.method==='GET'&&e.request.url.startsWith(self.registration.scope)){
+    e.respondWith(caches.open(version).then(async cache=>(await cache.match(e.request,{ignoreSearch:true}))||fetch(e.request)))
+  }
+}

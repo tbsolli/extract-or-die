@@ -876,7 +876,7 @@ import {huntRecord,huntStatus,goldCount} from './docs/operations.js'
   assert.equal(huntStatus(s),null)
 }
 
-import {stageSite,pending,sealed} from './docs/scavenge.js'
+import {stageSite,pending,sealed,lootCleared} from './docs/scavenge.js'
 import {landmarks,searchView} from './docs/searchView.js'
 for(const zone of [0,1,2]){
   for(let at=0;at<9;at++){
@@ -931,4 +931,22 @@ for(const zone of [0,1,2]){
   act(s,'inspectSpot',0)
   assert.equal(r.found[0].name,'Medkit')
   assert.equal(r.noise,6)
+}
+
+// Returning to the map must not hide an item, case or affordable search.
+{
+  const r={noise:5,found:[],offers:[],site:{spots:[{cost:0,open:true},{cost:1,stripped:true},{cost:2}]}}
+  assert.equal(lootCleared(r),true)
+  r.noise=4
+  assert.equal(lootCleared(r),false)
+  r.site.spots[2].open=true
+  assert.equal(lootCleared(r),true)
+  r.offers=['Lucky Coin']
+  assert.equal(lootCleared(r),false)
+  r.offers=[]
+  r.found=[{name:'Vault key'}]
+  assert.equal(lootCleared(r),false)
+  r.found=[]
+  r.closed=true
+  assert.equal(lootCleared(r),false)
 }

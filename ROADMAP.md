@@ -47,6 +47,8 @@
 
 - **V0.8.2** One-tap previous and next controls in Hideout rooms.
 
+- **V0.8.3** Automatic return from cleared sites, highlighted routes and one-tap continuation from optional searches.
+
 ## Next priorities
 
 - Playtest extra search frequency, noise and loot value before expanding encounters, injuries or item condition.

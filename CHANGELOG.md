@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.8.3 — From loot to the next route
+
+- Return to the map or pending event after the last pickup, case choice or empty search. Highlight reachable sites without moving the player.
+- Bring outstanding cases above the pack and highlight Next when only optional searches or blocked pickups remain. Restore drag-and-drop in the tactical loot panel.
+
 ## V0.8.2 — One-tap room navigation
 
 - Add sticky previous and next controls to room details. Wrap between Generator and Trophy Room and preserve direct access to the overview.

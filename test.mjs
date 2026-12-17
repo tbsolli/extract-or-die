@@ -145,3 +145,42 @@ assert.equal(grid.raid.capacity,12)
 grid.raid.bag=[0,1,2,4,5,6,8,9,10].map(pos=>({name:'Wire',pos}))
 assert.deepEqual(placement(grid.raid,{name:'Tools'}),{pos:3,turned:true})
 assert.equal(placement(grid.raid,{name:'Fuel'}),undefined)
+
+import {recipes,price,materials} from './docs/game.js'
+for(const [id,row] of recipes.entries()){
+  for(const [level,recipe] of row.entries()){
+    const s=fresh()
+    s.levels[id]=level
+    s.cash=price(level)
+    if(level){
+      act(s,'buy',id)
+      assert.equal(s.cash,price(level))
+      assert.equal(s.levels[id],level)
+    }
+    for(const [name,n] of Object.entries(recipe)){
+      for(let i=0;i<n;i++)s.stash.push({name,base:30})
+    }
+    s.cash--
+    const before=structuredClone(s)
+    act(s,'buy',id)
+    assert.deepEqual(s,before)
+    s.cash++
+    act(s,'buy',id)
+    assert.equal(s.cash,0)
+    assert.equal(s.stash.length,0)
+    assert.equal(s.levels[id],level+1)
+    if(level===3){
+      s.cash=99999
+      act(s,'buy',id)
+      assert.equal(s.levels[id],4)
+      assert.equal(s.cash,99999)
+    }
+  }
+}
+const stock=fresh()
+stock.levels=[2,0,3]
+stock.stash=[100,20,40,30,10].map(base=>({name:'Battery',base}))
+assert.equal(materials(stock).reserved.size,4)
+act(stock,'bulk')
+assert.equal(stock.cash,100)
+assert.equal(stock.stash.length,4)

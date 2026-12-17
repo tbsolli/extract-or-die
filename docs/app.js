@@ -2,7 +2,7 @@ import {cells,size,move,fits} from './grid.js'
 import {installArt,art} from './art.js'
 import {play} from './audio.js'
 import {gear,kitValue} from './gear.js'
-import {backpack,isKey,canTake,exits,damage,conditions,restore,choices,alertText,fresh,zones,tiers,upgrades,price,value,total,risk,act} from './game.js'
+import {recipes,materials,requirements,canBuild,backpack,isKey,canTake,exits,damage,conditions,restore,choices,alertText,fresh,zones,tiers,upgrades,price,value,total,risk,act} from './game.js'
 
 installArt()
 const $=selector=>document.querySelector(selector)
@@ -17,7 +17,7 @@ const button=(action,label,id=0,style='',disabled=false)=>
 
 function lobby(){
   return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p>
-    <h2>Select raid location <small>V0.21</small></h2>`+
+    <h2>Select raid location <small>V0.21.1</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1}</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -49,7 +49,7 @@ function extraction(r){
     <p>${r.hp} HP · $${total(state,r.bag)} loot · $${kitValue(state)} gear</p>
     <h2>Choose your exit</h2>
     ${route(0,'Forest trail',ambush+'% ambush · −'+injury+' HP'+(injury>=r.hp?' · Lethal':''))}
-    ${route(1,'Emergency evacuation','Safe · Sell all loot now for $'+payout+' (70%)')}
+    ${route(1,'Emergency evacuation','Safe · Sell all loot including materials for $'+payout+' (70%)')}
     ${route(2,'Underground tunnel','Safe · Uses one Vault key from the key slot',key<0)}
     ${route(3,'Helicopter','Safe · Pay $1,000 cash',state.cash<1000)}
     <p>Select a route to review and confirm. On death you lose equipped gear and all but your ${state.levels[2]} most valuable packed items.</p>
@@ -86,7 +86,9 @@ function inventory(r,pack){
     <div class="board">${pack.filter(other=>other!==item).map(tile).join('')}${board}</div>${controls}`
 }
 function raid(r){
+  const {demand}=materials(state)
   const pack=backpack(r)
+  for(const item of pack)demand.set(item.name,(demand.get(item.name)||0)-1)
   const keys=r.bag.filter(isKey)
   const blocked=r.found.some(item=>!canTake(r,item))
   const event=alertText(r)
@@ -101,7 +103,7 @@ function raid(r){
     <h2>On site <small>${blocked?'Dimmed · No space':'Tap to collect'}</small></h2>
     <div class="grid found">${r.found.map((item,i)=>button('take',
     `<small>${tiers[item.tier]} · ${isKey(item)?'Key':size(item,false).join('×')}</small>
-    ${art(item.name)}${item.name} $${value(state,item)}`,i,'t'+item.tier,!canTake(r,item))).join('')||
+    ${art(item.name)}${item.name} $${value(state,item)}${demand.get(item.name)>0?'<small class=needed>Hideout</small>':''}`,i,'t'+item.tier,!canTake(r,item))).join('')||
     '<p>No loose items</p>'}</div>
     ${inventory(r,pack)}
     ${button('drop',`
@@ -120,16 +122,19 @@ function raid(r){
     ${button('leave',r.bag.length?'Extract $'+total(state,r.bag):'Leave',0,'primary')}</div>`
 }
 function stash(){
-  return `<h1>Stash</h1><p>${state.stash.length} items secured</p>`+
-    (state.stash.length?button('bulk','Sell all · $'+total(state,state.stash),0,'primary'):'Extract with loot to fill your stash.')+
-    state.stash.map((item,i)=>`<article class="t${item.tier}">${art(item.name)}<div><small>${tiers[item.tier]}</small>${item.name}</div>
+  const {reserved}=materials(state)
+  const extra=state.stash.filter(item=>!reserved.has(item))
+  return `<h1>Stash</h1><p>${state.stash.length} secured · ${reserved.size} saved for next upgrades</p>`+
+    (state.stash.length?button('bulk','Sell surplus · $'+total(state,extra),0,'primary',!extra.length):'Extract with loot to fill your stash.')+
+    state.stash.map((item,i)=>`<article class="t${item.tier}">${art(item.name)}<div><small>${reserved.has(item)?'Hideout':tiers[item.tier]}</small>${item.name}</div>
     ${button('sell','Sell $'+value(state,item),i)}</article>`).join('')
 }
 function hideout(){
-  return '<h1>Hideout</h1><p>Permanent upgrades</p>'+upgrades.map(([name,desc],i)=>{
-    const level=state.levels[i],cost=price(level)
-    return `<article><div>${name} · ${level}/3<p>${desc}</p></div>
-      ${button('buy',level===3?'Max':'Buy $'+cost,i,'primary',level===3||state.cash<cost)}</article>`
+  return '<h1>Hideout</h1><p>Upgrades consume the listed items from your stash, cheapest first. Sell surplus keeps materials for each next upgrade.</p>'+upgrades.map(([name,desc],i)=>{
+    const level=state.levels[i],max=recipes[i].length
+    return `<article class="facility"><div>${name} · ${level}/${max}<p>${desc}</p>
+      ${requirements(state,i).map(({name,count,items})=>`<div class="part">${art(name)}${name}<b class="${items.length===count?'risk0':'risk1'}">${items.length}/${count}</b></div>`).join('')}
+      ${button('buy',level===max?'Max level':'Upgrade · $'+price(level),i,'primary',!canBuild(state,i))}</div></article>`
   }).join('')+button('wipe','Reset local progress',0,'reset')
 }
 function summary(){
@@ -186,6 +191,8 @@ document.addEventListener('click',event=>{
     dialog.close()
   }
   if(!['rotate','place','discard'].includes(action))editing=null
+  if(action==='sell' && materials(state).reserved.has(state.stash[id]) &&
+    !confirm('This item is needed for a hideout upgrade. Sell it anyway?'))return
   const hp=state.raid?.hp
   const tier=action==='take'?state.raid.found[id].tier:0
   if(action==='edit'){

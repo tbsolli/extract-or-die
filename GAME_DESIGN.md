@@ -73,3 +73,29 @@ A hidden site appears after move four (65%) or five. Spend a Vault key for quiet
 | Relay Station | Signal vault | Sensor | The Operator | Radio | Cipher | $1,200 |
 
 Survive either combat choice to reveal a trophy. Pack it and extract alive to complete the permanent Hideout entry, including via emergency sale. Safe box recovery after death does not count. Existing saves start with an empty collection.
+
+## V0.23 — Base Building
+
+One production cycle is a raid ending after at least two moves, whether survived or lost. No clock, connectivity or waiting is needed. A running Medical Station and Bitcoin Farm share one power unit per cycle. All cash and mining are fictional game mechanics.
+
+| Room | Prerequisite | Benefit |
+| --- | --- | --- |
+| Generator | None | Fuel gives 2 + level power. Power Bank gives 6. |
+| Workbench | None | One manual order at a time, paid when started. |
+| Medical Station | Generator | One Medkit every three powered cycles. |
+| Storage | None | 60 base stash slots plus 15 per level. Excess is retained but must be cleared before the next raid. |
+| Armory | Workbench | Equipped guns reduce hit risk by three extra points. Spend a Repair Kit to recover the last lost gun unequipped. Buying it again clears the repair option. |
+| Intel Center | Generator | Preview next conditions and allow one Signal Scanner per deployment for ten points less hit risk. |
+| Bitcoin Farm | Intel Center | $120 per level each powered cycle. |
+| Trophy Room | Storage | $60 per trophy after a successful qualifying raid. |
+
+Storage, Generator and Bitcoin Farm reach level ten. Further upgrades require more basic materials. Filter (Pine Ridge), Rotor (Iron Works) and Chip (Relay Station) are guaranteed on successful secret site entry and have a 9% chance on other searches with loot.
+
+| Order | Ingredients | Cycles |
+| --- | --- | --- |
+| Medkit | 2 Soap, 1 Tape | 1 |
+| Power Bank | 2 Battery, 1 Wire | 1 |
+| Repair Kit | 3 Bolts, 1 Tools | 2 |
+| Signal Scanner | 1 Radio, 1 Sensor | 2 |
+
+Orders deliver to stash. Select a Medkit or Scanner in loadout to bring one from stash on the next deployment. Sell surplus also protects materials for currently unlocked construction, one of each supply, one Fuel and one batch of each unlocked crafting order. Manual consumption can use these reserved materials.

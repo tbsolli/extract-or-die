@@ -10,8 +10,8 @@
 - **V0.21** Inventory Overhaul. Touch grid, rotation, 26 original illustrations and two purchasable packs.
 - **V0.21.1** Material requirements, level four facilities and surplus sales.
 - **V0.22** Unpredictable Raids. Three new encounters, hidden caches, regional bosses and a permanent trophy collection.
-- **V0.23** Hideout expansion, materials and progression.
-- **V0.24** Graphics overhaul. Improve inventory renders, environments, menus, motion and sound. Verify commercial licensing before integrating external assets.
+- **V0.23** Base Building. Eight rooms, four crafting orders, regional parts, ten-level upgrades and raid-based production.
+- **V0.24** Graphics overhaul. Add an illustrated bunker view. Improve inventory renders, environments, menus, motion and sound. Verify commercial licensing before integrating external assets.
 - **V0.25** Item synergies and jackpot events.
 - **V0.3** Traders, marketplace, missions and economy.
 - **V0.4** Maps, enemies and random encounters.

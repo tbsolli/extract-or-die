@@ -234,3 +234,76 @@ for(const [event,id,reward] of [['convoy',2,'Fuel'],['drop',2,'Vault key'],['str
   assert.equal(run.raid.found[0].name,reward)
   assert.equal(run.raid.bag.length,0)
 }
+
+import {plans,rooms,project,capacity,count} from './docs/base.js'
+const base=fresh()
+base.cash=1000000
+function stockUp(recipe){
+  for(const [name,n] of Object.entries(recipe)){
+    for(let i=0;i<n;i++)base.stash.push({name,base:30,tier:1})
+  }
+}
+function completeRaid(steps=2,success=true){
+  act(base,'deploy',0,()=>0)
+  base.raid.step=steps
+  return act(base,'extract',0,()=>success ? .99 : 0)
+}
+act(base,'build',6)
+assert.equal(base.base.levels[6],0)
+for(const id of rooms.keys()){
+  const p=project(base,id)
+  stockUp(p.parts)
+  act(base,'build',id)
+  assert.equal(base.base.levels[id],1)
+}
+base.trophies=['Cipher']
+stockUp({Fuel:1})
+act(base,'charge',0)
+const startCash=base.cash
+for(const [id,plan] of plans.entries()){
+  stockUp(plan.parts)
+  act(base,'craft',id)
+  completeRaid(0)
+  assert.equal(base.base.job.left,plan.time)
+  for(let i=0;i<plan.time;i++)completeRaid()
+  assert.equal(base.base.job,null)
+  assert.ok(count(base,plan.name))
+}
+assert.equal(base.cash,startCash+120*3+60*6)
+assert.equal(count(base,'Medkit'),2)
+act(base,'charge',1)
+assert.equal(base.base.power,6)
+act(base,'equip',0)
+act(base,'supply',0)
+act(base,'supply',1)
+const weather=base.base.forecast
+act(base,'deploy',1)
+assert.equal(base.raid.condition,weather)
+assert.ok(base.raid.scanned)
+assert.equal(base.raid.bag[0].name,'Medkit')
+base.raid.hp=1
+base.raid.step=2
+act(base,'extract',0,()=>0)
+assert.equal(base.base.broken,0)
+act(base,'repair')
+assert.ok(base.owned.includes(0))
+assert.equal(count(base,'Repair Kit'),0)
+for(const id of [0,3,6]){
+  for(let n=1;n<10;n++){
+    stockUp(project(base,id).parts)
+    act(base,'build',id)
+    assert.equal(base.base.levels[id],n+1)
+  }
+  assert.equal(project(base,id),null)
+}
+assert.equal(capacity(base),210)
+const overflow=fresh()
+overflow.stash=Array.from({length:61},()=>({name:'Soap',base:15}))
+delete overflow.base
+restore(overflow)
+act(overflow,'deploy',0)
+assert.equal(overflow.raid,null)
+assert.equal(overflow.stash.length,61)
+act(overflow,'sell',0)
+act(overflow,'deploy',0)
+assert.ok(overflow.raid)

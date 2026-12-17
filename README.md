@@ -20,3 +20,5 @@ After merging, select Settings → Pages → Deploy from a branch → main → /
 
 See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md).
 6. Reach the hidden site after four or five moves. Check item costs and cancellation. Reach the boss after six or seven moves. Extract with a trophy and verify the Hideout record after selling and reloading.
+7. In Hideout, build the Workbench ($350 and one Bolts), start a Medkit with two Soap and one Tape, finish a two-move raid, and bring the result on your next deployment. Check offline reload with a pending order.
+8. Check that an older stash above 60 items retains its contents. Sell or consume items or build Storage to resume deployment.

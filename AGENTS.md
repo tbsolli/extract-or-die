@@ -3,6 +3,6 @@
 The owner designs and playtests from iPhone and iPad. Communicate in Norwegian. Keep code, docs and UI in English.
 
 - Prioritize fun decisions in short portrait sessions. Use original assets, muted tactical colors and readable touch targets. Avoid forced ads and pay-to-win features.
-- Serve static files from docs/ with relative paths. Keep rules in game.js, gear.js, events.js and grid.js, DOM and storage in app.js, illustrations in art.js and sound in audio.js. Preserve existing saves when changing the schema.
+- Serve static files from docs/ with relative paths. Keep rules in game.js, gear.js, base.js, events.js and grid.js, DOM and storage in app.js, illustrations in art.js and sound in audio.js. Preserve existing saves when changing the schema.
 - Update GAME_DESIGN.md, ROADMAP.md, CHANGELOG.md and setup instructions as affected by each significant change.
 - Bump the cache version in sw.js for changed releases and list all runtime assets. Run node test.mjs and check narrow phones, tablets, offline reload and save recovery before delivery.

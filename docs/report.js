@@ -1,3 +1,4 @@
+import {rank,ranks} from './maps.js'
 import {art} from './art.js'
 import {medals,earned} from './stats.js'
 import {zones,tiers} from './game.js'
@@ -45,6 +46,8 @@ function overview(s){
     ${line('Lost loot',money(t.lootLost))}${line('Lost gear',money(t.gearLost))}
     <h2>Sectors <small>Wins / raids · Best</small></h2>
     ${t.zones.map((z,i)=>line(zones[i][0],z.wins+'/'+z.raids+' · '+rate(z)+' · '+money(z.best))).join('')}
+    <h2>Sector mastery</h2>
+    ${s.sectors.map((z,i)=>line(zones[i][0]+' · '+ranks[rank(z.xp)],z.xp+' XP · '+z.visited.length+'/9 sites · '+z.kills+' guards')).join('')}
     <h2>Extracted items · ${t.items}</h2>
     ${tiers.map((name,i)=>line('<span class="t'+i+'">'+name+'</span>',t.rarities[i])).join('')}
     <h2>Successful exits</h2>

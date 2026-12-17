@@ -1,3 +1,4 @@
+import {newSectors,restoreMap,paths,arrive,settleMap,guards,attacks} from './maps.js'
 import {newMarket,settleMarket} from './market.js'
 import {effects,rollCase,claim} from './relics.js'
 import {newStats,recordRaid} from './stats.js'
@@ -57,7 +58,7 @@ export function materials(s){
   return {reserved,demand}
 }
 
-export const fresh = () => ({market:newMarket(),stats:newStats(),base:newBase(),trophies:[],owned:[],kit:{},night:false,best:0,cash:0,stash:[],levels:[0,0,0],raid:null,sound:true})
+export const fresh = () => ({sectors:newSectors(),market:newMarket(),stats:newStats(),base:newBase(),trophies:[],owned:[],kit:{},night:false,best:0,cash:0,stash:[],levels:[0,0,0],raid:null,sound:true})
 export const price = level => 200 * 3 ** level
 export const value = (s,item) => Math.round(item.base*(1+s.levels[1]*.2))
 export const total = (s,list) => list.reduce((sum,item)=>sum+value(s,item),0)
@@ -79,7 +80,7 @@ const encounters = [
     ['Take cover','Crawl to aid','Raid the nest']]
 ]
 export function choices(r){
-  if(r.event==null) return r.routes.map(i=>sites[i])
+  if(r.event==null)return paths(r,sites)
   if(typeof r.event==='string')return specialChoices(r)
   const names=encounters[r.event][2]
   return [
@@ -90,11 +91,6 @@ export function choices(r){
 }
 export const alertText=r=>story(r)??encounters[r.event]?.slice(0,2)
 const pick=(list,random)=>list[Math.floor(random()*list.length)]
-function routes(r,random){
-  const first=r.step?pick([0,1],random):0
-  r.routes=[first,pick([2,1,0].filter(i=>i!==first),random)]
-  r.routes.push(pick([3,4],random))
-}
 export function restore(s,random=Math.random){
   s.market??=newMarket()
   s.stats??=newStats()
@@ -106,10 +102,10 @@ export function restore(s,random=Math.random){
   s.night??=false
   if(s.raid)s.raid.condition??=0
   const r=s.raid
-  if(r && !r.routes){
+  if(r && r.hp==null){
     Object.assign(r,{hp:100,noise:0,bleed:false,log:[],event:null})
-    routes(r,random)
   }
+  restoreMap(s)
   if(r)restoreGrid(r,effect(s,'Pack')||12)
   return s
 }
@@ -122,7 +118,7 @@ function danger(s){
     (s.night?12:0)-2*s.levels[0]-effect(s,'Weapon')-(s.base.levels[4]&&s.kit.Weapon!=null?3:0)-(s.raid.scanned?10:0)
 }
 export function risk(s,site=choices(s.raid)[0]){
-  if(site.hit===null)return 0
+  if(site.hit===null||site.secured)return 0
   return Math.min(95,Math.max(0,danger(s)+site.hit))
 }
 // Keep one saved loot list so old raids, sales and Safe box rules still work.
@@ -202,6 +198,7 @@ function finish(s,survived,route="Killed in action",exit,payout){
   }
   const amount=total(s,kept)
   recordRaid(s,{survived,kept,amount,lost:total(s,r.bag)-amount,route,exit,payout,income:s.cash-cash,crafted})
+  notes.push(...settleMap(s,survived))
   notes.push(...settleMarket(s,survived))
   s.raid=null
   const record=survived&&total(s,kept)>s.best
@@ -211,6 +208,15 @@ function finish(s,survived,route="Killed in action",exit,payout){
 function explore(s,site,random){
   const r=s.raid
   if(!site||!available(r,site))return
+  if(site.guarded){
+    delete r.map.report
+    r.map.enemy=guards[r.zone].hp
+    r.found=[]
+    r.offers=[]
+    r.jackpot=false
+    return
+  }
+  arrive(r,site)
   if(site.cost)r.bag.splice(r.bag.findIndex(item=>item.name===site.cost),1)
   const hit=random()*100<risk(s,site)
   const loss=(hit?damage(s,site.damage+10):0)+(r.bleed?5:0)
@@ -230,13 +236,38 @@ function explore(s,site,random){
   if(r.found.length&&(r.event==='secret'||random()<.09+effects(r).salvage)){
     r.found.push({name:parts[r.zone],tier:2,base:125})
   }
+  if(site.to===0&&r.map.level>=3&&!r.map.cache){
+    r.found.push({name:parts[r.zone],tier:2,base:125})
+    r.map.cache=true
+  }
   rollCase(r,random)
   if(r.jackpot)s.stats.jackpots=(s.stats.jackpots??0)+1
   const multiplier=(s.night?2:1)*(r.condition===1?1.5:1)
   for(const item of r.found)item.base=Math.round(item.base*multiplier)
   if(r.event!=null)r.lastEvent=r.event
   r.event=nextEvent(r,random)
-  routes(r,random)
+}
+export const combatOptions=s=>attacks(s,danger(s))
+function fight(s,id,random){
+  const r=s.raid,m=r.map,enemy=guards[r.zone]
+  const shot=combatOptions(s)[id]
+  if(!shot||shot.locked||shot.cost>m.ammo)return
+  m.ammo-=shot.cost
+  if(id===2)m.flanked=true
+  m.enemy=Math.max(0,m.enemy-shot.power)
+  r.noise=Math.min(6,Math.max(0,r.noise+shot.noise))
+  const loss=random()*100<shot.hit?damage(s,enemy.power):0
+  r.hp=Math.max(0,r.hp-loss)
+  m.report=shot.name+' · '+shot.power+' damage · −'+loss+' HP'
+  if(!r.hp){
+    r.step++
+    return finish(s,false,'Killed by '+enemy.name)
+  }
+  if(m.enemy&&shot.power)return
+  delete m.enemy
+  if(!shot.power)return explore(s,{name:'Retreated',hit:null,noise:0,damage:0},random)
+  m.cleared=true
+  return explore(s,{...sites[4],name:enemy.name+' defeated',to:5,secured:true,noise:0,damage:0,rare:true},random)
 }
 export function act(s,action,id,random=Math.random) {
   const r=s.raid
@@ -269,6 +300,7 @@ export function act(s,action,id,random=Math.random) {
     }
     return
   }
+  if(r.map.enemy)return action==='fight'?fight(s,id,random):undefined
   if(action==='claim'){
     const name=r.offers?.[id]
     if(!name||!canTake(r,{name}))return

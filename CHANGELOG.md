@@ -1,5 +1,12 @@
 # Changelog
 
+## V0.4 — Sector mastery
+
+- Replaced rotating routes with three connected maps. Revisits increase danger.
+- Added optional guard battles with limited ammunition, return fire, retreat and rare loot.
+- Added per-sector ranks, shortcuts, flanking, regional caches and mastery statistics. Prior wins grant starting XP.
+- Preserved existing operator saves and offline mid-combat recovery.
+
 ## V0.3 — Traders and contracts
 
 - Added Doc, Forge and Echo with four recurring contracts each. Marked mission finds and added progress and rewards to raid results.

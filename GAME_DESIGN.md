@@ -26,6 +26,9 @@ Charcoal, olive, subdued location art and bright action controls. Short generate
 
 ## High Stakes
 
+Choosing an exit opens a confirmation dialog. Confirm commits the route. Cancel returns to the exit list without rolling an ambush or spending resources.
+
+
 Select a zone to buy and equip gear. One weapon reduces hit chance by 5–20 points, armor mitigates direct damage by 20–40%, and night vision enables optional night raids (+12 points of risk and double loot value). The free kit is always available by removing all equipment. Death destroys equipped assets even at maximum Safe box level. Unequipped purchases remain in storage.
 
 Each new raid rolls clear conditions (50%), crossfire (+10 points of risk and 50% more value) or fog (−5 points and 10 points per noise unit). Night and crossfire multipliers stack. Each successful loot search has a separate 6% chance to replace its third item with a Vault key.

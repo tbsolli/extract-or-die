@@ -1,5 +1,5 @@
-const version='eod-02'
-const files=['./','index.html','app.js','gear.js','game.js','style.css','manifest.webmanifest','0.jpg','1.jpg','2.jpg','180.png','192.png','512.png']
+const version='eod-021-fx'
+const files=['./','index.html','audio.js','app.js','gear.js','game.js','style.css','manifest.webmanifest','0.jpg','1.jpg','2.jpg','180.png','192.png','512.png']
 self.oninstall=e=>e.waitUntil(caches.open(version).then(cache=>cache.addAll(files)))
 self.onactivate=e=>e.waitUntil(Promise.all([
   self.clients.claim(),

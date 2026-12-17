@@ -83,3 +83,9 @@ html{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .route:disabled{opacity:.7}
 .route span+span{white-space:nowrap}
 .route small{line-height:1.4}
+dialog{color:inherit;background:#1b201b;border:1px solid #56634b;border-radius:12px;width:min(90%,390px);padding:22px}
+dialog::backdrop{background:#050803d9}
+dialog h2{font:bold 23px Arial;text-transform:none;letter-spacing:0;margin:10px 0}
+dialog p{color:#d8ded2;white-space:pre-line;line-height:1.6}
+dialog div{display:flex;gap:12px}
+dialog button{flex:1}

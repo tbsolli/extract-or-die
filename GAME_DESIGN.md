@@ -211,3 +211,9 @@ After a move with loot, the tactical view opens Loot automatically. Containers s
 ## Living Hideout
 
 Rooms shows eight stations in a two-column cutaway, switching to four columns on wide screens. Dim rooms are plans. An arrow marks an affordable build or upgrade with all parts available. Open a room to inspect requirements or jump to a missing prerequisite. A paused producer links to the generator. The Workbench keeps running without power. Upgrades and Display keep permanent bonuses and collectibles accessible without scrolling through stations.
+
+## Visual progression and loot
+
+Generator, Storage and Bitcoin Farm use the original room at levels 1–3. The interior changes at levels 4, 7 and 10. A ten-segment light strip tracks individual upgrades. Build history shows unlocked designs from level 4 onward, derived from saved levels. No extra purchases or save migration are needed.
+
+Container backdrops follow the current map site across all three sectors. Rare and legendary reveals use separate sound cues and a short glint. Reduced motion suppresses the reveal sequence. The pack meter counts occupied cells, excluding keys. The existing movement, loot odds and economy stay unchanged.

@@ -143,7 +143,7 @@ function lobby(){
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.7.5</small></h2>`+
+    <h2>Select raid location <small>V0.7.6</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -225,7 +225,7 @@ function inventory(r,pack){
       <small>${targets.length?'Tap + for top left':'No fit · Rotate'}</small></div>
       ${w===h?'':button('rotate','Rotate')}${button('discard','Drop')}${button('done','Cancel')}</div>`
   }
-  return `<h2>Pack ${used}/${r.capacity} <small>${item?'Choose position':'Tap to move'} · $${haul(state,pack)}</small></h2>
+  return `<h2>Pack ${used}/${r.capacity} <span class="packMeter" aria-hidden="true" style="--slots:${r.capacity};--filled:${100*used/r.capacity}%"></span><small>${item?'Choose position':'Tap to move'} · $${haul(state,pack)}</small></h2>
     <div class="board">${pack.filter(other=>other!==item).map(tile).join('')}${board}</div>${controls}`
 }
 function cachePanel(r,fx){
@@ -638,6 +638,7 @@ document.addEventListener('click',async event=>{
     : action
   if(ended||!turn)play(ended?(result.survived?'home':'fallen'):picked?soundFor(picked):cue,state.sound,tier)
   render()
+  if(action==='build')$('.roomPhoto')?.classList.add('constructed')
   if(ended)countHaul()
   if(action==='unseal'){
     $('.opened')?.classList.add('opening')

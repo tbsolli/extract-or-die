@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.7.6 — Living Inventory and Hideout upgrades
+
+- Rebuild the Generator, Storage and Bitcoin Farm interiors at levels 4, 7 and 10. Review unlocked designs in Build history.
+- Show the current site behind loot containers, highlight rare finds and add a segmented pack meter. Refine equipment illustrations and cache both new image sheets offline.
+
 ## V0.7.5 — Living Hideout
 
 - Open any of eight illustrated rooms to build, upgrade or manage production. Follow links to prerequisite rooms or the generator.

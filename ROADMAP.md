@@ -37,6 +37,8 @@
 
 - **V0.7.5** Living Hideout. Interactive bunker with live room status, upgrade controls and trophy display.
 
+- **V0.7.6** Living Inventory. Visible room upgrades and build history, site illustrations, gear detail and pack feedback.
+
 ## Next priorities
 
 - Compare Manhunt survival rates, payouts and drop accessibility across sectors.

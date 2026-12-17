@@ -40,6 +40,15 @@ export function play(action,enabled,tier=0){
       source.stop(start+duration)
     }
     switch(action){
+      case 'build':
+        strike(0,340,.16,.5)
+        strike(.12,490,.18,.4)
+        strike(.26,720,.36,.05,true)
+        break
+      case 'rare':
+        strike(0,650,.14,.035,true)
+        strike(.08,975,.24,.035,true)
+        break
       case 'unseal':
         strike(0,1300,.09,.4)
         strike(.08,420,.25,.5)

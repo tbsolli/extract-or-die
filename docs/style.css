@@ -250,3 +250,22 @@ progress{width:100%;height:7px;accent-color:var(--lime)}
  @keyframes returnHome{from{filter:brightness(.45);transform:scale(1.06)}}
  @keyframes fadeOut{from{filter:grayscale(1) brightness(.1)}}
 }
+.unseal,.opened{isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:end;gap:8px;border-radius:8px;color:#fff9ed;padding:6px 10px;text-shadow:0 1px 4px black;font-weight:bold}
+.siteView,.siteView:after{position:absolute;inset:0;z-index:-1}
+.siteView{background-image:url(sites.webp);background-size:300% 900%}
+.siteView:after{content:'';background:linear-gradient(0deg,#080a08fa,transparent 75%)}
+.route.unseal:has(.art){align-items:flex-end;min-height:clamp(98px,31vw,166px)}
+.unseal .sprite,.opened .sprite{width:19%;height:62px;flex:none;mix-blend-mode:screen;border-radius:6px}
+.unseal span:last-child{margin-left:auto;background:#202a16ed;border:1px solid #94ad63;padding:6px 10px;border-radius:5px;text-align:center}
+.unseal small,.opened small{font-size:10px;color:#e3e7d8}
+.opened .siteView:after{background:linear-gradient(90deg,#050704f2,#0a0c09c9 45%,transparent)}
+.opened{align-items:center}
+.packMeter{flex:1;height:8px;max-width:150px;margin:0 8px;background:linear-gradient(90deg,var(--lime) var(--filled),#404737 var(--filled));mask:linear-gradient(90deg,black 80%,transparent 80%) 0 0/calc(100% / var(--slots)) 100%}
+.board{padding:8px;border:2px solid #373d2f;outline:1px dashed #78785f;outline-offset:-5px;box-shadow:inset 0 0 8px black;background:repeating-linear-gradient(45deg,#303428 0 2px,#262b20 2px 4px)}
+.board .cell:not(.valid){opacity:1;background:#141912;box-shadow:inset 0 3px 9px #060804}
+.found button.t2{background:radial-gradient(#274963,#101c26)}
+@media(prefers-reduced-motion:no-preference){
+ .discover:is(.t2,.t3),.opening{position:relative;overflow:hidden}
+ .discover:is(.t2,.t3):after,.opening:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 28%,#fff7 48%,transparent 63%);animation:glint .72s var(--delay,0s) both}
+ @keyframes glint{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+}

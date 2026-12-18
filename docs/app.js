@@ -2,7 +2,7 @@ import {bunker,roomDetail,roomTabs} from './hideout.js'
 import {chart,bindChart} from './tactical.js'
 import {arena,combatTurn,exchange} from './combat.js'
 import {debrief,countHaul} from './debrief.js'
-import {stageSite,pending,sealed,lootCleared} from './scavenge.js'
+import {activeSignal,stageSite,pending,sealed,lootCleared} from './scavenge.js'
 import {searchView} from './searchView.js'
 import {container,enableDrag,reveal,soundFor} from './loot.js'
 import {fieldView,particles} from './field.js'
@@ -149,7 +149,7 @@ function lobby(){
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.9.1</small></h2>`+
+    <h2>Select raid location <small>V0.9.2</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -398,7 +398,7 @@ function raid(r){
         <p>Bleeding costs another 5 HP per move, even when you avoid an attack. Use a Medkit to stop it.</p>
         <p>On the forest trail, enemies may attack as you leave. If you survive the hit, you still escape. Safe exits avoid the attack.</p></details>
       <p>Tap a linked site, then tap its route to move. Moving leaves loose items behind. Pinch to zoom and drag to pan.</p>
-      <p>Search the green point for normal loot. Extra searches cost noise, never moves. The +2 spot has better odds of rare loot. Blue hidden caches always contain rare or legendary loot. Each noise point adds 6 risk points, or 10 in fog.</p>
+      <p>Search the green point for normal loot. Extra searches cost noise, never moves. The +2 spot has better odds of rare loot. Distant shots cut its cost to +1. A patrol radio is always rare but costs +3 noise. You can skip either search. Blue hidden caches always contain rare or legendary loot. Each noise point adds 6 risk points, or 10 in fog.</p>
       <p>Patrols advance each move. Threat rises every 3 moves. Revisits add ${trained(r,'Backtrack')?4:10} risk points. Noise increases danger. Route odds include all risks.</p>
       <p>Medkits restore ${healing(r)} HP and stop bleeding.</p>
       <p>${kitNames()} · $${kitValue(state)} at risk</p>
@@ -727,7 +727,11 @@ document.addEventListener('click',async event=>{
   const cue=action==='inspectSpot'?r.found.length>previousFinds?'unseal':'rustle':action==='travel'?'search':action==='claim'?'success':action==='extract'||action==='search'||action==='fight'
     ? result ? (result.survived?'success':'death') : hit?'hit':action
     : action
-  if(r&&step!=null&&step!==r.step&&r.event!=null)play(encounterCue(r.event),state.sound)
+  if(r&&step!=null&&step!==r.step){
+    const signal=activeSignal(r)
+    if(signal)play(signal==='patrol'?'footsteps':'distantShots',state.sound)
+    else if(r.event!=null)play(encounterCue(r.event),state.sound)
+  }
   if(ended||!turn)play(ended?(result.survived?'home':'fallen'):picked?soundFor(picked):cue,state.sound,tier)
   render()
   if(action==='build')$('.roomPhoto')?.classList.add('constructed')

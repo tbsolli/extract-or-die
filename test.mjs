@@ -1053,3 +1053,34 @@ for(let zone=0;zone<3;zone++){
   assert.equal(radio.turned,true)
   assert.equal(fixed.bag[0].pos,3)
 }
+
+import {activeSignal} from './docs/scavenge.js'
+for(const [signal,roll,cost] of [['patrol',.2,3],['cover',.4,1]]){
+  const s=fresh()
+  act(s,'deploy',1,()=>0)
+  act(s,'search',0,()=>.99)
+  const r=s.raid
+  const original=structuredClone(r.found)
+  for(const [noise,event] of [[7-cost,null],[0,0],[0,'boss']]){
+    const copy=structuredClone(s)
+    Object.assign(copy.raid,{noise,event})
+    stageSite(copy,()=>roll)
+    assert.equal(activeSignal(copy.raid),undefined)
+  }
+  r.noise=6-cost
+  stageSite(s,()=>roll)
+  assert.deepEqual(r.site.spots.find(x=>!x.cost).items,original)
+  const loaded=restore(JSON.parse(JSON.stringify(s)))
+  assert.equal(activeSignal(loaded.raid),signal)
+  const id=r.site.spots.findIndex(x=>x.signal)
+  act(loaded,'inspectSpot',id)
+  act(loaded,'inspectSpot',id)
+  assert.equal(loaded.raid.noise,6)
+  assert.equal(loaded.raid.step,1)
+  assert.equal(loaded.stats.sideSearches,1)
+  assert.equal(activeSignal(loaded.raid),undefined)
+  if(signal==='patrol'){
+    assert.equal(loaded.raid.found[0].name,'Radio')
+    assert.equal(loaded.raid.found[0].tier,2)
+  }
+}

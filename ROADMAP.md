@@ -55,6 +55,8 @@
 
 - **V0.9.1** Quick Packing. Pack all, auto-fit and swaps with a haul preview.
 
+- **V0.9.2** Living Raids. Optional patrol radios and gunfire cover with visual and audio cues.
+
 ## Next priorities
 
 - Playtest extra search frequency, noise and loot value before expanding encounters, injuries or item condition.

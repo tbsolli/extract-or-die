@@ -1,5 +1,5 @@
 import {landmarks} from './searchView.js'
-import {searchable} from './scavenge.js'
+import {activeSignal,searchable} from './scavenge.js'
 import {choices,risk} from './game.js'
 import {sectors} from './maps.js'
 
@@ -45,6 +45,7 @@ export function fieldView(s,button,preview){
   const outside=[1,6,7].includes(at)||at===3&&z!==2||at===5&&z===2
   const air=outside?['rain','ash','snow'][z]:'dust'
   const style=`--art:url(field${z}.webp);--x:${at%3*50}%;--y:${Math.floor(at/3)*50}%;--wideX:${z*50}%;--wideY:${at*12.5}%`
+  const signal=activeSignal(r)
   const stops=entry?choices(r):r.site.spots
   const pins=stops.slice(0,3).map((spot,i)=>{
     const [x,y]=tall.slice(i*2,i*2+2)
@@ -52,20 +53,23 @@ export function fieldView(s,button,preview){
     const pos=entry?[[20,55],[52,29],[80,58]][i]:[x,y]
     const coord=`--px:${pos[0]}%;--py:${pos[1]}%;--wx:${entry?pos[0]:a}%;--wy:${entry?pos[1]:b}%`
     const off=!entry&&!searchable(r,spot)
-    const text=entry?spot.name:spot.secret?'Hidden cache':label
+    const text=entry?spot.name:spot.signal==='patrol'?'Rare radio':spot.secret?'Hidden cache':label
     const note=entry?spot.guarded?'Guard':risk(s,spot)+'% risk':
-      spot.stripped?'Looted':spot.open?spot.count?'Searched':'Empty':off?'Too loud':spot.cost?'+'+spot.cost+' noise':'Free'
+      spot.stripped?'Looted':spot.open?spot.count?'Searched':'Empty':off?'Too loud':spot.signal==='cover'?'Cover +1 noise':spot.cost?'+'+spot.cost+' noise':'Free'
     const kind=entry?'pathPin':spot.secret?'secret':spot.cost?'side':'mainFind'
     return `<div class="anchor" style="${coord}">${button(entry?'previewPath':'inspectSpot',
-      `<i aria-hidden="true">${off?'–':entry?'›':'+'}</i><span>${text}<small>${note}</small></span>`,i,'fieldPin '+kind,off)}</div>`
+      `<i aria-hidden="true">${off?'–':entry?'›':'+'}</i><span>${text}<small>${note}</small></span>`,i,'fieldPin '+kind+(spot.signal?' '+spot.signal:''),off)}</div>`
   }).join('')
   const last=r.site?.spots[r.site.last]
-  const hint=entry?'Tap a destination to preview':last?.count===0?'Picked clean · Try another spot':'Tap a spot to search · No move cost'
+  const hint=signal==='patrol'?'Patrol nearby · Radio costs +3 noise':
+    signal==='cover'?'Gunfire cuts search noise from +2 to +1':
+    entry?'Tap a destination to preview':last?.count===0?'Picked clean · Try another spot':'Tap a spot to search · No move cost'
   return `<section class="field ${s.night?'nightField':''}" style="${style}" data-air="${air}">
     <canvas aria-hidden="true"></canvas>
+    ${signal?'<div aria-hidden="true" class="fieldLight '+signal+'"></div>':''}
     <h2>${sectors[z][at]}</h2>
     <div class="fieldPins">${pins}</div>
-    <div class="fieldHint" aria-live="polite">${preview||hint}</div>
+    <div class="fieldHint ${signal||''}" aria-live="polite">${preview||hint}</div>
   </section>`
 }
 

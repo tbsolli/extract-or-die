@@ -27,6 +27,15 @@ export function stageSite(s,random=Math.random){
   const multiplier=siteMultiplier(s)
   const main={cost:0,items:r.found,offers:r.offers,jackpot:r.jackpot}
   const spots=[main,sideSpot(1,random,multiplier),sideSpot(2,random,multiplier)]
+  // Only one cue at a time. Keep the main search and hidden caches intact.
+  if(r.event==null){
+    const roll=random()
+    if(roll<.24&&r.noise<=3&&!spots[1].stripped){
+      spots[1]={signal:'patrol',cost:3,items:[{name:'Radio',tier:2,base:Math.round(100*multiplier)}]}
+    }else if(roll>=.24&&roll<.48&&r.noise<=5&&!spots[2].stripped){
+      Object.assign(spots[2],{signal:'cover',cost:1})
+    }
+  }
   for(let i=2;i>0;i--){
     const j=Math.floor(random()*(i+1))
     ;[spots[i],spots[j]]=[spots[j],spots[i]]
@@ -38,6 +47,7 @@ export function stageSite(s,random=Math.random){
 }
 
 export const searchable=(r,spot)=>spot&&!spot.open&&!spot.stripped&&r.noise+spot.cost<=6
+export const activeSignal=r=>r.site?.spots.find(spot=>spot.signal&&searchable(r,spot))?.signal
 export const pending=r=>r.site?.spots.some(spot=>searchable(r,spot))
 export const sealed=r=>r.site?.spots.some(spot=>!spot.cost&&!spot.open)
 

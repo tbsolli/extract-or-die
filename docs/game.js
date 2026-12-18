@@ -10,7 +10,7 @@ import {effects,rollCase,claim} from './relics.js'
 import {newStats,recordRaid,recordPatrol} from './stats.js'
 import {newBase,manage,baseDemand,capacity,issueSupplies,settleBase,parts} from './base.js'
 import {available,nextEvent,specialChoices,specialLoot,story} from './events.js'
-import {backpack,isKey,placement,restoreGrid,transfer} from './grid.js'
+import {linked,backpack,isKey,placement,restoreGrid,transfer} from './grid.js'
 export {backpack,isKey}
 import {equip,effect,loseKit,routeBonus,fitMod,hasMod} from './gear.js'
 export const zones = [
@@ -126,9 +126,10 @@ function danger(s){
   return effects(s.raid).danger+start+growth*step+noise*(condition===2?10:6)+fronts[condition][1]+pressure(s.raid)+
     (s.night?12:0)-2*s.levels[0]-effect(s,'Weapon')-(s.base.levels[4]&&s.kit.Weapon!=null?3:0)-(s.raid.scanned?10:0)
 }
+const intercept=r=>linked(r.bag,'Radio')?8:0
 export function risk(s,site=choices(s.raid)[0]){
   if(site.hit===null||site.secured)return 0
-  return Math.min(95,Math.max(0,danger(s)+site.hit-routeBonus(s,site)))
+  return Math.min(95,Math.max(0,danger(s)+site.hit-routeBonus(s,site)-intercept(s.raid)))
 }
 // Keep one saved loot list so old raids, sales and Safe box rules still work.
 export const canTake=(r,item)=>isKey(item)||!!placement(r,item)
@@ -142,7 +143,7 @@ export function haul(s,list=s.raid.bag){
 export function exits(s){
   const r=s.raid
   return {
-    ambush:Math.max(10,Math.min(95,20+danger(s))),
+    ambush:Math.max(10,Math.min(95,20+danger(s)-intercept(r))),
     injury:damage(s,100)+ (r.bleed?5:0),
     key:r.bag.findIndex(isKey),
     payout:Math.floor(haul(s)*.7)
@@ -396,10 +397,11 @@ export function act(s,action,id,random=Math.random) {
   }
   if(action==='dress'&&!effects(r).blocked)return treat(r)
   if(action==='heal'&&!effects(r).blocked&&(r.hp<100||r.bleed||r.injury)){
-    const index=r.bag.findIndex(item=>item.name==='Medkit')
+    const sterile=linked(r.bag,'Medkit')
+    const index=sterile?r.bag.indexOf(sterile):r.bag.findIndex(item=>item.name==='Medkit')
     if(index>=0){
       r.bag.splice(index,1)
-      r.hp=Math.min(100,r.hp+healing(r))
+      r.hp=Math.min(100,r.hp+healing(r)+(sterile?15:0))
       r.healed=true
       r.bleed=false
       clearWound(r)

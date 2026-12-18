@@ -26,7 +26,7 @@ import {rooms,plans,project,count,capacity,enough,supplyNames,parts} from './bas
 import {encounterArt,encounterCue} from './encounters.js'
 import {available,region} from './events.js'
 import {packBar,chooseSwap} from './packing.js'
-import {cells,size,move,fits,packingPlan,packItems} from './grid.js'
+import {pairs,partners,linked,circuits,cells,size,move,fits,packingPlan,packItems} from './grid.js'
 import {installArt,art} from './art.js'
 import {play} from './audio.js'
 import {gear,kitValue,mods,weaponNotes,routeBonus} from './gear.js'
@@ -148,7 +148,7 @@ function marketView(){
     <p>One of each per cycle. Prices, stock and requests refresh after any raid of 2+ moves. Discounts included.</p>`
 }
 function lobby(){
-  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.9.9</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
+  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.10.0</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
@@ -227,12 +227,13 @@ function extraction(r){
 let editing=null
 function inventory(r,pack){
   const item=editing?.item
+  const active=circuits(pack)
   const occupied=new Set(pack.filter(other=>other!==item).flatMap(other=>cells(other)))
   const used=pack.reduce((sum,other)=>sum+cells(other).length,0)
   const tile=(other)=>{
     const [w,h]=size(other)
     const style=`grid-area:${1+Math.floor(other.pos/4)}/${1+other.pos%4}/span ${h}/span ${w}`
-    return `<button style="${style}" class="tile t${other.tier} ${other.turned?'turned':''}" data-action="edit" data-id="${r.bag.indexOf(other)}">
+    return `<button style="${style}" class="tile ${partners(pack,other).length?'connected':''} t${other.tier} ${other.turned?'turned':''}" data-action="edit" data-id="${r.bag.indexOf(other)}">
       ${art(other.name)}<span>${other.name} <b>$${haul(state,[other])}</b></span></button>`
   }
   const targets=item?Array.from({length:r.capacity},(_,pos)=>pos)
@@ -242,7 +243,8 @@ function inventory(r,pack){
     if(occupied.has(pos))return ''
     const valid=targets.includes(pos)
     const origin=preview.includes(pos)
-    return button('place',valid?'＋':'',pos,'cell '+(valid?'valid ':'')+(origin?'origin':''),!valid)
+    const link=valid&&partners(pack,{...item,pos,turned:editing.turned}).length
+    return button('place',valid?(link?'★':'＋'):'',pos,'cell '+(link?'linkTarget ':'')+(valid?'valid ':'')+(origin?'origin':''),!valid)
   }).join('')
   let controls=''
   if(item){
@@ -252,7 +254,12 @@ function inventory(r,pack){
       ${w===h?'':button('rotate','Rotate')}${button('discard','Drop')}${button('done','Cancel')}</div>`
   }
   return `<h2>Pack ${used}/${r.capacity} <span class="packMeter" aria-hidden="true" style="--slots:${r.capacity};--filled:${100*used/r.capacity}%"></span><small>${item?'Choose position':'Tap to move'} · $${haul(state,pack)}</small></h2>
-    <div class="board">${pack.filter(other=>other!==item).map(tile).join('')}${board}</div>${controls}`
+    <div class="board">${pack.filter(other=>other!==item).map(tile).join('')}${board}</div>${controls}
+    ${active.map(([,,name,bonus])=>'<div class="packLink">★ '+name+' · '+bonus+'</div>').join('')}
+    <details><summary>Pack combos · ${active.length}/${pairs.length}</summary>
+      <p>Place items side by side or above each other. Stars show positions that connect. Each bonus applies once. Auto-fit can change links.</p>
+      ${pairs.map(pair=>'<p class="'+(active.includes(pair)?'risk0':'')+'">'+pair[0]+' + '+pair[1]+' · '+pair[3]+'</p>').join('')}
+    </details>`
 }
 function cachePanel(r){
   const offers=(r.closed?[]:r.offers??[]).map((name,id)=>{
@@ -424,7 +431,7 @@ function raid(r){
       <p>Tap a linked site, then tap its route to move. Moving leaves loose items behind. Pinch to zoom and drag to pan.</p>
       <p>Search the green point for normal loot. Extra searches cost noise, never moves. The +2 spot has better odds of rare loot. Distant shots cut its cost to +1. Scouts carry a Radio, medics carry a Medkit and couriers carry a Vault key for the tunnel. Medics are easier targets and couriers are harder. Patrol choices close above 3 noise. Noise and harder sectors lower your odds. Backtrack and night vision at night help Sneak. Weapons and Deadeye help Engage. Armor reduces damage. You can skip either search. Blue hidden caches always contain rare or legendary loot. Each noise point adds 6 risk points, or 10 in fog.</p>
       <p>Patrols advance each move. Threat rises every 3 moves. Revisits add ${trained(r,'Backtrack')?4:10} risk points. Noise increases danger. Route odds include all risks.</p>
-      <p>Medkits restore ${healing(r)} HP and treat all wounds. Tape + Soap can be used in Intel. Both treatments consume supplies.</p>
+      <p>Medkits restore ${healing(r)+(linked(r.bag,'Medkit')?15:0)} HP and treat all wounds. Tape + Soap can be used in Intel. Both treatments consume supplies.</p>
       <p>${kitNames()} · $${kitValue(state)} at risk</p>
       ${button('rainSound',state.sound?'Sound on':'Muted')}
       <h2>Raid log</h2>${r.log.map(line=>'<p>'+line+'</p>').join('')}</div>`

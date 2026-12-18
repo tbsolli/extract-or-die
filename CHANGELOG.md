@@ -1,5 +1,9 @@
 # Changelog
 
+## V0.10.0 — Inventory Synergies
+
+- Connect adjacent gear in the backpack for four live field bonuses.
+
 ## V0.9.9 — Field Medicine
 
 - Show leg, arm and head injuries and treat them with a Medkit or a field dressing.

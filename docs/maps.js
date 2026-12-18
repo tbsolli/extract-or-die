@@ -1,3 +1,4 @@
+import {linked} from './grid.js'
 import {targets} from './operations.js'
 import {trained} from './operator.js'
 import {effect,hasMod} from './gear.js'
@@ -74,7 +75,7 @@ export function hostile(r){
 }
 export function attacks(s,threat){
   const r=s.raid,m=r.map
-  const power=effect(s,'Weapon')-(r.injury==='arm'?8:0)
+  const power=effect(s,'Weapon')+(linked(r.bag,'Tools')?6:0)-(r.injury==='arm'?8:0)
   const weapon=s.kit.Weapon
   const quiet=Number(hasMod(s,0))
   const enemy=hostile(r)

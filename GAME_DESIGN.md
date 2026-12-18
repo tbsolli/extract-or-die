@@ -319,3 +319,7 @@ Makarov singles are silent. MP5 reduces indoor travel risk by 12 points. AK-74 a
 ## Field Medicine
 
 A surviving hit in travel, guard combat or a site patrol has a 36% wound chance, split equally across three injuries. One injury can coexist with bleeding. A leg wound adds one noise to ordinary travel. An arm wound reduces guard damage dealt by eight and Engage odds by ten points. Concussion hides upcoming forecasts for two moves. Treatment costs no move. One Soap and one Tape restore 15 HP and remove wounds. Medkits clear wounds too. Healing restrictions still apply.
+
+## Inventory Synergies
+
+Shared grid edges activate links, including rotated multi-cell pieces. Radio + Battery reduces route and forest risk eight points, with the usual exit floor. Medkit + Soap heals 15 extra HP, consuming a linked Medkit first. Sensor + Battery previews side search contents. Tools + Bolts adds six guard damage. Bonuses do not stack with duplicates. Moving or dropping pieces immediately recalculates links. Swaps preview lost links. Existing relic effects remain independent of placement.

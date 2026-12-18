@@ -1309,3 +1309,27 @@ import {suffer} from './docs/medicine.js'
   act(s,'search',0,()=>.99)
   assert.equal(r.injury,undefined)
 }
+
+import {touching,circuits} from './docs/grid.js'
+{
+  const item=(name,pos,turned=false)=>({name,pos,turned,base:50,tier:1})
+  assert.equal(touching(item('Soap',3),item('Tape',4)),false)
+  assert.equal(touching(item('Soap',3),item('Tape',6)),false)
+  assert.ok(touching(item('Battery',1,true),item('Radio',6)))
+  const s=fresh()
+  act(s,'deploy',2,()=>0)
+  const r=s.raid
+  const chance=risk(s),exit=exits(s).ambush,shot=combatOptions(s)[0].power
+  r.bag=[item('Battery',1),item('Radio',0),item('Sensor',5),item('Medkit',8),item('Soap',10),item('Tools',12),item('Bolts',15)]
+  r.capacity=16
+  assert.equal(circuits(r.bag).length,4)
+  assert.equal(risk(s),chance-8)
+  assert.equal(exits(s).ambush,exit-8)
+  assert.equal(combatOptions(s)[0].power,shot+6)
+  r.hp=20
+  act(s,'heal')
+  assert.equal(r.hp,75)
+  assert.equal(circuits(r.bag).length,3)
+  act(s,'drop',0)
+  assert.equal(circuits(r.bag).length,1)
+}

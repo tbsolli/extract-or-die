@@ -1,10 +1,10 @@
-import {inspectSpot,siteMultiplier,activeSignal} from './scavenge.js'
+import {inspectSpot,siteMultiplier,activeSignal,patrolType} from './scavenge.js'
 import {deployOps,routeIntel,advance,pressure,settleOps} from './operations.js'
 import {newOperator,train,selectTitle,settleOperator,healing,trained} from './operator.js'
 import {newSectors,restoreMap,paths,arrive,settleMap,hostile,attacks} from './maps.js'
 import {newMarket,settleMarket} from './market.js'
 import {effects,rollCase,claim} from './relics.js'
-import {newStats,recordRaid} from './stats.js'
+import {newStats,recordRaid,recordPatrol} from './stats.js'
 import {newBase,manage,baseDemand,capacity,issueSupplies,settleBase,parts} from './base.js'
 import {available,nextEvent,specialChoices,specialLoot,story} from './events.js'
 import {backpack,isKey,placement,restoreGrid,transfer} from './grid.js'
@@ -289,12 +289,13 @@ function fight(s,id,random){
 // Preview and resolution share the same odds, ammo cost and armor calculation.
 export function patrolOptions(s){
   const r=s.raid
+  const type=patrolType(r.site?.spots.find(x=>x.signal==='patrol'))
   const odds=n=>Math.max(10,Math.min(95,n-8*r.zone-7*r.noise))
-  const sneak=odds(78+(trained(r,'Backtrack')?12:0)+(s.night&&s.kit.Optics!=null?10:0))
-  const engage=odds(84+effect(s,'Weapon')+(trained(r,'Deadeye')?8:0))
+  const sneak=odds(78+type.sneak+(trained(r,'Backtrack')?12:0)+(s.night&&s.kit.Optics!=null?10:0))
+  const engage=odds(84+type.engage+effect(s,'Weapon')+(trained(r,'Deadeye')?8:0))
   return [
     {name:'Hide',chance:100,noise:-Math.min(2,r.noise),ammo:0},
-    {name:'Sneak',chance:sneak,noise:0,ammo:0},
+    {name:'Sneak',type,chance:sneak,noise:0,ammo:0},
     {name:'Engage',chance:engage,noise:trained(r,'Controlled burst')?2:3,ammo:2,loss:damage(s,25+10*r.zone)}
   ]
 }
@@ -319,8 +320,10 @@ function resolvePatrol(s,id,random){
   delete spot.items
   r.site.last=r.site.spots.indexOf(spot)
   if(id!==0)s.stats.sideSearches=(s.stats.sideSearches??0)+1
-  const outcome=id===0?'Patrol passed':id===1?(success?'Radio stolen':'Spotted · No loot'):
-    success?'Patrol down · Radio + Sensor':'Patrol escaped · −'+loss+' HP'
+  const {name,item}=patrolType(spot)
+  recordPatrol(s,name,option.name,success)
+  const outcome=id===0?name+' passed':id===1?(success?item+' stolen':'Spotted · No loot'):
+    success?name+' down · '+item+' + Sensor':name+' escaped · −'+loss+' HP'
   spot.report=outcome+(noise?' · '+(noise>0?'+':'')+noise+' noise':'')
   r.log=[spot.report,...r.log].slice(0,4)
   if(!r.hp)return finish(s,false,'Killed by patrol')

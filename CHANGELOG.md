@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.9.6 — Patrol Intel
+
+- Identify Scouts, Medics and Couriers by their cargo before choosing a response. Keep older radio patrols as Scouts.
+- Track Hide, Sneak and Engage results in Stats and the raid log. Earn Light fingers by stealing from each patrol type.
+- Show mid-raid achievement unlocks in the debrief, including after resuming offline.
+
 ## V0.9.5 — Interactive Patrols
 
 - Tap Patrol in a scene or in Loot to hide, sneak or engage. Preview success odds, noise, ammo and health consequences.

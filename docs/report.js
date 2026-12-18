@@ -1,3 +1,4 @@
+import {patrolTypes} from './scavenge.js'
 import {huntRecord,targets} from './operations.js'
 import {level,levels,points,skills,branches,challenges} from './operator.js'
 import {rank,ranks} from './maps.js'
@@ -25,6 +26,18 @@ export function showcase(s){
       return item?`<div class="t${item.tier}">${art(item.name)}${clean(item.name)}</div>`:'<div>+</div>'
     }).join('')}</div></section>`
 }
+function patrolReport(t){
+  const rows=patrolTypes.map(({name})=>({name,...t.patrols?.[name]}))
+  const total=key=>rows.reduce((n,row)=>n+(row[key]||0),0)
+  const score=(wins,attempts)=>attempts?wins+'/'+attempts+' · '+Math.round(wins/attempts*100)+'%':'—'
+  return `<details><summary>Patrols · ${total('hides')+total('sneaks')+total('fights')} decisions</summary>
+    ${line('Hidden safely',total('hides'))}
+    ${line('Sneak success',score(total('stolen'),total('sneaks')))}
+    ${line('Engage success',score(total('wins'),total('fights')))}
+    ${rows.map(row=>line(row.name,'Sneak '+(row.stolen||0)+'/'+(row.sneaks||0)+' · Engage '+(row.wins||0)+'/'+(row.fights||0))).join('')}
+    <p>Successes / attempts since V0.9.6, including failed raids.</p></details>`
+}
+
 function overview(s){
   const t=s.stats
   return `<div class="numbers">${stat('Raids',t.raids)}${stat('Survival',rate(t))}${stat('Best haul',money(s.best))}</div>
@@ -48,6 +61,7 @@ function overview(s){
     }).join('')}</details>
     ${line('Extra searches',t.sideSearches??0)}${line('Hidden caches opened',t.secretsFound??0)}
     ${line('Survivor trades',t.fieldTrades??0)}${line('Gold cases opened',t.goldCases??0)}
+    ${patrolReport(t)}
     <h2>Economy</h2>
     ${line('Extracted value',money(t.loot))}
     ${line('Average haul per extraction',t.wins?money(Math.round(t.loot/t.wins)):'—')}
@@ -70,6 +84,7 @@ function history(s){
     <p>${r.route} · ${r.night?'Night':'Day'} · ${r.moves} moves · ${r.hp} HP</p>
     ${line(r.payout!=null?'Emergency payout':r.survived?'Haul':'Safe box',money(r.payout??r.amount))}
     ${line('Lost loot / gear',money(r.lost)+' / '+money(r.equipment))}
+    ${(r.contacts||[]).map(c=>line(c.role,c.action+(c.action==='Hide'?'':c.success?' · Success':' · Failed'))).join('')}
     <p>${r.items.join(', ')||'No items'}</p></details>`).join('')||'<p>Finish a raid to start your log.</p>')
 }
 function achievements(s,button){

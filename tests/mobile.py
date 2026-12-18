@@ -37,6 +37,9 @@ def smoke(browser, width, height):
 
     page.reload()
     page.wait_for_selector(".zone")
+    tap(".chapters > summary")
+    assert page.locator(".chapters .route").count() == 3
+    tap(".chapters > summary")
     tap('.zone[data-id="1"]')
     page.evaluate("Math.random=()=>0")
     tap("[data-action=deploy]")
@@ -55,7 +58,15 @@ def smoke(browser, width, height):
     tap("dialog[open] .primary")
     page.wait_for_selector(".debrief")
     page.reload()
-    tap("[data-action=Hideout]")
+    tap(".chapters > summary")
+    assert "Establishing Base" in page.locator(".chapters").inner_text()
+    tap("[data-action=collectChapters]")
+    page.reload()
+    page.wait_for_selector(".zone")
+    assert page.evaluate("JSON.parse(localStorage['eod-v1']).chaptersPaid") == 1
+    assert not page.locator("[data-action=collectChapters]").count()
+    tap(".chapters > summary")
+    tap(".chapters [data-action=Hideout]")
     tap('[data-action=baseTab][data-id="3"]')
     tap(".specimen.secured summary")
     assert "Raid #1" in page.locator(".gallery").inner_text()

@@ -1478,3 +1478,38 @@ import {loadSlot,writeSlot} from './docs/saves.js'
     assert.equal(siteMultiplier({raid:{zone,condition:0}}),expected)
   }
 }
+
+import {journey,collectChapters} from './docs/chapters.js'
+{
+  const s=fresh()
+  assert.equal(journey(s).cleared,0)
+  assert.equal(collectChapters(s),'')
+  Object.assign(s.stats,{moves:30,wins:15,items:60,sales:500,night:1,bosses:3})
+  s.stats.zones.forEach(z=>z.wins=5)
+  s.stats.rarities[3]=10
+  s.best=1500
+  s.owned=[0]
+  s.market.contacts[0].rep=1
+  s.campaign={progress:[1,0,0]}
+  s.catalog={'Antique Compass':{count:1}}
+  s.trophies=['Wolf pin','Iron seal']
+  s.sectors.forEach(z=>{z.kills=1;z.visited=Array.from({length:9},(_,i)=>i)})
+  assert.equal(journey(s).cleared,1)
+  act(s,'deploy',0,()=>0)
+  assert.equal(collectChapters(s),'')
+  act(s,'extract',1,()=>0)
+  assert.ok(collectChapters(s))
+  assert.equal(s.cash,350)
+  assert.equal(s.operator.xp,10)
+  s.base.levels.fill(1)
+  s.owned=[]
+  s.base.broken=0
+  const old=restore(JSON.parse(JSON.stringify(s)))
+  assert.equal(journey(old).pending.length,7)
+  assert.ok(collectChapters(old))
+  assert.equal(old.cash,13600)
+  assert.equal(old.operator.xp,225)
+  assert.equal(journey(old).current,undefined)
+  assert.equal(collectChapters(restore(JSON.parse(JSON.stringify(old)))),'')
+  assert.equal(journey(fresh()).pending.length,0)
+}

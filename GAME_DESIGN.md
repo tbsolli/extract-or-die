@@ -358,3 +358,9 @@ Run `node balance.mjs` to repeat the simulation. For each row, 1,000 fresh opera
 | Relay Station | 6 | 16 | $654 | $1,144 |
 
 Short free-kit raids still favor Pine Ridge on expected stash value per deployment. Test whether better weapons, treatment and alternate exits make riskier raids attractive to experienced operators.
+
+## Operator chapters
+
+Eight chapters guide each operator from First Steps to Veteran. All objectives count from existing records, including progress made out of order. Only consecutive completed chapters are payable. A single claim pays all outstanding cash and operator XP and saves the highest paid chapter on that operator. An old save starts with no claims. A reset starts over. No existing area, operation or trader is locked.
+
+The Raid card shows the next unfinished objective. Expand it for links to the relevant loadout, Stash, Market or Hideout. The debrief suggests the next objective or flags chapter completion. Faction campaigns remain independent. Historic weapon ownership is inferred from owned weapons and the Armory repair record.

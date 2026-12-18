@@ -1,3 +1,4 @@
+import {journey,chapterCard,collectChapters} from './chapters.js'
 import {loadSlot,writeSlot} from './saves.js'
 import {wordmark,tabIcon} from './identity.js'
 import {assignment,factions,readyForExit} from './factions.js'
@@ -182,8 +183,8 @@ function marketView(){
     <p>One of each per cycle. Prices, stock and requests refresh after any raid of 2+ moves. Discounts included.</p>`
 }
 function lobby(){
-  return `<section class="launch"><div><div class="command">${wordmark()}<p>Loot. Survive. Repeat.</p></div><div class="release"><small>V1.0.0</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div>
-    ${career(state,button)}
+  return `<section class="launch"><div><div class="command">${wordmark()}<p>Loot. Survive. Repeat.</p></div><div class="release"><small>V1.1.0</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div>
+    ${career(state,button)}${chapterCard(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${campaignStatus()}${jobList()}</div>
     <div class="sortie"><h2>Select raid location</h2>`+
@@ -715,6 +716,7 @@ document.addEventListener('click',async event=>{
     !confirm('This item is reserved for base use. Sell it anyway?'))return
   notification=''
   const before=earned(state)
+  const previousChapter=state.raid&&['travel','fight','patrol','extract','search'].includes(action)?journey(state).cleared:null
   if(action==='share'){
     const text=shareText(state)
     if(navigator.share)navigator.share({text}).catch(error=>{if(error.name!=='AbortError')prompt('Copy your profile',text)})
@@ -784,6 +786,7 @@ document.addEventListener('click',async event=>{
   }else if(action==='done'){
     editing=null
   }else if(target.id==='audio'||action==='rainSound')state.sound=!state.sound
+  else if(action==='collectChapters')notification=collectChapters(state)
   else if(action==='wipe'){
     if(prompt('Reset only this operator, including stats, loot, medals and progress? Type RESET to confirm.')!=='RESET')return
     roomId=null
@@ -831,6 +834,9 @@ document.addEventListener('click',async event=>{
   }
   const ended=step!=null&&!!result
   if(ended){
+    const path=journey(state)
+    if(previousChapter!=null&&path.cleared>previousChapter)result.notes.unshift("Chapter complete · Claim rewards in Raid")
+    else if(path.current)result.notes.push("Next · "+path.current.goals.find(g=>!g.done).label)
     const earlier=prior.unlocks?.filter(name=>earned(state).includes(name))
     result.awards=[earlier?.length?'Unlocked · '+earlier.join(' · '):'',notification].filter(Boolean).join(' · ')
     notification=''

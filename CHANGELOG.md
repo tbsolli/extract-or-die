@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.9.2 — Living Raids
+
+- Follow footsteps and a sweeping light to a rare radio, or use distant gunfire to search more quietly.
+- Show prices before the tap, including with sound muted. Save the opportunity with the site.
+
 ## V0.9.1 — Quick Packing
 
 - Pack all loose finds in one tap when they fit. Auto-fit can rotate and rearrange items.

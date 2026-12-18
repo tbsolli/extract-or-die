@@ -45,11 +45,11 @@ export function searchView(r,button){
     const [label,x,y]=points.slice(i*3,i*3+3)
     const blocked=!searchable(r,spot)
     const status=spot.stripped?'Looted':spot.open?spot.count?'✓ Searched':'Empty':
-      blocked?'Too loud':spot.cost?'+'+spot.cost+' noise':'Free'
+      blocked?'Too loud':spot.signal==='cover'?'Cover · +1':spot.cost?'+'+spot.cost+' noise':'Free'
     const marker=`<i style="left:${x}%;top:calc((100% - 51px) * ${y/100})"></i>`
-    const type=spot.secret?'Hidden':label
+    const type=spot.signal==='patrol'?'Rare radio':spot.secret?'Hidden':label
     return button('inspectSpot',marker+`<span>${type}<small>${status}</small></span>`,i,
-      'hotspot '+(spot.secret?'secret':spot.cost?'side':'mainFind')+(i===last?' recent':''),blocked)
+      'hotspot '+(spot.signal==='patrol'?'patrol':spot.secret?'secret':spot.cost?'side':'mainFind')+(i===last?' recent':''),blocked)
   }).join('')
   const spot=spots[last]
   const message=spot?(spot.secret?'Hidden cache':points[last*3])+' · '+(spot.count?spot.count+' found':'Picked clean'):

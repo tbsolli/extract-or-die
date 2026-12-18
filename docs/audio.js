@@ -47,6 +47,13 @@ export function play(action,enabled,tier=0){
           strike(delay,79,.14,.04,true)
         }
         break
+      case 'distantShots':
+        for(const delay of [.32,.46,.91]){
+          strike(delay,620,.17,.28)
+          strike(delay+.04,185,.42,.34)
+          strike(delay+.21,380,.25,.08)
+        }
+        break
       case 'distress':
         for(const delay of [.2,.38,.56,.94]){
           strike(delay,840,delay<.9?.12:.36,.043,true)

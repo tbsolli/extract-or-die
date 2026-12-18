@@ -36,3 +36,17 @@
  .fieldPin small{margin-top:1px}
 }
 .fieldHint .fieldEvent{padding:6px 12px;min-height:44px;background:#161812e8;color:#ffcd89;border-color:#87623a}
+
+.fieldLight{position:absolute;pointer-events:none;z-index:-1;mix-blend-mode:screen}
+.fieldLight.patrol{inset:-5% -30% -40%;transform-origin:50% 0;background:conic-gradient(from 165deg at 50% 0,transparent,#ffeabd52 13deg,#fff7ce66 15deg,transparent 30deg);mask-image:linear-gradient(black,transparent 90%)}
+.fieldLight.cover{inset:0;background:radial-gradient(ellipse at 90% 35%,#ff9c4266,transparent 55%)}
+.fieldPin.patrol:enabled,.fieldHint.patrol{color:#ffaf86}
+.hotspot.patrol:enabled,.fieldPin.patrol:enabled i{color:#ffba90;background:#421e14;border-color:#ff915d}
+.fieldPin.cover:enabled i{border-style:dashed;box-shadow:0 0 16px #ffbc56}
+.fieldHint.patrol,.fieldHint.cover{background:#100f0be0;font-weight:bold;font-size:13px}
+@media(prefers-reduced-motion:no-preference){
+ .fieldLight.patrol{animation:patrolSweep 6s ease-in-out infinite alternate}
+ .fieldLight.cover{animation:distantGlow 2.4s ease-out both}
+ @keyframes patrolSweep{from{transform:rotate(-33deg)}to{transform:rotate(33deg)}}
+ @keyframes distantGlow{0%,35%{opacity:.1}15%,46%{opacity:1}100%{opacity:.18}}
+}

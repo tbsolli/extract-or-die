@@ -33,6 +33,13 @@ const scope=box(32,21,20,8,'black')+box(30,19,5,12,'steel')+box(48,19,7,12,'blac
 const lens=disc(50,44,32,'black')+disc(50,44,26,'steel')+disc(50,44,22,'black')+
   disc(50,44,17,'glass')+disc(45,39,5,'#cbf5ec')
 const icons={
+  'Antique Compass':disc(50,10,9,'brass')+disc(50,10,5,'black')+disc(50,47,35,'brass')+disc(50,47,30,'black')+disc(50,47,26,'tan')+
+    repeat(16,i=>`<g transform="rotate(${22.5*i} 50 47)">`+box(49,22,2,i%4?3:6,'black')+'</g>')+shape('M50 45L70 47L50 50L30 47Z','olive')+shape('M50 24L57 47L43 47Z','red')+shape('M50 70L57 47L43 47Z','steel')+disc(50,47,4,'brass'),
+  'Golden Dog Tag':line('M16 14Q44 0 69 21T80 61','brass',4)+box(19,18,51,63,'brass',11)+box(23,22,43,55,'#d1a75c',9)+disc(44,28,4,'black')+shape('M44 33L48 42L59 42L50 49L54 59L44 53L35 59L38 49L30 42L40 42Z','brass')+line('M29 64h30M32 69h23','#69532e'),
+  'Classified Documents':box(13,10,64,66,'tan')+box(26,5,56,71,'#d8d3bb')+repeat(6,i=>line('M34 '+(14+i*6)+'h37','#625f52'))+shape('M9 28H41L48 35H91L83 80H16Z','tan')+box(27,46,42,18,'red')+line('M32 52h32M32 57h24','#eee1bc'),
+  'Prototype Weapon':gun('steel','black')+scope+box(26,46,14,21,'black')+box(71,30,27,12,'black')+ribbing(73,31,8,10)+line('M37 37h26','#85eaf5',3),
+  'Black Diamond':shape('M7 34L23 12H77L93 34L50 79Z','black')+shape('M28 34L50 12L72 34L50 79Z','#111724')+line('M7 34H93M23 12L28 34L50 79L72 34L77 12M28 34L50 12L72 34','#93a9c6',1.6)+disc(50,40,4,'red'),
+
   'Lucky Coin':disc(50,43,35,'brass')+disc(50,43,28,'tan')+shape('M50 18L56 35 75 35 60 47 66 66 50 55 34 66 40 47 25 35 44 35Z','brass'),
   'Blood Diamond':shape('M8 31L26 13H74L92 31 50 76Z','red')+line('M8 31H92M26 13L38 31 50 76 64 31 74 13M38 31L50 13 64 31','#ffc398'),
   'Golden Skull':disc(50,36,32,'brass')+box(31,48,38,28,'brass',8)+disc(37,37,10,'black')+disc(63,37,10,'black')+shape('M50 46L45 56H55Z','black')+repeat(4,i=>line('M'+(38+i*8)+' 64v11')),

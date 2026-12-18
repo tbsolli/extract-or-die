@@ -1333,3 +1333,114 @@ import {touching,circuits} from './docs/grid.js'
   act(s,'drop',0)
   assert.equal(circuits(r.bag).length,1)
 }
+
+import {discovery,exhibits,collected} from './docs/collection.js'
+{
+  const s=fresh()
+  const rolls=[0,.02,.03,.035,.037]
+  for(const [i,[name]] of exhibits.entries()){
+    act(s,'deploy',0,()=>0)
+    act(s,'search',0,()=>.99)
+    const r=s.raid
+    const item=discovery(r,1,()=>rolls[i])
+    assert.equal(item.name,name)
+    assert.equal(discovery(r,1,()=>.038),undefined)
+    r.bag.push(item)
+    act(s,'extract',1)
+    assert.equal(collected(s),i+1)
+    assert.equal(s.catalog[name].raid,i+1)
+  }
+  assert.ok(earned(s).includes('Archivist'))
+  act(s,'deploy',0,()=>0)
+  act(s,'search',0,()=>.99)
+  stageSite(s,()=>0)
+  const r=s.raid
+  act(s,'inspectSpot',r.site.spots.findIndex(x=>!x.cost))
+  assert.equal(r.found.at(-1).name,'Antique Compass')
+  act(s,'take',r.found.length-1)
+  s.levels[2]=1
+  act(s,'extract',0,()=>0)
+  assert.equal(s.catalog['Antique Compass'].count,1)
+}
+
+import {modes,bonusValue,extraRisk} from './docs/modes.js'
+{
+  for(let mode=1;mode<modes.length;mode++){
+    const s=fresh()
+    s.cash=20000
+    s.levels[2]=3
+    act(s,'equip',6)
+    act(s,'night')
+    act(s,'hunt')
+    act(s,'mode',mode)
+    act(s,'deploy',0,()=>0)
+    const r=s.raid
+    assert.equal(r.mode,mode)
+    assert.equal(s.mode,0)
+    assert.ok(!r.ops.hunt)
+    if(mode===1){
+      assert.equal(extraRisk(r),12)
+      assert.equal(hostile(r).hp,75)
+    }
+    if(mode===4){
+      assert.deepEqual(s.kit,{})
+      assert.equal(s.night,false)
+    }
+    r.step=4
+    if(mode===2){
+      advanceWorld(r,()=>.5)
+      assert.equal(r.condition,3)
+      assert.equal(r.front,undefined)
+    }
+    if(mode===5)assert.equal(bonusValue(r),1.6)
+    r.bag=[{name:'Wire',base:10,tier:0,pos:0}]
+    const copy=restore(JSON.parse(JSON.stringify(s)))
+    const loss=act(copy,'extract',0,()=>0)
+    assert.equal(loss.survived,false)
+    assert.equal(loss.kept.length,mode===3?0:1)
+    if(mode===4){
+      assert.equal(copy.kit.Optics,6)
+      assert.equal(copy.night,true)
+    }
+    const cash=s.cash
+    act(s,'extract',1)
+    assert.equal(s.stats.modes[mode].deepest,4)
+    assert.equal(s.stats.modes[mode].wins,1)
+    assert.equal(s.cash,cash+7+(mode===4?850:0))
+  }
+}
+
+import {assignment,readyForExit,factions,chapter} from './docs/factions.js'
+{
+  const s=fresh()
+  for(let id=0;id<3;id++){
+    act(s,'enlist',id)
+    for(let task=0;task<3;task++){
+      const current=assignment(s)
+      assert.equal(current.step,task)
+      act(s,'deploy',id,()=>0)
+      const r=s.raid
+      r.step=5
+      r.map.cleared=true
+      r.map.path.push(4,2)
+      r.contacts=[{action:'Sneak',success:true}]
+      r.bag=current.items.map(name=>({name,tier:1,base:50,brought:true}))
+      if(current.items.length)assert.equal(readyForExit(s),false)
+      r.bag.forEach(i=>delete i.brought)
+      assert.ok(readyForExit(s))
+      const death=structuredClone(s)
+      act(death,'extract',0,()=>0)
+      assert.equal(chapter(death,id),task)
+      const cash=s.cash
+      act(s,'extract',1)
+      assert.equal(s.cash,cash+current.reward+Math.floor(r.bag.length*50*.7))
+      assert.equal(chapter(s,id),task+1)
+      if(task<2){
+        act(s,'enlist',(id+1)%3)
+        act(s,'enlist',id)
+      }
+    }
+    assert.equal(assignment(s),undefined)
+    assert.ok(earned(s).includes(factions[id].title))
+  }
+}

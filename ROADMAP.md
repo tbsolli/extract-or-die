@@ -73,6 +73,12 @@
 
 - **V0.10.0** Inventory Synergies. Connect adjacent gear in the backpack for four live field bonuses.
 
+- **V0.11.0** Collection Room. Discover five illustrated collectibles, record successful recoveries and earn the Archivist title.
+
+- **V0.12.0** Hardcore Operations. Offer five optional single-raid rulesets with personal records.
+
+- **V0.13.0** Faction Campaigns. Add nine linked assignments, three service titles and original trader portraits.
+
 ## Next priorities
 
 - Compare Sneak and Engage results by role and check whether Courier keys make tunnel exits too common.

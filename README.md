@@ -57,3 +57,6 @@ See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md
 37. Build an attachment, switch weapons and compare indoor and outdoor route odds. Check extra ammo on deployment, rotate, reload offline and verify no duplicate ammo. Lose the gun and check the attachment survives.
 38. Check a wound in Intel. Compare route noise and combat odds. Cancel a dressing, then confirm and check both ingredients are gone. Verify concussion expiry, blocked healing and offline recovery.
 39. Move a Battery next to a Radio and Sensor. Check both bonuses, rotate, reload offline and move it away. Verify diagonal and row-wrap cells stay disconnected. Compare healing with and without adjacent Soap.
+40. Check Hideout / Finds offline. Find an exhibit, leave it behind, then collect another and escape. Verify the first location, sell it, reload and check that the story remains.
+41. Try each operation, including an Ironman death with a full Safe box and Zero to Hero with gear and supplies. Check restoration after reload, score records and reset to Standard after settlement.
+42. Start Lifeline at Market, switch to another campaign and return. Verify a brought Medkit cannot complete Cold chain. Compare Intel with the extraction preview. Check progress, payout and title after offline play.

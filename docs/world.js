@@ -18,6 +18,7 @@ export function forecast(r,random){
 export function advanceWorld(r,random){
   // A move resolves against the forecast shown before the player chose it.
   // New conditions affect loot on arrival and all subsequent choices.
+  if(r.mode===2)return
   if(!r.front)forecast(r,random)
   if(r.step>=r.front.at){
     r.condition=r.front.next

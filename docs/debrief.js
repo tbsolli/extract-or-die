@@ -1,3 +1,4 @@
+import {rule} from './modes.js'
 import {citation} from './patches.js'
 import {gear} from './gear.js'
 import {zones,total,value} from './game.js'
@@ -35,7 +36,7 @@ export function debrief(s,r,button){
   const honors=[r.awards,r.guard?'Guard defeated':'',r.trophy?r.trophy+' · '+(r.collected?'Recorded':'Not recorded'):''].filter(Boolean)
   return `<section class="debrief ${win?'home':'fallen'}">
     <div class="aftermath">
-      <small>${zones[r.zone][0]} · ${r.night?'Night':'Day'}</small>
+      <small>${zones[r.zone][0]} · ${r.mode?rule(r).name+' · ':''}${r.night?'Night':'Day'}</small>
       <h1>${win?'Extracted':'Killed in<br>action'}</h1>
       <div>${r.route==='Killed in action'?'Last contact · '+r.lastSite:r.route}</div>
     </div>

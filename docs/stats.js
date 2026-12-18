@@ -83,7 +83,7 @@ export function recordRaid(s,{survived,kept,amount,lost,route,exit,payout,income
     t.items+=kept.length
     for(const item of kept)t.rarities[item.tier]++
   }else t.protected+=amount
-  t.history.unshift({contacts:r.contacts,number:t.raids,zone:r.zone,night:s.night,route,survived,moves:r.step,
+  t.history.unshift({mode:r.mode,contacts:r.contacts,number:t.raids,zone:r.zone,night:s.night,route,survived,moves:r.step,
     hp:r.hp,amount,lost,equipment,payout,boss:r.trophy,items:kept.map(item=>item.name)})
   if(t.history.length>30)t.history.pop()
 }

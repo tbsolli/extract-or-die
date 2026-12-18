@@ -83,7 +83,11 @@
 
 - **V1.0.0** Web release. Increase new loot values in Iron Works (+25%) and Relay Station (+75%). Add operator-specific local save recovery, focus rings and spoken raid status. Verify the offline asset list and simulate six thousand raids.
 
+- **V1.1.0** Operator chapters with retroactive progress and a compact, actionable lobby card.
+
 ## Next priorities
+
+- Observe the first three chapters and late-game catch-up before extending level rewards, room upgrades, loot guidance and prestige.
 
 - Compare Sneak and Engage results by role and check whether Courier keys make tunnel exits too common.
 

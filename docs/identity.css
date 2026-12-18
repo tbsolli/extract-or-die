@@ -67,3 +67,11 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--lime);outline
 #announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 button:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:-3px}
 aside:not(:empty){position:relative;z-index:100;background:#101310;padding:8px;font-size:14px}
+.launch .chapters{background:#171e17;border:1px solid #485539;border-left:3px solid var(--lime);margin:7px 0;padding:0 10px;border-radius:6px}
+.chapters>summary{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:54px;padding:7px 0;font-size:14px}
+.chapters>summary::-webkit-details-marker{display:none}
+.chapters b{color:var(--lime);white-space:nowrap;font-size:13px}
+.chapters small{display:block;font:12px/1.25 Arial,sans-serif;margin-top:3px;letter-spacing:0;text-transform:none}
+.chapters p{margin:10px 0;font-size:13px}
+.chapters button{width:100%}
+.chapters .route{font-size:14px}

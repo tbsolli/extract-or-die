@@ -1243,3 +1243,37 @@ import {siteMultiplier} from './docs/scavenge.js'
   assert.equal(loaded.raid.front.at,6)
   assert.equal(r.condition,0)
 }
+
+import {routeBonus} from './docs/gear.js'
+{
+  const s=fresh()
+  s.cash=20000
+  act(s,'mod',2)
+  assert.equal(s.mod,undefined)
+  s.base.levels[4]=1
+  s.stash=['Tape','Tools','Tape'].map(name=>({name,base:20}))
+  act(s,'mod',2)
+  assert.equal(s.stash.length,0)
+  assert.deepEqual(s.mods,[2])
+  act(s,'equip',9)
+  act(s,'deploy',0,()=>0)
+  assert.equal(s.raid.map.ammo,9)
+  assert.equal(routeBonus(s,{to:1}),14)
+  assert.equal(routeBonus(s,{to:4}),0)
+  assert.equal(combatOptions(s)[0].power,44)
+  s.raid.map.ammo=4
+  restore(s)
+  assert.equal(s.raid.map.ammo,4)
+  s.kit.Weapon=0
+  assert.equal(combatOptions(s)[0].noise,0)
+  s.kit.Weapon=1
+  assert.equal(routeBonus(s,{to:4}),12)
+  s.kit.Weapon=2
+  assert.equal(combatOptions(s)[1].power,81)
+  s.kit.Weapon=3
+  s.mods.push(0,1)
+  s.mod=0
+  assert.equal(patrolOptions(s)[2].noise,1)
+  s.mod=1
+  assert.equal(combatOptions(s)[0].power,50)
+}

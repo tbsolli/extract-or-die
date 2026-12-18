@@ -1,3 +1,5 @@
+import {spend} from './base.js'
+
 // Effect is hit chance reduction in points, or damage reduction in percent.
 export const gear = [
   ['Makarov',350,'Weapon',5],
@@ -8,7 +10,8 @@ export const gear = [
   ['Heavy armor',4000,'Armor',40],
   ['Night vision',8500,'Optics',0],
   ['Patrol pack',600,'Pack',16],
-  ['Expedition pack',1800,'Pack',20]
+  ['Expedition pack',1800,'Pack',20],
+  ['SVD',4200,'Weapon',12]
 ]
 export function equip(s,id){
   const item=gear[id]
@@ -31,4 +34,29 @@ export function loseKit(s){
   s.kit={}
   s.night=false
   return lost
+}
+
+export const weaponNotes={
+  0:'Silent single shots',1:'Indoor routes −12 risk',2:'Burst +14 damage',
+  3:'Burst and Engage −1 noise',9:'Outdoors −14 risk · Single +10 damage'
+}
+export const mods=[
+  {name:'Suppressor',parts:{Tools:1,Wire:2},info:'Shots and Engage −1 noise'},
+  {name:'Scope',parts:{Lens:1,Bolts:2},info:'Single shots +8 damage'},
+  {name:'Extended magazine',parts:{Tools:1,Tape:2},info:'Start with 3 extra rounds'}
+]
+export function fitMod(s,id){
+  if(s.raid||!mods[id])return
+  if(!s.mods?.includes(id)){
+    if(!s.base.levels[4]||!spend(s,mods[id].parts))return
+    s.mods??=[]
+    s.mods.push(id)
+  }
+  s.mod=s.mod===id?null:id
+}
+export const hasMod=(s,id)=>s.kit.Weapon!=null&&s.mod===id&&!!s.mods?.includes(id)
+export function routeBonus(s,site){
+  if(site.to==null)return 0
+  const outside=[1,6,7].includes(site.to)||site.to===3&&s.raid.zone!==2||site.to===5&&s.raid.zone===2
+  return outside?(s.kit.Weapon===9?14:0):(s.kit.Weapon===1?12:0)
 }

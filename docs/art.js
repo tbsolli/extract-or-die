@@ -73,6 +73,7 @@ const icons={
     ribbing(17,27,5,7)+disc(31,49,2,'brass')+box(76,22,5,3,'black')+line('M38 27h44','#f3eedb',1),
   MP5:gun('black','black')+box(58,30,21,16,'black')+ribbing(61,32,6,12)+disc(78,30,4,'steel')+box(5,36,5,22,'black'),
   'AK-74':gun('tan','tan')+line('M8 44l12-4m-10 9 9-5','#664122',1)+box(33,28,19,4,'steel')+line('M52 46l7 16','#81897f',1),
+  SVD:shape('M2 38L30 30V44L3 56Z','tan')+shape('M7 41L24 36L21 43L7 49Z','black')+box(26,30,43,12,'black')+box(54,31,20,9,'tan')+box(72,33,27,4,'steel')+box(93,27,3,8,'black')+scope+shape('M41 42H54L59 57H47Z','olive')+line('M32 41l-4 15','tan',5),
   M4A1:gun('olive','black')+scope+ribbing(59,33,6,9)+box(63,41,7,15,'black')+box(91,33,7,9,'steel'),
   'Tactical vest':armor('olive')+webbing+box(41,30,17,7,'tan'),
   'Heavy armor':armor('black')+box(6,18,14,28,'black',5)+box(80,18,14,28,'black',5)+

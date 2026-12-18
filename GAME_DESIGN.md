@@ -311,3 +311,7 @@ Stats count each resolved choice once, including fatal attempts. Viewing, cancel
 ## Dynamic World
 
 The forecast is saved on deployment. Every third completed move brings a different condition. The previous risk preview resolves first. The new condition prices arriving loot, including side searches. Existing items retain their value. Storms remove one noise after each arrival, including retreats. Waiting, fighting individual rounds, packing and searching spots never tick the forecast. Tap the weather in the status bar for details. Older raids start a forecast after the next move.
+
+## Weapon Workshop
+
+Makarov singles are silent. MP5 reduces indoor travel risk by 12 points. AK-74 adds 14 Burst damage. M4A1 reduces Burst and Engage noise by one. SVD adds 10 Single shot damage and reduces outdoor travel risk by 14 points. Terrain bonuses apply to map routes only. Build attachments in Loadout using stash materials and an Armory. One fitted attachment works on any equipped gun and stays unlocked after death.

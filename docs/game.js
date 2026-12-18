@@ -11,7 +11,7 @@ import {newBase,manage,baseDemand,capacity,issueSupplies,settleBase,parts} from 
 import {available,nextEvent,specialChoices,specialLoot,story} from './events.js'
 import {backpack,isKey,placement,restoreGrid,transfer} from './grid.js'
 export {backpack,isKey}
-import {equip,effect,loseKit} from './gear.js'
+import {equip,effect,loseKit,routeBonus,fitMod,hasMod} from './gear.js'
 export const zones = [
   ['Pine Ridge', 'Low', 0, 5],
   ['Iron Works', 'Medium', 10, 6],
@@ -124,7 +124,7 @@ function danger(s){
 }
 export function risk(s,site=choices(s.raid)[0]){
   if(site.hit===null||site.secured)return 0
-  return Math.min(95,Math.max(0,danger(s)+site.hit))
+  return Math.min(95,Math.max(0,danger(s)+site.hit-routeBonus(s,site)))
 }
 // Keep one saved loot list so old raids, sales and Safe box rules still work.
 export const canTake=(r,item)=>isKey(item)||!!placement(r,item)
@@ -298,7 +298,7 @@ export function patrolOptions(s){
   return [
     {name:'Hide',chance:100,noise:-Math.min(2,r.noise),ammo:0},
     {name:'Sneak',type,chance:sneak,noise:0,ammo:0},
-    {name:'Engage',chance:engage,noise:trained(r,'Controlled burst')?2:3,ammo:2,loss:damage(s,25+10*r.zone)}
+    {name:'Engage',chance:engage,noise:Math.max(0,3-Number(trained(r,'Controlled burst'))-Number(s.kit.Weapon===3)-Number(hasMod(s,0))),ammo:2,loss:damage(s,25+10*r.zone)}
   ]
 }
 
@@ -334,6 +334,7 @@ function resolvePatrol(s,id,random){
 export function act(s,action,id,random=Math.random) {
   const r=s.raid
   if(!r){
+    if(action==='mod')return fitMod(s,id)
     if(action==='hunt'){s.hunt=!s.hunt;return}
     if(action==='train')return train(s,id)
     if(action==='title')return selectTitle(s,id)
@@ -350,6 +351,7 @@ export function act(s,action,id,random=Math.random) {
       forecast(s.raid,random)
       issueSupplies(s)
       restore(s,random)
+      if(hasMod(s,2))s.raid.map.ammo+=3
     }
     const beforeSale=s.cash
     if(action==='sell') s.cash+=total(s,s.stash.splice(id,1))

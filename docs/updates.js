@@ -1,6 +1,6 @@
 // Only the lobby can request a reload. Background checks never change screens.
 const workers=navigator.serviceWorker
-const build='eod-097'
+const build='eod-098'
 let registration,checking,ready=false,status='Check for updates'
 
 export function showUpdate(){

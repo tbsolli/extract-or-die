@@ -28,7 +28,7 @@ import {packBar,chooseSwap} from './packing.js'
 import {cells,size,move,fits,packingPlan,packItems} from './grid.js'
 import {installArt,art} from './art.js'
 import {play} from './audio.js'
-import {gear,kitValue} from './gear.js'
+import {gear,kitValue,mods,weaponNotes,routeBonus} from './gear.js'
 import {recipes,materials,requirements,canBuild,backpack,isKey,canTake,exits,damage,conditions,restore,choices,alertText,fresh,zones,tiers,upgrades,price,value,total,risk,act} from './game.js'
 
 installArt()
@@ -147,7 +147,7 @@ function marketView(){
     <p>One of each per cycle. Prices, stock and requests refresh after any raid of 2+ moves. Discounts included.</p>`
 }
 function lobby(){
-  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.9.7</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
+  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.9.8</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
@@ -161,6 +161,21 @@ function lobby(){
 function kitNames(){
   return Object.values(state.kit).map(id=>gear[id][0]).join(' · ')||'Free kit'
 }
+function attachments(){
+  const armed=state.kit.Weapon!=null
+  const active=mods[state.mod]
+  return `<details ${modOpen?'open':''}><summary>Attachments · ${active?active.name:'None'}</summary>
+    <p>Build once at the Armory. Fit one to any equipped weapon. Attachments survive death.</p>
+    ${mods.map(({name,info,parts},id)=>{
+      const owned=state.mods?.includes(id)
+      const cost=Object.entries(parts).map(([part,n])=>part+' '+count(state,part)+'/'+n).join(' · ')
+      const locked=!owned&&(!state.base.levels[4]||!enough(state,parts))
+      const label=state.mod===id?'Remove':owned?'Fit':!state.base.levels[4]?'Armory required':'Build'
+      return button('mod',`<span>${name}<small>${info}</small>${owned?'':'<small>'+cost+'</small>'}</span><span>${label}</span>`,id,'route '+(state.mod===id?'active':''),locked)
+    }).join('')}
+    ${!armed?'<small>Equip a weapon to use attachments</small>':''}</details>`
+}
+let modOpen=false
 function loadout(){
   const z=region({zone:selected})
   const b=state.base
@@ -181,10 +196,11 @@ function loadout(){
       return button('supply',`<span>${name} ×${n}<small>${i?'Used on deployment':'Uses two pack cells'}</small></span><span>${active?'Remove':'Bring one'}</span>`,i,'route '+(active?'active':''),!n)
     }).join('')}
     <h2>Loadout <small>$${kitValue(state)} at risk</small></h2>
+    ${attachments()}
     ${gear.map(([name,cost,slot,power],id)=>{
       const owned=state.owned.includes(id)
       const active=state.kit[slot]===id
-      const effect=slot==='Pack'?'4 × '+power/4+' · '+power+' cells':slot==='Weapon'?'−'+power+'% risk of getting hit':slot==='Armor'?'−'+power+'% damage':'Unlock night raids'
+      const effect=slot==='Pack'?'4 × '+power/4+' · '+power+' cells':slot==='Weapon'?'−'+power+' risk · '+weaponNotes[id]:slot==='Armor'?'−'+power+'% damage':'Unlock night raids'
       return button('equip',`${art(name)}<span>${name}<small>${effect}</small></span>
         <span>${active?'Remove':owned?'Equip':'Buy $'+cost}</span>`,id,'route '+(active?'active':''),!owned&&state.cash<cost)
     }).join('')}
@@ -361,7 +377,7 @@ function routeButton(r,site,i){
       const chance=risk(state,site)
       const warning=r.bleed&&r.hp<=5?'Fatal bleed':chance&&loss+(r.bleed?5:0)>=r.hp?'Fatal if hit':''
       return button('search',`
-        <span>${site.to!=null?'Move · ':''}${site.name}<small>${site.exposed?'Patrol · ':''}${site.drop?'Drop · ':''}${site.shortcut?'Shortcut · ':''}${site.reward} · Noise ${site.noise>0?'+':''}${site.noise}</small>
+        <span>${site.to!=null?'Move · ':''}${site.name}<small>${site.exposed?'Patrol · ':''}${site.drop?'Drop · ':''}${site.shortcut?'Shortcut · ':''}${site.reward}${routeBonus(state,site)?' · Weapon −'+routeBonus(state,site):''} · Noise ${site.noise>0?'+':''}${site.noise}</small>
         ${site.cost?`<small class="risk1">${ready?'Uses':'Needs'} 1 ${site.cost}</small>`:''}</span>
         <span class="risk${chance>=60?2:chance>=30?1:0}">${chance}% risk<small>${chance?'−'+loss+' HP if hit':'No attack'}</small>
         ${warning?'<small class="risk2">'+warning+'</small>':''}</span>`,i,'route',!ready)
@@ -571,6 +587,12 @@ document.addEventListener('click',async event=>{
   if(!target)return
   const {action,id}=target.dataset
   if(action==='update')return checkUpdate()
+  if(action==='mod'&&!state.mods?.includes(Number(id))){
+    const m=mods[id]
+    const cost=Object.entries(m.parts).map(([part,n])=>n+' '+part).join(' + ')
+    if(!confirm('Use '+cost+' to build and fit '+m.name+'?'))return
+  }
+  modOpen=action==='mod'||(action==='equip'&&!!target.parentElement.querySelector('details[open]'))
   if(action==='inspectSpot'&&state.raid.site.spots[id].signal==='patrol')return showPatrol()
   if(action==='cancelPatrol')return $('#patrolChoice').close()
   if(action==='patrol'){

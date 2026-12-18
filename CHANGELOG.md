@@ -1,5 +1,9 @@
 # Changelog
 
+## V0.9.8 — Weapon Workshop
+
+- Give five guns distinct strengths and unlock reusable attachments through the Armory.
+
 ## V0.9.7 — Dynamic World
 
 - Forecast changing conditions every three moves and add storms, scene lighting and audio cues.

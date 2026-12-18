@@ -67,6 +67,8 @@
 
 - **V0.9.7** Dynamic World. Forecast changing conditions every three moves and add storms, scene lighting and audio cues.
 
+- **V0.9.8** Weapon Workshop. Give five guns distinct strengths and unlock reusable attachments through the Armory.
+
 ## Next priorities
 
 - Compare Sneak and Engage results by role and check whether Courier keys make tunnel exits too common.

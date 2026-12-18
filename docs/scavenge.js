@@ -53,7 +53,7 @@ export const sealed=r=>r.site?.spots.some(spot=>!spot.cost&&!spot.open)
 
 export function inspectSpot(s,id){
   const r=s.raid,spot=r.site?.spots[id]
-  if(r.map.enemy||!searchable(r,spot))return
+  if(r.map.enemy||!searchable(r,spot)||spot.signal==='patrol')return
   spot.open=true
   r.noise+=spot.cost
   if(!spot.cost){

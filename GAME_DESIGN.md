@@ -272,14 +272,24 @@ When a find cannot fit, Swap lets players select carried items to leave on site.
 
 ## Living Raids
 
-When a site has loot and no pending encounter, roll once on arrival. The first 24% of rolls replace an intact +1 search with a rare Radio for +3 noise if noise is at most three. The next 24% reduce an intact +2 search to +1 if noise is at most five. Gunfire preserves the original contents, including empty spots and hidden caches. Ineligible rolls leave the site unchanged.
+When a site has loot and no pending encounter, roll once on arrival. The first 24% of rolls replace an intact +1 search with an optional patrol carrying a rare Radio if noise is at most three. The next 24% reduce an intact +2 search to +1 if noise is at most five. Gunfire preserves the original contents, including empty spots and hidden caches. Ineligible rolls leave the site unchanged.
 
 Footsteps and a searchlight signal the radio. Distant shots and a warm glow signal cover. Neither cue starts a fight or a timer. The marked price lasts until the search, departure or noise cap. Both options keep the free search available. Reloading and rotating never reroll the site.
 
 ## Patrol silhouettes
 
-Only an available patrol radio triggers the soldier in the full-screen site view. The soldier walks behind search markers and pauses to scan. The loop is visual only. Waiting for the soldier to pass changes neither noise nor danger. The marker and price remain visible throughout. Reduced motion uses a stationary pose. Searching the radio or losing access ends the cue.
+Only an available patrol radio triggers the soldier in the full-screen site view. The soldier walks behind search markers and pauses to scan. The loop is visual only. Waiting for the soldier to pass changes neither noise nor danger. The marker stays visible during the animation. Reduced motion uses a stationary pose. Resolving the patrol or losing access ends the cue.
 
 ## Updates
 
 The lobby displays the running version. Check for updates requests the current release and reloads only if the same lobby is still open when the download finishes. Background checks on launch, resume and reconnection offer Update now. All game assets must finish caching before activation. An active raid stays on screen and the updater never writes profile data.
+
+## Interactive Patrols
+
+A site patrol is separate from the map patrol and the Footsteps encounter. Tap Patrol in the scene or Loot at noise 0–3. Back preserves all choices. Each response consumes the patrol once, without advancing time or changing the free search. Pack rewards before moving.
+
+- Hide lets the patrol pass, removes up to two noise and yields no loot.
+- Sneak starts at 78% success. Backtrack adds 12 points and night vision at night adds 10. Success reveals the Radio without noise. Failure adds three noise with no damage or loot.
+- Engage spends two rounds and adds three noise, or two with Controlled burst. Start at 84% plus the weapon rating and eight points for Deadeye. Success reveals a Radio and Sensor. Failure yields no loot and costs 25, 35 or 45 HP by sector before armor. Fatal damage ends the raid.
+
+Both rolls lose seven points per current noise and eight per sector above Pine Ridge. Clamp final odds to 10–95%. All odds and costs use the same calculation for preview and resolution.

@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.9.5 — Interactive Patrols
+
+- Tap Patrol in a scene or in Loot to hide, sneak or engage. Preview success odds, noise, ammo and health consequences.
+- Apply sector, noise, gear and skill modifiers. Resolve each patrol once, retain loose finds and return to packing or navigation.
+
 ## V0.9.4 — One-tap updates
 
 - Check on launch, return and reconnection. Offer Update now in the lobby and allow a manual check.

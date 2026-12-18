@@ -23,11 +23,13 @@
 .bag7,.bag8{inset:7% 20% 60%;background-position:100% 100%;filter:brightness(.7)}
 .bag8{inset:4% 13% 57%}
 .straps{inset:16% 36% 64%;border-inline:.045em solid #393626;font-size:10em;box-shadow:0 0 3px #0006}
-.sling{width:77%;left:13%;top:9%;transform:rotate(56deg) scaleY(.56)}
-.doll .sling .art{width:100%;height:auto;filter:brightness(.81) drop-shadow(0 3px 2px #000b)}
-.sling.gun0{width:19%;left:28%;top:40%;transform:rotate(70deg)}
-.sling.gun1{width:55%;top:17%;left:22%}
-.sling.gun9{width:85%;top:8%;left:8%}
+.sling{width:77%;left:50%;top:34%;transform:translate(-50%,-50%) rotate(55deg) scaleX(-1)}
+.art.firearm{object-fit:contain;border-radius:0}
+.mount .art.firearm{filter:brightness(1.38) drop-shadow(1px 2px 2px #000)}
+.doll .sling .art{width:100%;height:auto;filter:drop-shadow(1px 2px 1px #000b)}
+.sling.gun0{width:18%;left:36%;top:46%;transform:translate(-50%,-50%) rotate(72deg) scaleX(-1)}
+.sling.gun1{width:55%;top:32%}
+.sling.gun9{width:92%;top:37%;left:45%}
 .ghost{top:8.8%;left:45%;width:10%;opacity:.78}
 .watch{top:46%;left:71%;width:6%;aspect-ratio:1;background:radial-gradient(#252520 40%,#ecc569 44%,#89652a);border-radius:50%}
 .stage .mount{position:absolute;max-width:26%;width:104px;height:35%;padding:3px;background:#101713e8;font-size:11px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px}
@@ -48,4 +50,25 @@
  .lockerGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
  .stage{position:sticky;top:4px;height:clamp(222px,68svh,574px)}
  .target{margin-top:0}
+}
+.weaponRow{display:grid;grid-template-columns:31% 1fr;gap:4px;margin:0 0 6px}
+.weaponRow .route{margin:0;align-items:center;gap:5px;padding:8px;min-width:0}
+.weaponRow .route span:first-child{min-width:0}
+.weaponRow .route span+span{white-space:normal;font-size:12px}
+.inspectGun{padding:4px;background:radial-gradient(ellipse,#575b52,#292e29);border-color:#586056}
+.weaponRow .inspectGun .art{width:100%;height:36px}
+.inspectGun small{display:block;font-size:9px;color:#e0e5d8;margin:2px 0}
+#weaponView{width:min(94vw,760px);padding:14px;background:#181e1a}
+#weaponView div{align-items:center;justify-content:space-between}
+#weaponView div:first-child button{flex:none}
+#weaponView .firearm{width:100%;height:clamp(154px,46vw,300px);padding:3%;
+ background:linear-gradient(#d9e8ce0c 1px,transparent 1px) 50% 50%/24px 24px,
+ linear-gradient(90deg,#d9e8ce0c 1px,transparent 1px) 50% 50%/24px 24px,
+ radial-gradient(ellipse,#646962,#353b36)}
+#weaponView p{font-size:14px}
+@media(max-height:460px){
+ #weaponView{padding:8px 12px}
+ #weaponView h2{position:absolute;left:45%;top:6px;font-size:19px}
+ #weaponView p{margin:4px 0;text-align:center}
+ #weaponView .firearm{padding:4px;height:calc(100svh - 166px)}
 }

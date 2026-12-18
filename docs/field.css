@@ -1,0 +1,38 @@
+.field{position:relative;isolation:isolate;overflow:hidden;min-height:0;background:#101812}
+.field:before,.field:after,.field canvas,.fieldPins{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.field:before{content:'';background:var(--art) var(--x) var(--y)/300% 300% no-repeat}
+.field.nightField:before{filter:brightness(.62) saturate(.8);background-color:#225488;background-blend-mode:soft-light}
+.field:after{content:'';background:linear-gradient(#080e12ba,transparent 22%,transparent 70%,#070b0de6)}
+.field h2{margin:15px 16px;font:900 clamp(19px,5vw,29px) Arial;text-shadow:0 1px 6px black}
+.fieldPins{z-index:0}
+.anchor{position:absolute;left:clamp(61px,var(--px),100% - 61px);top:clamp(68px,var(--py),100% - 86px);transform:translate(-50%,-33%)}
+.fieldPin{pointer-events:auto;display:grid;justify-items:center;gap:3px;padding:0;border:0;background:none;white-space:nowrap;color:#daf795}
+.fieldPin i{display:grid;place-items:center;border-radius:50%;width:38px;height:38px;font:500 24px Arial;background:#080e0bbd;border:2px solid;box-shadow:0 0 0 6px #1117}
+.fieldPin>span{background:#0c100eeb;box-shadow:0 1px 4px #0009;border-radius:4px;padding:5px 8px;font-size:14px}
+.fieldPin small{color:#f6f4e7;font-size:10px;margin-top:2px}
+.fieldPin.side{color:#ffca7a}
+.fieldPin.secret{color:#94deff}
+.fieldPin:disabled{color:#c0c8bf;opacity:.85}
+.fieldPin:disabled i{width:26px;height:26px}
+.fieldHint{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:14px;color:#f7f5e4;padding:9px;text-shadow:0 1px 5px #000}
+.fieldHint .route{margin:0;background:#151e13f5;border-color:var(--lime)}
+.packing .sceneLink{width:100%;margin-bottom:5px;padding:4px 8px;min-height:44px;color:var(--lime)}
+@media(orientation:landscape){
+ .field:before{background-image:url(sites.webp);background-size:300% 900%;background-position:var(--wideX) var(--wideY)}
+ .anchor{left:clamp(61px,var(--wx),100% - 61px);top:clamp(50px,var(--wy),100% - 87px)}
+ .field h2{font-size:16px;margin:7px 12px}
+ .fieldPin i{width:31px;height:31px}
+ .fieldPin>span{font-size:13px;padding:3px 6px}
+ .fieldHint{padding:5px}
+ .fieldHint .route{max-width:540px;margin:auto}
+}
+@media(prefers-reduced-motion:no-preference){
+ .fieldPin:enabled i{animation:signalRing 2.6s ease-out infinite}
+ @keyframes signalRing{0%,50%{outline:1px solid;outline-offset:1px}100%{outline:1px solid transparent;outline-offset:11px}}
+}
+@media(max-height:540px) and (orientation:portrait){
+ .fieldPin i{width:28px;height:28px;font-size:18px}
+ .fieldPin>span{font-size:12px;padding:3px 5px}
+ .fieldPin small{margin-top:1px}
+}
+.fieldHint .fieldEvent{padding:6px 12px;min-height:44px;background:#161812e8;color:#ffcd89;border-color:#87623a}

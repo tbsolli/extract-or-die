@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.9.0 — Immersive Raids
+
+- Explore 27 full-screen locations. Add portrait artwork, landscape panoramas, interactive search markers and ambient rain, snow, ash and dust.
+- Preview routes from South Gate and Landing Pad. Keep the South Ridge opening, map navigation, loot rules and existing saves.
+
 ## V0.8.4 — Living Encounters
 
 - Add a courier, mechanic and rare helicopter wreck. Trade packed supplies, search for cargo or walk away. Track survivor trades and gold cases in Stats.

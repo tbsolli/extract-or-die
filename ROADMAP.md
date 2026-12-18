@@ -65,6 +65,8 @@
 
 - **V0.9.6** Patrol Intel. Three patrol roles, cargo previews, career performance, raid records and Light fingers.
 
+- **V0.9.7** Dynamic World. Forecast changing conditions every three moves and add storms, scene lighting and audio cues.
+
 ## Next priorities
 
 - Compare Sneak and Engage results by role and check whether Courier keys make tunnel exits too common.
@@ -75,6 +77,17 @@
 
 - Playtest shortcut frequency, guard rewards and time to Pathfinder before tuning further.
 - Compare combat, exploration and medicine builds. Check how long it takes to earn the fourth point.
+
+## Road to 1.0
+
+- **V0.9.8** Weapon identities and modifications.
+- **V0.9.9** Injuries and field medicine.
+- **V0.10.0** Inventory placement synergies.
+- **V0.11.0** Collection Room and rare finds.
+- **V0.12.0** Optional high-risk operations.
+- **V0.13.0** Factions and linked assignments.
+- **V0.14.0** Visual and audio overhaul.
+- **V1.0** Balance, accessibility, save migration and release testing on iPhone and iPad.
 
 ## Deferred polish
 

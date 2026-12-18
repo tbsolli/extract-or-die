@@ -1,4 +1,5 @@
-export const siteMultiplier=s=>(s.night?2:1)*[1,1.5,1,1.25,1.75][s.raid.condition]
+import {fronts} from './world.js'
+export const siteMultiplier=s=>(s.night?2:1)*fronts[s.raid.condition][2]
 
 // A patrol staged before V0.9.6 already carries a Radio.
 export const patrolTypes=[

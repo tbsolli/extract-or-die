@@ -44,7 +44,7 @@ export function fieldView(s,button,preview){
   const tall=portrait[z][at],wide=landmarks[z][at]
   const entry=!r.step
   const outside=[1,6,7].includes(at)||at===3&&z!==2||at===5&&z===2
-  const air=outside?['rain','ash','snow'][z]:'dust'
+  const air=outside&&r.condition===5?'rain':outside?['rain','ash','snow'][z]:'dust'
   const style=`--art:url(field${z}.webp);--x:${at%3*50}%;--y:${Math.floor(at/3)*50}%;--wideX:${z*50}%;--wideY:${at*12.5}%`
   const signal=activeSignal(r)
   const stops=entry?choices(r):r.site.spots
@@ -68,6 +68,7 @@ export function fieldView(s,button,preview){
     signal==='cover'?'Gunfire cuts search noise from +2 to +1':
     entry?'Tap a destination to preview':last?.report?last.report:last?.count===0?'Picked clean · Try another spot':'Tap a spot to search · No move cost'
   return `<section class="field ${s.night?'nightField':''}" style="${style}" data-air="${air}">
+    <div class="sky sky${r.condition}" aria-hidden="true"></div>
     <canvas aria-hidden="true" ${signal==='patrol'?'data-patrol="'+z+','+at+'"':''}></canvas>
     ${signal?'<div aria-hidden="true" class="fieldLight '+signal+'"></div>':''}
     <h2>${sectors[z][at]}</h2>
@@ -88,6 +89,7 @@ export function particles(){
   const ctx=canvas.getContext('2d')
   if(!ctx)return
   const air=canvas.parentElement.dataset.air
+  const storm=!!canvas.parentElement.querySelector('.sky5')
   const rain=air==='rain',snow=air==='snow',ash=air==='ash'
   const start=performance.now()
   let last=0,route
@@ -103,11 +105,11 @@ export function particles(){
     ctx.fillStyle=ash?'#ffc17f99':snow?'#fff9':'#fff2bc46'
     ctx.strokeStyle='#cee9ff4d'
     ctx.beginPath()
-    for(let i=0;i<(rain?125:snow?76:32);i++){
+    for(let i=0;i<(rain?(storm?225:125):snow?76:32);i++){
       const speed=(1+i%6/5)*(rain ? .42 : snow ? .038 : .012)
       const y=(i*211+t*speed)%h
-      const x=(w+i*97+Math.sin(i+t*.001)*14-y*.06)%w
-      if(rain){ctx.moveTo(x,y);ctx.lineTo(x-1,y+9)}
+      const x=(w+i*97+Math.sin(i+t*.001)*14-y*(storm ? .36 : .06))%w
+      if(rain){ctx.moveTo(x,y);ctx.lineTo(x-(storm?6:1),y+(storm?16:9))}
       else ctx.fillRect(x,snow?y:h-y,1+i%3,1+i%3)
     }
     if(rain)ctx.stroke()

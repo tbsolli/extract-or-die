@@ -307,3 +307,7 @@ Roll a role only when a site patrol appears. Save the role and cargo on arrival.
 Cargo follows normal value multipliers and must be packed. The Vault key uses the key slot and can pay for the tunnel exit. The scene names the role and cargo. The response dialog previews the item and adjusted chances.
 
 Stats count each resolved choice once, including fatal attempts. Viewing, cancelling or bypassing a patrol adds nothing. The raid log preserves each decision for the last 30 raids. Successful Sneak actions against all three roles earn Light fingers across raids, even if the operator later dies. No past decisions are inferred.
+
+## Dynamic World
+
+The forecast is saved on deployment. Every third completed move brings a different condition. The previous risk preview resolves first. The new condition prices arriving loot, including side searches. Existing items retain their value. Storms remove one noise after each arrival, including retreats. Waiting, fighting individual rounds, packing and searching spots never tick the forecast. Tap the weather in the status bar for details. Older raids start a forecast after the next move.

@@ -40,6 +40,11 @@ export function play(action,enabled,tier=0){
       source.stop(start+duration)
     }
     switch(action){
+      case 'thunder':
+        strike(.1,195,.44,.48)
+        strike(.22,108,.48,.56)
+        strike(.48,90,.46,.38)
+        break
       case 'footsteps':
         for(const [i,delay] of [.24,.58,.94].entries()){
           strike(delay,155,.26,.45+i*.14)

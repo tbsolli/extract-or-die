@@ -1214,3 +1214,32 @@ import {patrolOptions} from './docs/game.js'
     assert.deepEqual(s.stats.history[0].contacts,[{role,action:'Sneak',success:true}])
   }
 }
+
+import {advanceWorld,fronts,outlook} from './docs/world.js'
+import {siteMultiplier} from './docs/scavenge.js'
+{
+  for(let current=0;current<fronts.length;current++){
+    const r={step:3,condition:current,front:{at:3,next:(current+1)%6},log:['Arrived'],noise:2}
+    assert.equal(outlook({...r,step:2}),fronts[r.front.next][0]+' on arrival')
+    advanceWorld(r,()=>.99)
+    assert.equal(r.condition,(current+1)%6)
+    assert.notEqual(r.front.next,r.condition)
+    assert.equal(r.front.at,6)
+    assert.equal(r.noise,r.condition===5?1:2)
+    assert.equal(siteMultiplier({raid:r}),fronts[r.condition][2])
+  }
+  const s=fresh()
+  act(s,'deploy',0,()=>0)
+  const r=s.raid
+  r.front={at:3,next:4}
+  act(s,'search',0,()=>.99)
+  stageSite(s,()=>.99)
+  act(s,'inspectSpot',0)
+  assert.equal(r.front.at,3)
+  act(s,'search',0,()=>.99)
+  const loaded=restore(JSON.parse(JSON.stringify(s)))
+  act(loaded,'search',1,()=>.99)
+  assert.equal(loaded.raid.condition,4)
+  assert.equal(loaded.raid.front.at,6)
+  assert.equal(r.condition,0)
+}

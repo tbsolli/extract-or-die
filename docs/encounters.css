@@ -1,0 +1,21 @@
+.packing .eventHint{display:block;width:100%;min-height:44px;margin-bottom:6px;border-color:#87623a;background:#302719;color:#ffcd89;text-align:left}
+.decision:has(.encounterArt){padding:0;border:none}
+.encounterArt{isolation:isolate;position:relative;overflow:hidden;border-radius:9px;aspect-ratio:2.5;display:flex;flex-direction:column;justify-content:space-between;background:#171f1f;color:white}
+.encounterArt:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#050803ed,transparent 47%),url(encounters.webp) var(--x) var(--y)/200% 500% no-repeat}
+.encounterArt small{align-self:flex-start;background:#101511db;color:#ffd396;padding:5px 9px;font-size:10px}
+.encounterArt h2{margin:0;padding:8px 10px;font:800 clamp(18px,5vw,24px) Arial;letter-spacing:0;text-shadow:0 2px 4px #000}
+.eventChoices p{margin:8px 0;line-height:1.35;color:#e7eadf}
+.eventChoices .route{min-height:50px}
+@media (orientation:landscape) and (min-width:530px) and (max-height:540px){
+ .mapSheet:has(.encounterArt){padding:6px 10px}
+ .decision:has(.encounterArt){display:grid;grid-template-columns: minmax(0,1fr) minmax(290px,55%);gap:10px;align-items:center}
+ .encounterArt{aspect-ratio:auto;height:clamp(120px,39dvh,185px)}
+ .encounterArt h2{font-size:18px}
+ .encounterArt:before{background-size:auto,max(200%,calc(5 * clamp(120px,39dvh,185px))) 500%}
+ .eventChoices p{font-size:13px;margin:0 0 5px}
+ .eventChoices .route{font-size:13px;padding:4px 8px;margin-bottom:3px;min-height:44px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .encounterArt:before{animation:encounterIn .5s ease-out}
+ @keyframes encounterIn{from{transform:scale(1.06);opacity:.45}}
+}

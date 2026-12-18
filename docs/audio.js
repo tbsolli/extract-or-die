@@ -40,6 +40,27 @@ export function play(action,enabled,tier=0){
       source.stop(start+duration)
     }
     switch(action){
+      case 'footsteps':
+        for(const [i,delay] of [.24,.58,.94].entries()){
+          strike(delay,155,.26,.45+i*.14)
+          strike(delay+.035,1150,.21,.15+i*.05)
+          strike(delay,79,.14,.04,true)
+        }
+        break
+      case 'distress':
+        for(const delay of [.2,.38,.56,.94]){
+          strike(delay,840,delay<.9?.12:.36,.043,true)
+        }
+        break
+      case 'radioCall':
+        strike(.22,2100,.38,.21)
+        strike(.25,680,.13,.036,true)
+        strike(.4,960,.19,.033,true)
+        break
+      case 'warning':
+        strike(.22,410,.29,.045,true)
+        strike(.52,295,.43,.048,true)
+        break
       case 'build':
         strike(0,340,.16,.5)
         strike(.12,490,.18,.4)

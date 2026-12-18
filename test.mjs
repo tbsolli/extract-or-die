@@ -950,3 +950,48 @@ for(const zone of [0,1,2]){
   r.closed=true
   assert.equal(lootCleared(r),false)
 }
+
+import {nextEvent} from './docs/events.js'
+import {encounterArt,encounterCue} from './docs/encounters.js'
+{
+  const rolls=Array.from({length:1000},(_,i)=>nextEvent({step:2},()=>i/1000))
+  assert.equal(rolls.filter(id=>id==='wreck').length,50)
+  assert.equal(new Set(rolls).size,9)
+  for(const event of new Set(rolls)){
+    assert.ok(!encounterArt(event,'Test').includes('undefined'))
+    for(let i=0;i<100;i++)assert.notEqual(nextEvent({step:2,lastEvent:event},()=>i/100),event)
+  }
+  assert.equal(encounterCue(0),'footsteps')
+  assert.equal(encounterCue('wreck'),'distress')
+}
+for(const [event,cost,reward] of [['courier','Tape','Vault key'],['mechanic','Wire','Battery']]){
+  const s=fresh()
+  act(s,'deploy',0,()=>0)
+  const r=s.raid
+  r.event=event
+  const before=structuredClone(s)
+  act(s,'search',1)
+  assert.deepEqual(s,before)
+  r.bag.push({name:cost,tier:0,base:15,pos:0})
+  act(s,'search',1,()=>.99)
+  assert.equal(r.step,1)
+  assert.equal(r.bag.length,0)
+  assert.equal(r.found[0].name,reward)
+  assert.equal(s.stats.fieldTrades,1)
+  assert.equal(r.map.ammo,event==='mechanic'?9:6)
+  assert.equal(restore(structuredClone(s)).raid.map.ammo,r.map.ammo)
+}
+for(const choice of [0,1,2]){
+  const s=fresh()
+  act(s,'deploy',1,()=>0)
+  s.raid.event='wreck'
+  act(s,'search',choice,()=>.99)
+  assert.equal(s.raid.event,null)
+  if(choice===0)assert.equal(s.raid.found.length,0)
+  if(choice===1)assert.equal(s.raid.found[0].name,'Medkit')
+  if(choice===2){
+    assert.deepEqual(s.raid.found.slice(0,2).map(i=>i.name),['Gold bar','Diamond'])
+    assert.equal(s.stats.goldCases,1)
+    assert.equal(s.raid.bag.length,0)
+  }
+}

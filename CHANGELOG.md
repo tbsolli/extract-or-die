@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.8.4 — Living Encounters
+
+- Add a courier, mechanic and rare helicopter wreck. Trade packed supplies, search for cargo or walk away. Track survivor trades and gold cases in Stats.
+- Illustrate ten encounters and add footsteps, radio calls and warning signals. Preview events from Loot without spending a move.
+
 ## V0.8.3 — From loot to the next route
 
 - Return to the map or pending event after the last pickup, case choice or empty search. Highlight reachable sites without moving the player.

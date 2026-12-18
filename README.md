@@ -41,3 +41,4 @@ See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md
 25. Compare each level in Build history for Generator, Storage and Bitcoin Farm. Check the gold MAX badge at level ten and confirm all ten illustrations load offline.
 26. Open Generator and tap the left arrow for Trophy Room. Cycle through all eight rooms, scroll, rotate and check Rooms returns to the overview offline.
 27. Clear a site by tap and by drag. Verify outstanding cases appear above the pack, optional searches keep Next available, and a cleared site shows the next event or highlighted map routes without advancing time. Check an empty last search, full pack, manual rearrangement and offline play.
+28. Check the footsteps warning with sound on and off. Preview the event from Loot and return without spending a move. Trade Tape and Wire, check ammo, reload offline and inspect the rare wreck reward. Verify three choices in portrait and landscape.

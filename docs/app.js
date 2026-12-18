@@ -19,6 +19,7 @@ import {haul} from './game.js'
 import {earned,medals} from './stats.js'
 import {report,profile,showcase,shareText,callSign} from './report.js'
 import {rooms,plans,project,count,capacity,enough,supplyNames,parts} from './base.js'
+import {encounterArt,encounterCue} from './encounters.js'
 import {available,region} from './events.js'
 import {cells,size,move,fits} from './grid.js'
 import {installArt,art} from './art.js'
@@ -146,7 +147,7 @@ function lobby(){
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.8.3</small></h2>`+
+    <h2>Select raid location <small>V0.8.4</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -366,7 +367,7 @@ function raid(r){
   const nav=(i,title,sub)=>button('raidTab',title+'<small>'+sub+'</small>',i,tab===i?'active':'')
   let body
   if(tab===1){
-    body=`<div class="mapSheet packing"><div class="report">${log}</div>
+    body=`<div class="mapSheet packing">${event?button('raidTab','⚠ '+event[0]+' ›<small>'+log+'</small>',0,'eventHint'):'<div class="report">'+log+'</div>'}
       ${lootPanel(r,fx)}</div>`
   }else if(tab===2){
     body=`<div class="mapSheet"><h2>${zones[r.zone][0]} <small>${ranks[r.map.level]} · ${r.map.ammo} rounds</small></h2>
@@ -385,11 +386,11 @@ function raid(r){
       <h2>Raid log</h2>${r.log.map(line=>'<p>'+line+'</p>').join('')}</div>`
   }else if(event){
     body=`<div class="mapSheet"><div id="decision" class="decision alert ${r.event==='boss'?'boss':''}">
-      ${r.event==='boss'?arena(state,true):''}
-      <h2>⚠ ${event[0]}</h2><p>${emptySearch?'Nothing found. ':''}${event[1]}</p>
+      ${r.event==='boss'?arena(state,true)+'<h2>⚠ '+event[0]+'</h2>':encounterArt(r.event,event[0])}
+      <div class="eventChoices"><p>${emptySearch?'Nothing found. ':''}${event[1]}</p>
       ${sealed(r)?'<small class="risk1">Moving skips the free search</small>':loose?'<small class="risk1">Moving leaves loose loot behind</small>':''}
       ${choices(r).map((option,i)=>routeButton(r,option,i)).join('')}
-      </div><p>${log}</p>${briefing(r)}</div>`
+      </div></div><p>${log}</p>${briefing(r)}</div>`
   }else{
     body=`<div class="mapBody${cleared?' chooseNext':''}">${chart(state)}
       <div class="mapSide">
@@ -677,6 +678,7 @@ document.addEventListener('click',async event=>{
   const cue=action==='inspectSpot'?r.found.length>previousFinds?'unseal':'rustle':action==='travel'?'search':action==='claim'?'success':action==='extract'||action==='search'||action==='fight'
     ? result ? (result.survived?'success':'death') : hit?'hit':action
     : action
+  if(r&&step!=null&&step!==r.step&&r.event!=null)play(encounterCue(r.event),state.sound)
   if(ended||!turn)play(ended?(result.survived?'home':'fallen'):picked?soundFor(picked):cue,state.sound,tier)
   render()
   if(action==='build')$('.roomPhoto')?.classList.add('constructed')

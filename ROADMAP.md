@@ -49,6 +49,8 @@
 
 - **V0.8.3** Automatic return from cleared sites, highlighted routes and one-tap continuation from optional searches.
 
+- **V0.8.4** Living Encounters. Illustrated event choices, survivor trades, rare helicopter cargo and sound cues.
+
 ## Next priorities
 
 - Playtest extra search frequency, noise and loot value before expanding encounters, injuries or item condition.

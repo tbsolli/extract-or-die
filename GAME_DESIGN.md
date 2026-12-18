@@ -14,7 +14,7 @@ Single-player mobile extraction roguelite inspired by Escape from Tarkov, Balatr
 
 Start with 100 HP. Choose a connected site on the sector map. Each site uses a field pack, car wreck, medic tent, arms crate or vault loot table. A vault guarantees a rare or better item. Noise ranges from zero to six and adds six percentage points per level to the hit chance. Each route shows its final hit chance and damage before selection. A hit has a 40% chance to cause bleeding. Bleeding costs five HP on each subsequent move, even when hiding. Packing and healing take no move. Consume a packed medkit to recover up to 40 HP and stop bleeding.
 
-After two moves, a patrol, tripwire, sniper, airdrop, convoy or wounded scout appears. After the boss window, further events roll after ordinary searches at 18% plus six percentage points per noise level. At zero HP the raid ends.
+After two moves, one of nine encounters appears. After the boss window, further events roll after ordinary searches at 18% plus six percentage points per noise level. At zero HP the raid ends.
 
 Each search replaces the site with three finds on survival. Higher-risk zones and deeper searches increase the chance of uncommon, rare and legendary items over common goods. Risk caps at 95%. The free backpack holds 12 cells. Swap freely with the current site. Only packed items can be extracted. Death loses unsecured items. Exit costs depend on the route.
 
@@ -62,7 +62,7 @@ The Hideout tag on site means the combined stash and backpack still lack that it
 
 ## V0.22 — Unpredictable Raids
 
-The first encounter is equally likely to be any of six events. An airdrop offers a Medkit or a Vault key and rare loot. Pick Tools or Fuel and rare loot at a convoy. Spend a packed Medkit to help a wounded scout for a key or risk a hit to take the radio.
+The first encounter has a 5% chance to be a helicopter wreck. The other eight outcomes share the remaining probability equally. An airdrop offers a Medkit or a Vault key and rare loot. Pick Tools or Fuel and rare loot at a convoy. Spend a packed Medkit to help a wounded scout for a key or risk a hit to take the radio.
 
 A hidden site appears after move four (65%) or five. Spend a Vault key for quiet entry and bonus rare loot or force the lock at a risk. A boss appears after move six if available and noise is at least three, otherwise on a 50% roll or after move seven. Resolving another event always takes priority. You can leave or retreat. Bleeding still applies to retreat.
 
@@ -138,7 +138,7 @@ Any raid of at least two moves refreshes offers, even on death. Each trader sell
 
 Each sector has nine sites. Tap a connected site to inspect the route, then commit to move. Returning to a visited site adds 10 risk points. Encounters interrupt travel without moving the operator on the map.
 
-Each map has an optional guarded position. Confirm engagement to leave loose loot behind. Six rounds per raid fuel single shots (one round), bursts (three) or a flank (two). Weapons improve damage. A killing shot prevents return fire. Retreat spends a move without moving or looting and resets guard health. Victory spends a move, secures the position for the raid and grants rare or better loot. Bleeding ticks per move, not per shot.
+Each map has an optional guarded position. Confirm engagement to leave loose loot behind. Each raid starts with six rounds for single shots (one round), bursts (three) or a flank (two). Weapons improve damage. A killing shot prevents return fire. Retreat spends a move without moving or looting and resets guard health. Victory spends a move, secures the position for the raid and grants rare or better loot. Bleeding ticks per move, not per shot.
 
 Each operator earns XP separately per sector at raid end. Award 4 per distinct destination excluding spawn, 12 for the guard, 15 for the boss and 12 for surviving at least two moves and extracting. Only the extraction bonus requires survival. Unlocks apply on the next deployment.
 
@@ -246,3 +246,12 @@ The sticky room tabs include previous and next arrows in overview order. Navigat
 A successful pickup by tap or drag, a case choice or the last empty search returns the player to the map when no loose items, unclaimed case or affordable searches remain. Pending encounters take precedence. This also applies in the opening Ridge scene. No move is spent and no route is preselected. The player previews a highlighted destination before moving.
 
 When items remain, keep the pack open for swaps. Once the free search is complete, highlight Next if nothing else fits or only optional searches remain. Show unclaimed case choices above the pack once loose items are gone. Suppress accidental second taps on newly revealed encounters or case choices for 350 ms.
+
+## Living Encounters
+
+The first encounter and later random encounters use the same pool. Exclude the previous event. If the previous encounter was a wreck, the eight regular outcomes share the entire roll. Secret doors and boss timing are unchanged. Footsteps announce a patrol, a distress tone signals a wreck and radio calls announce survivors or drops. The Loot banner remains visible when muted. Inspecting the event spends no move and leaves loose loot intact. Choosing a response spends a move, including retreat.
+
+- A courier trades a Vault key for packed Tape. Following her trail instead risks a hit for a Medkit.
+- A mechanic trades a Battery and three immediate rounds for packed Wire. Searching the workshop risks a hit for Tools and a rare or better item.
+- The wreck cabin offers a Medkit. Opening the gold case adds three noise before the usual cap and risks a heavy hit for a Gold bar and Diamond.
+- Surviving a trade or opening the gold case advances the corresponding statistic. Pack rewards from the free search and extract to secure them. The wounded scout exchange also counts as a trade.

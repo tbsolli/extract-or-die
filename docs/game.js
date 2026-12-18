@@ -242,6 +242,8 @@ function explore(s,site,random){
   if(!r.hp)return finish(s,false)
   r.found=site.hit===null&&!site.cost?[]:finds(r,site,random)
   specialLoot(r,site,r.found)
+  if(site.trade)s.stats.fieldTrades=(s.stats.fieldTrades??0)+1
+  if(site.cargo)s.stats.goldCases=(s.stats.goldCases??0)+1
   if(site.trophy){
     r.trophy=r.found[0].name
     r.log[0]='Boss down · '+r.log[0]

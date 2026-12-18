@@ -150,26 +150,24 @@ export function play(action,enabled,tier=0){
   }
 }
 
-// A low filtered rain bed with slowly varying gusts, only inside the depot.
+// Filtered ambience changes with the environment and stops outside scenes.
 let rain
 export function ambience(active){
-  if(!active){
-    if(rain){rain.source.stop();rain.wind.stop();rain=null}
-    return
-  }
+  if(rain&&rain.air!==active){rain.source.stop();rain.wind.stop();rain=null}
+  if(!active)return
   if(rain||!context)return
   const source=context.createBufferSource(),filter=context.createBiquadFilter()
   const gain=context.createGain(),wind=context.createOscillator(),depth=context.createGain()
   source.buffer=noise
   source.loop=true
   filter.type='lowpass'
-  filter.frequency.value=2200
-  gain.gain.value=.065
+  filter.frequency.value=({rain:2200,snow:540,ash:350,dust:720})[active]
+  gain.gain.value=active==='dust' ? .027 : .065
   wind.frequency.value=.14
   depth.gain.value=.018
   wind.connect(depth).connect(gain.gain)
   source.connect(filter).connect(gain).connect(output)
   source.start()
   wind.start()
-  rain={source,wind}
+  rain={source,wind,air:active}
 }

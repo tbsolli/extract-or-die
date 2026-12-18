@@ -51,6 +51,8 @@
 
 - **V0.8.4** Living Encounters. Illustrated event choices, survivor trades, rare helicopter cargo and sound cues.
 
+- **V0.9.0** Immersive Raids. Full-screen search scenes in all sectors, interactive entry routes, weather and ambient audio.
+
 ## Next priorities
 
 - Playtest extra search frequency, noise and loot value before expanding encounters, injuries or item condition.
@@ -62,5 +64,5 @@
 
 ## Deferred polish
 
-- **Later, version TBD.** Extend the visual overhaul to the remaining sectors. Improve inventory renders, environments, menus, motion and sound. Verify commercial licensing before integrating external assets.
+- **Later, version TBD.** Improve inventory renders, environments, menus, motion and sound. Verify commercial licensing before integrating external assets.
 - **V1.0** Art and audio polish, balancing and mobile release preparation.

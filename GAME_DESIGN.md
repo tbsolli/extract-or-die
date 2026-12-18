@@ -174,13 +174,13 @@ Manhunt is opt-in on the loadout screen and resets on deployment. It guarantees 
 
 New Pine Ridge raids open at South Ridge. Inspect the medical crate for the Infirmary route or the truck for Gun shed. The lookout shows patrol and supply intelligence. Previewing costs nothing. Confirming a search performs one normal move with exactly the risk, loot and noise of the map route. The illustrated items are scenery. Actual finds appear in the backpack panel.
 
-Map opens the tactical interface. Before moving, South Ridge can be reopened. After a scene search, manage finds, take a sealed case or leave via extraction. Continue raid returns to the existing tactical interface for all later moves. Existing saves do not require a migration.
+Map opens the tactical interface. Before moving, South Ridge can be reopened. Confirming a destination opens its full-screen search scene. Use Map or Next to plan another move. Existing saves do not require a migration.
 
 The scene uses a WebP background with canvas weather and CSS fog and light. Reduced motion disables those effects. A filtered rain loop follows the game sound setting and stops when the scene is hidden. Rotation moves the drawer between the bottom and the right without starting another move.
 
 ## V0.7.2 — Physical Loot
 
-When a move yields loose items, the site determines the container. Infirmary and Fire tower positions use a locker, vault, outpost and Gun shed positions use a crate, and other positions use a duffel. The same map positions apply across sectors. Opening costs no move. Dropping a packed item into closed storage also opens it. Contents are generated once by the normal move and saved before opening. Older loose finds stay visible.
+For legacy saves with a single container, the site determines the container. Infirmary and Fire tower positions use a locker, vault, outpost and Gun shed positions use a crate, and other positions use a duffel. The same map positions apply across sectors. Opening costs no move. Dropping a packed item into closed storage also opens it. Contents are generated once by the normal move and saved before opening. Older loose finds stay visible.
 
 Opening reveals the items in sequence, with a gold highlight for legendary finds. Reduced motion skips the sequence. Tap for automatic placement or drag to the intended top-left cell. New items try their standard orientation first, then rotate if needed. Packed items keep their orientation when moved. Tap a packed item to rotate manually. Drag back to the open container or use Drop to leave an item. A key always goes into its own slot. Leaving the site still abandons loose items.
 
@@ -255,3 +255,11 @@ The first encounter and later random encounters use the same pool. Exclude the p
 - A mechanic trades a Battery and three immediate rounds for packed Wire. Searching the workshop risks a hit for Tools and a rare or better item.
 - The wreck cabin offers a Medkit. Opening the gold case adds three noise before the usual cap and risks a heavy hit for a Gold bar and Diamond.
 - Surviving a trade or opening the gold case advances the corresponding statistic. Pack rewards from the free search and extract to secure them. The wounded scout exchange also counts as a trade.
+
+## Immersive Raids
+
+Pine Ridge retains its South Ridge opening. Iron Works and Relay Station open at South Gate and Landing Pad with three route previews. Select a marker and confirm its route to travel. The tactical map includes all reachable destinations, including earned shortcuts.
+
+Arrival with loot opens the site scene. Portrait and landscape use different views of the same location with shared search IDs, labels, costs and contents. An item reveal opens the packing panel with compact search controls. View returns to the scene. Finishing available loot returns to remaining optional searches or the existing map and event flow. Switching views never rerolls loot or spends moves.
+
+Outdoor scenes use rain, ash or snow. Sheltered spaces use dust. Particles respect reduced motion and ambience follows the sound setting. These effects do not modify risk, weather conditions or loot.

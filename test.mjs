@@ -995,3 +995,26 @@ for(const choice of [0,1,2]){
     assert.equal(s.raid.bag.length,0)
   }
 }
+
+import {fieldView} from './docs/field.js'
+for(let zone=0;zone<3;zone++){
+  const run=fresh()
+  act(run,'deploy',zone,()=>0)
+  const pin=(action,body,id)=>`<button data-action="${action}" data-id="${id}">${body}</button>`
+  if(zone){
+    const entry=fieldView(run,pin)
+    assert.equal((entry.match(/previewPath/g)||[]).length,3)
+    assert.equal(run.raid.step,0)
+  }
+  act(run,'search',0,()=>.99)
+  stageSite(run,()=>0)
+  for(let at=0;at<9;at++){
+    run.raid.map.at=at
+    const before=structuredClone(run)
+    const scene=fieldView(run,pin)
+    assert.equal((scene.match(/inspectSpot/g)||[]).length,3)
+    assert.ok(scene.includes('field'+zone+'.webp'))
+    assert.doesNotMatch(scene,/undefined|NaN/)
+    assert.deepEqual(run,before)
+  }
+}

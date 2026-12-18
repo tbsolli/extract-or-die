@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.9.4 — One-tap updates
+
+- Check on launch, return and reconnection. Offer Update now in the lobby and allow a manual check.
+- Activate complete offline builds without forcing a reload during play. Add an upgrade link for older browser tabs.
+
 ## V0.9.3 — Patrol silhouettes
 
 - A patrolling soldier walks, pauses and sweeps a flashlight near an available rare radio. Use a still pose with reduced motion.

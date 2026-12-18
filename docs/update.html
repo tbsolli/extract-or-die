@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101310">
+<title>Update Extract or Die</title>
+<link rel="stylesheet" href="style.css">
+<main>
+  <h1>Extract <em>or</em> Die</h1>
+  <p role="status">Checking for updates…</p>
+  <button class="primary" onclick="location.replace('./')">Open game</button>
+</main>
+<script type="module">
+  // Older clients cache the lobby even on reload. This URL bypasses that entry.
+  try{
+    const {refresh}=await import('./updates.js')
+    await refresh()
+    location.replace('./')
+  }catch{
+    document.querySelector('p').textContent='Update failed. Check your connection and reload to retry.'
+  }
+</script>
+</html>

@@ -1105,3 +1105,13 @@ for(let zone=0;zone<3;zone++){
   act(s,'inspectSpot',r.site.spots.findIndex(spot=>spot.signal==='patrol'))
   assert.doesNotMatch(fieldView(s,()=>'',null),/data-patrol/)
 }
+
+import {readFileSync} from 'node:fs'
+{
+  const source=name=>readFileSync(new URL('./docs/'+name,import.meta.url),'utf8')
+  const version=source('app.js').match(/class="release"><small>V([\d.]+)</)[1]
+  const build='eod-'+version.replaceAll('.','')
+  assert.ok(source('sw.js').includes("const version='"+build+"'"))
+  assert.ok(source('updates.js').includes("const build='"+build+"'"))
+  assert.ok(source('sw.js').includes("'updates.js'"))
+}

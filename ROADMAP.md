@@ -59,6 +59,8 @@
 
 - **V0.9.3** Patrol silhouettes. Animated patrols and flashlight sweeps across all sectors.
 
+- **V0.9.4** One-tap updates. Background checks, lobby controls and legacy upgrade link.
+
 ## Next priorities
 
 - Playtest extra search frequency, noise and loot value before expanding encounters, injuries or item condition.

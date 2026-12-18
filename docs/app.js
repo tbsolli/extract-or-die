@@ -1,3 +1,4 @@
+import {startUpdates,showUpdate,checkUpdate} from './updates.js'
 import {bunker,roomDetail,roomTabs} from './hideout.js'
 import {chart,bindChart} from './tactical.js'
 import {arena,combatTurn,exchange} from './combat.js'
@@ -145,11 +146,11 @@ function marketView(){
     <p>One of each per cycle. Prices, stock and requests refresh after any raid of 2+ moves. Discounts included.</p>`
 }
 function lobby(){
-  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><small id="operator"></small>
+  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.9.4</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.9.3</small></h2>`+
+    <h2>Select raid location</h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -507,6 +508,7 @@ function render(){
   const packScroll=$('.packing')?.scrollTop
   const offset=$('.drawer')?.scrollTop
   $('main').innerHTML=state.raid?(leaving?extraction(state.raid):raid(state.raid)):selected!=null?loadout():result?debrief(state,result,button):page==='Skills'?training(state,button):screens[page]()
+  showUpdate()
   if(offset&&$('.drawer')&&state.raid.drawer===4)$('.drawer').scrollTop=offset
   document.body.classList.toggle('inRidge',!!$('.ridge'))
   document.body.classList.toggle('onMap',!!$('.tactical'))
@@ -544,6 +546,7 @@ document.addEventListener('click',async event=>{
   const target=event.target.closest('button')
   if(!target)return
   const {action,id}=target.dataset
+  if(action==='update')return checkUpdate()
   if((action==='search'||action==='claim')&&performance.now()<protectChoiceUntil)return
   if(action==='search'){
     const site=choices(state.raid)[id]
@@ -751,6 +754,4 @@ document.addEventListener('click',async event=>{
   }else $('main').className=''
 })
 render()
-if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{
-  $('aside').textContent='Offline installation failed. Reconnect and reload.'
-})
+startUpdates()

@@ -1,3 +1,4 @@
+import {enlist,settleFaction} from './factions.js'
 import {modes,deployMode,settleMode,protection,extraRisk} from './modes.js'
 import {registerFinds} from './collection.js'
 import {suffer,clearWound,treat} from './medicine.js'
@@ -217,6 +218,7 @@ function finish(s,survived,route="Killed in action",exit,payout){
   notes.push(...settleOperator(s,survived))
   notes.push(...settleMap(s,survived))
   notes.push(...settleMarket(s,survived))
+  notes.push(...settleFaction(s,survived))
   const lostGear=survived?[]:loseKit(s)
   if(r.mode===4&&r.reserve){s.kit=r.reserve.kit;s.night=r.reserve.night}
   s.raid=null
@@ -349,6 +351,7 @@ function resolvePatrol(s,id,random){
 export function act(s,action,id,random=Math.random) {
   const r=s.raid
   if(!r){
+    if(action==='enlist')return enlist(s,id)
     if(action==='mod')return fitMod(s,id)
     if(action==='mode'&&modes[id]){s.mode=id;s.hunt=false;return}
     if(action==='hunt'){s.mode=0;s.hunt=!s.hunt;return}

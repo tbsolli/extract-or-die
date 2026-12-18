@@ -1409,3 +1409,38 @@ import {modes,bonusValue,extraRisk} from './docs/modes.js'
     assert.equal(s.cash,cash+7+(mode===4?850:0))
   }
 }
+
+import {assignment,readyForExit,factions,chapter} from './docs/factions.js'
+{
+  const s=fresh()
+  for(let id=0;id<3;id++){
+    act(s,'enlist',id)
+    for(let task=0;task<3;task++){
+      const current=assignment(s)
+      assert.equal(current.step,task)
+      act(s,'deploy',id,()=>0)
+      const r=s.raid
+      r.step=5
+      r.map.cleared=true
+      r.map.path.push(4,2)
+      r.contacts=[{action:'Sneak',success:true}]
+      r.bag=current.items.map(name=>({name,tier:1,base:50,brought:true}))
+      if(current.items.length)assert.equal(readyForExit(s),false)
+      r.bag.forEach(i=>delete i.brought)
+      assert.ok(readyForExit(s))
+      const death=structuredClone(s)
+      act(death,'extract',0,()=>0)
+      assert.equal(chapter(death,id),task)
+      const cash=s.cash
+      act(s,'extract',1)
+      assert.equal(s.cash,cash+current.reward+Math.floor(r.bag.length*50*.7))
+      assert.equal(chapter(s,id),task+1)
+      if(task<2){
+        act(s,'enlist',(id+1)%3)
+        act(s,'enlist',id)
+      }
+    }
+    assert.equal(assignment(s),undefined)
+    assert.ok(earned(s).includes(factions[id].title))
+  }
+}

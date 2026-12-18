@@ -331,3 +331,7 @@ One roll per new primary search can add a collectible without replacing normal l
 ## Hardcore Operations
 
 Select one operation in Loadout. Manhunt and these modes are mutually exclusive. Lockdown adds 12 risk, 20 guard HP and 40% loot value. Blackout holds its condition through the raid. Ironman disables Safe box and multiplies found value by 1.35. Zero to Hero keeps gear and supplies at home, restores the loadout even on death and awards $850 for surviving four or more moves. Endless increases risk by three points per move. Newly found value rises by 15% per move up to triple. Normal risk caps still apply. Stats record attempts after one move and track best successful depth and haul.
+
+## Faction Campaigns
+
+Doc represents Lifeline, Forge represents Foundry and Echo represents Nightwatch. Start a campaign from Market. One faction is active at a time, alongside normal contracts. Switching preserves completed chapters. Each chapter requires a successful exit after at least two moves in a single raid. Brought supplies never count. Pay $350, $700 and $1,400 in order, then unlock a wearable service title. Intel and the extraction screen track the current objective.

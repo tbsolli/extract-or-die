@@ -286,3 +286,12 @@ progress{width:100%;height:7px;accent-color:var(--lime)}
 .release{margin:-12px 0 8px;display:flex;align-items:center;gap:12px;color:var(--muted)}
 #update{width:auto;min-height:44px;padding:6px 12px;font-size:13px}
 #update:not(.primary){background:transparent;border-color:transparent;color:var(--lime);text-decoration:underline;text-underline-offset:3px}
+
+.handler{background:linear-gradient(90deg,#080d09ef,transparent 74%),url(contacts.webp) center var(--row)/100% 302%;aspect-ratio:3;border-radius:9px;display:flex;flex-direction:column;justify-content:center;padding:3% 5%;margin:10px 0;border:1px solid #484c3e}
+.handler strong{font-size:clamp(28px,7vw,45px)}
+.handler small{font-size:clamp(10px,2vw,12px);color:#dfddca}
+.directive{border-left:3px solid #dcb27d;background:linear-gradient(105deg,#30291c,#1b2119);padding:12px;margin:9px 0;line-height:1.35;font-size:14px;border-radius:4px}
+.directive strong{display:block;font-size:19px;letter-spacing:0}
+.directive p{margin:4px 0 9px}
+.directive small{color:#f3d3a7;display:block;margin:2px 0}
+.directive .primary{margin-top:9px}

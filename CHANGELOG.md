@@ -1,5 +1,9 @@
 # Changelog
 
+## V0.13.0 — Faction Campaigns
+
+- Add nine linked assignments, three service titles and original trader portraits.
+
 ## V0.12.0 — Hardcore Operations
 
 - Offer five optional single-raid rulesets with personal records.

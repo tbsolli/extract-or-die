@@ -1,5 +1,10 @@
 # Changelog
 
+## V1.2.0 — The Operator Update
+
+- View and equip weapons, armor, optics and packs on a layered character. Track and wear uniforms and accessories earned through play.
+- Add a net worth breakdown, eight permanent wealth ranks, a rolling chart and per-raid changes.
+
 ## V1.1.0 — Operator chapters
 
 - Add eight permanent chapters with 24 objectives, direct navigation, post-raid guidance and one-time cash and XP rewards. Count existing records without locking any sector.

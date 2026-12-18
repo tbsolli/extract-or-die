@@ -1,3 +1,5 @@
+import {badge,locker,slots} from './locker.js'
+import {recordWealth,dress,signed,styleGoal} from './wealth.js'
 import {journey,chapterCard,collectChapters} from './chapters.js'
 import {loadSlot,writeSlot} from './saves.js'
 import {wordmark,tabIcon} from './identity.js'
@@ -43,6 +45,7 @@ const $=selector=>document.querySelector(selector)
 const damaged=new Set()
 const activeKey='eod-active'
 let active=0,panel=0,notification=''
+let slot=0,lockerTab=0
 let selected=null,leaving=false
 let state=fresh(),page='Raid',result
 const warn=()=> $('aside').textContent='Storage unavailable. Progress may be lost.'
@@ -183,8 +186,8 @@ function marketView(){
     <p>One of each per cycle. Prices, stock and requests refresh after any raid of 2+ moves. Discounts included.</p>`
 }
 function lobby(){
-  return `<section class="launch"><div><div class="command">${wordmark()}<p>Loot. Survive. Repeat.</p></div><div class="release"><small>V1.1.0</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div>
-    ${career(state,button)}${chapterCard(state,button)}
+  return `<section class="launch"><div><div class="command">${wordmark()}<p>Loot. Survive. Repeat.</p></div><div class="release"><small>V1.2.0</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div>
+    ${badge(state)}${career(state,button)}${chapterCard(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${campaignStatus()}${jobList()}</div>
     <div class="sortie"><h2>Select raid location</h2>`+
@@ -212,6 +215,13 @@ function attachments(){
     ${!armed?'<small>Equip a weapon to use attachments</small>':''}</details>`
 }
 let modOpen=false
+const gearRow=([name,cost,slot,power],id)=>{
+      const owned=state.owned.includes(id)
+      const active=state.kit[slot]===id
+      const effect=slot==='Pack'?'4 × '+power/4+' · '+power+' cells':slot==='Weapon'?'−'+power+' risk · '+weaponNotes[id]:slot==='Armor'?'−'+power+'% damage':'Unlock night raids'
+      return button('equip',`${art(name)}<span>${name}<small>${effect}</small></span>
+        <span>${active?'Remove':owned?'Equip':'Buy $'+cost}</span>`,id,'route '+(active?'active':''),!owned&&state.cash<cost)
+    }
 function loadout(){
   const z=region({zone:selected})
   const b=state.base
@@ -241,13 +251,7 @@ function loadout(){
     }).join('')}
     <h2>Loadout <small>$${kitValue(state)} at risk</small></h2>
     ${attachments()}
-    ${gear.map(([name,cost,slot,power],id)=>{
-      const owned=state.owned.includes(id)
-      const active=state.kit[slot]===id
-      const effect=slot==='Pack'?'4 × '+power/4+' · '+power+' cells':slot==='Weapon'?'−'+power+' risk · '+weaponNotes[id]:slot==='Armor'?'−'+power+'% damage':'Unlock night raids'
-      return button('equip',`${art(name)}<span>${name}<small>${effect}</small></span>
-        <span>${active?'Remove':owned?'Equip':'Buy $'+cost}</span>`,id,'route '+(active?'active':''),!owned&&state.cash<cost)
-    }).join('')}
+    ${gear.map(gearRow).join('')}
     ${state.kit.Optics!=null?button('night',state.night?'Night · 2× loot value, +12% risk':'Day · Switch to night',0,'route active'):''}
     <p>Free pack · 4 × 3. Equip one item per category. Buying equips immediately. Remove all to run free.</p>
     ${actions}`}`
@@ -586,7 +590,7 @@ function render(){
   unbind?.()
   const packScroll=$('.packing')?.scrollTop
   const offset=$('.drawer')?.scrollTop
-  $('main').innerHTML=state.raid?(leaving?extraction(state.raid):raid(state.raid)):selected!=null?loadout():result?debrief(state,result,button):page==='Skills'?training(state,button):screens[page]()
+  $('main').innerHTML=state.raid?(leaving?extraction(state.raid):raid(state.raid)):selected!=null?loadout():result?debrief(state,result,button):page==='Locker'?locker(state,button,slot,lockerTab,gearRow):page==='Skills'?training(state,button):screens[page]()
   showUpdate()
   if(offset&&$('.drawer')&&state.raid.drawer===4)$('.drawer').scrollTop=offset
   document.body.classList.toggle('atBase',!!$('.launch'))
@@ -651,6 +655,7 @@ document.addEventListener('click',async event=>{
   const {action,id}=target.dataset
   if(action==='update')return checkUpdate()
   if(action==='dress'&&!confirm('Use 1 Tape and 1 Soap for 15 HP and clear all wounds? This can break item combos.'))return
+  if(action==='equip'&&page==='Locker'&&!state.owned.includes(Number(id))&&!confirm('Buy and equip '+gear[id][0]+' for $'+gear[id][1]+'?'))return
   if(action==='mod'&&!state.mods?.includes(Number(id))){
     const m=mods[id]
     const cost=Object.entries(m.parts).map(([part,n])=>n+' '+part).join(' + ')
@@ -796,7 +801,20 @@ document.addEventListener('click',async event=>{
     profile(state).name=name
     page='Raid'
     scrollTo(0,0)
-  }else if(action==='select'){
+  }else if(action==='Locker'){
+    page='Locker'
+    lockerTab=slot=0
+    scrollTo(0,0)
+  }else if(action==='slot'&&slots[id]){
+    slot=Number(id)
+    lockerTab=0
+  }else if(action==='lockerTab')lockerTab=Number(id)
+  else if(action==='trackStyle')state.styleGoal=state.styleGoal===Number(id)?null:Number(id)
+  else if(action==='uniform'||action==='accent'){
+    dress(state,action,Number(id))
+    if(state.styleGoal===Number(id)+(action==='accent'?5:0))delete state.styleGoal
+  }
+  else if(action==='select'){
     selected=Number(id)
     scrollTo(0,0)
   }else if(action==='leave'||action==='back'){
@@ -833,7 +851,10 @@ document.addEventListener('click',async event=>{
     if(unlocked.length)notification=[notification,'Unlocked · '+unlocked.join(' · ')].filter(Boolean).join(' · ')
   }
   const ended=step!=null&&!!result
+  recordWealth(state,ended?result:null)
   if(ended){
+    if(result.change!=null)result.notes.unshift("Net worth "+signed(result.change))
+    if(styleGoal(state))result.notes.push(styleGoal(state))
     const path=journey(state)
     if(previousChapter!=null&&path.cleared>previousChapter)result.notes.unshift("Chapter complete · Claim rewards in Raid")
     else if(path.current)result.notes.push("Next · "+path.current.goals.find(g=>!g.done).label)
@@ -880,5 +901,6 @@ document.addEventListener('click',async event=>{
     scrollTo(0,0)
   }else $('main').className=''
 })
+recordWealth(state)
 render()
 startUpdates()

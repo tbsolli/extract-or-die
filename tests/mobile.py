@@ -57,6 +57,7 @@ def smoke(browser, width, height):
     tap('[data-action=review][data-id="1"]')
     tap("dialog[open] .primary")
     page.wait_for_selector(".debrief")
+    assert "Net worth" in page.locator(".debrief").inner_text()
     page.reload()
     tap(".chapters > summary")
     assert "Establishing Base" in page.locator(".chapters").inner_text()
@@ -65,6 +66,11 @@ def smoke(browser, width, height):
     page.wait_for_selector(".zone")
     assert page.evaluate("JSON.parse(localStorage['eod-v1']).chaptersPaid") == 1
     assert not page.locator("[data-action=collectChapters]").count()
+    tap(".chapters > summary")
+    tap(".badge")
+    tap('[data-action=lockerTab][data-id="2"]')
+    assert page.locator(".trend").count() == 1
+    tap(".lockerHead button")
     tap(".chapters > summary")
     tap(".chapters [data-action=Hideout]")
     tap('[data-action=baseTab][data-id="3"]')

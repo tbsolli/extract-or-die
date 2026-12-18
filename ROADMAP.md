@@ -85,7 +85,11 @@
 
 - **V1.1.0** Operator chapters with retroactive progress and a compact, actionable lobby card.
 
+- **V1.2.0** Operator locker, trackable styles, net worth and permanent wealth ranks.
+
 ## Next priorities
+
+- Test style goals and wealth targets with established profiles. Consider additional wearable slots and an Elite uniform when progression extends beyond level 10.
 
 - Observe the first three chapters and late-game catch-up before extending level rewards, room upgrades, loot guidance and prestige.
 

@@ -1513,3 +1513,45 @@ import {journey,collectChapters} from './docs/chapters.js'
   assert.equal(collectChapters(restore(JSON.parse(JSON.stringify(old)))),'')
   assert.equal(journey(fresh()).pending.length,0)
 }
+
+import {assets,recordWealth,ledger,dress,styleGoal} from './docs/wealth.js'
+{
+  const s=fresh()
+  s.cash=1000000
+  s.stash=[{name:'Wire',base:25,tier:0}]
+  s.levels=[2,0,0]
+  s.base.levels[0]=2
+  recordWealth(s)
+  const start=assets(s).worth
+  assert.equal(start,1001725)
+  for(const id of [0,2,4,7,6])act(s,'equip',id)
+  assert.equal(assets(s).worth,start)
+  assert.equal(assets(s).stored,350)
+  assert.equal(ledger(s).title,'Millionaire')
+  dress(s,'uniform',1)
+  assert.equal(s.uniform,undefined)
+  s.styleGoal=1
+  assert.match(styleGoal(s),/0\/10/)
+  s.stats.wins=10
+  dress(s,'uniform',1)
+  dress(s,'accent',1)
+  assert.equal(s.uniform,1)
+  assert.equal(s.accents,2)
+  assert.match(styleGoal(s),/Ready/)
+  recordWealth(s)
+  const loss=assets(s).equipped
+  act(s,'deploy',0,()=>0)
+  s.raid.hp=1
+  s.raid.bleed=true
+  const loaded=restore(JSON.parse(JSON.stringify(s)))
+  const result=act(loaded,'search',0,()=>0)
+  recordWealth(loaded,result)
+  assert.equal(result.change,-loss)
+  assert.equal(ledger(loaded).title,'Millionaire')
+  assert.equal(loaded.accents,2)
+  assert.equal(assets(loaded).stored,350)
+  assert.deepEqual(loaded.wealth.history,[start,start-loss])
+  for(let i=0;i<35;i++)recordWealth(loaded,{notes:[]})
+  assert.equal(loaded.wealth.history.length,21)
+  assert.equal(fresh().wealth,undefined)
+}

@@ -60,3 +60,4 @@ See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md
 40. Check Hideout / Finds offline. Find an exhibit, leave it behind, then collect another and escape. Verify the first location, sell it, reload and check that the story remains.
 41. Try each operation, including an Ironman death with a full Safe box and Zero to Hero with gear and supplies. Check restoration after reload, score records and reset to Standard after settlement.
 42. Start Lifeline at Market, switch to another campaign and return. Verify a brought Medkit cannot complete Cold chain. Compare Intel with the extraction preview. Check progress, payout and title after offline play.
+43. Check all three destinations in portrait and landscape with sound on and off. Open Loadout and inspect the kit, then visit each footer tab. Check long names, reduced motion, offline art and Update now.

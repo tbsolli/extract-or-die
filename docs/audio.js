@@ -40,6 +40,31 @@ export function play(action,enabled,tier=0){
       source.stop(start+duration)
     }
     switch(action){
+      case 'forest':
+        strike(.04,460,.46,.24)
+        strike(.2,290,.4,.23)
+        strike(.32,1900,.12,.014,true)
+        break
+      case 'mill':
+        strike(.02,420,.27,.52)
+        strike(.07,158,.46,.07,true)
+        strike(.18,1080,.32,.19)
+        break
+      case 'relay':
+        strike(.01,1150,.38,.23)
+        strike(.14,920,.11,.032,true)
+        strike(.32,1380,.18,.026,true)
+        break
+      case 'enlist':
+        strike(.03,220,.24,.32)
+        strike(.14,560,.18,.035,true)
+        strike(.23,840,.24,.026,true)
+        break
+      case 'mod':
+      case 'place':
+        strike(0,1200,.1,.38)
+        strike(.05,390,.18,.35)
+        break
       case 'thunder':
         strike(.1,195,.44,.48)
         strike(.22,108,.48,.56)

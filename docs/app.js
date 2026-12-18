@@ -1,3 +1,4 @@
+import {wordmark,tabIcon} from './identity.js'
 import {assignment,factions,readyForExit} from './factions.js'
 import {modes,rule,protection} from './modes.js'
 import {gallery} from './gallery.js'
@@ -172,16 +173,15 @@ function marketView(){
     <p>One of each per cycle. Prices, stock and requests refresh after any raid of 2+ moves. Discounts included.</p>`
 }
 function lobby(){
-  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.13.0</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
+  return `<section class="launch"><div><div class="command">${wordmark()}<p>Loot. Survive. Repeat.</p></div><div class="release"><small>V0.14.0</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div>
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
-    ${campaignStatus()}
-    ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location</h2>`+
+    ${campaignStatus()}${jobList()}</div>
+    <div class="sortie"><h2>Select raid location</h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
-    <span>›</span>`,i,'zone z'+i)).join('')
+    <span>›</span>`,i,'zone z'+i)).join('')+'</div></section>'
 }
 
 function kitNames(){
@@ -209,7 +209,7 @@ function loadout(){
   const mode=rule(state)
   const start=button('deploy',state.mode?'Deploy · '+mode.name:state.hunt?'Deploy · Hunt':state.night?'Deploy · Night':'Deploy · Day',selected,'primary')
   const actions='<div class="actions">'+button('Raid','Back')+(over?button('Stash','Clear overflow',0,'primary'):start)+'</div>'
-  return `<h1>${zones[selected][0]}</h1>
+  return `<div class="deployment z${selected}"><small>Sector 0${selected+1} · ${zones[selected][1]} risk</small><h1>${zones[selected][0]}</h1><small>${state.mode===4?'Free kit':kitNames()}</small></div>
     <details class="operations"><summary>Operation · ${state.hunt?'Manhunt':mode.name}</summary>
       ${modes.map((op,i)=>button('mode','<span>'+op.name+'<small>'+op.info+'</small></span>',i,'route '+(!state.hunt&&op===mode?'active':''))).join('')}
     </details>
@@ -579,6 +579,7 @@ function render(){
   $('main').innerHTML=state.raid?(leaving?extraction(state.raid):raid(state.raid)):selected!=null?loadout():result?debrief(state,result,button):page==='Skills'?training(state,button):screens[page]()
   showUpdate()
   if(offset&&$('.drawer')&&state.raid.drawer===4)$('.drawer').scrollTop=offset
+  document.body.classList.toggle('atBase',!!$('.launch'))
   document.body.classList.toggle('inRidge',!!$('.ridge'))
   document.body.classList.toggle('onMap',!!$('.tactical'))
   if(packScroll&&$('.packing'))$('.packing').scrollTop=packScroll
@@ -592,7 +593,7 @@ function render(){
   syncAmbience()
   if($('#operator'))$('#operator').textContent=[state.profile.name,state.operator.title].filter(Boolean).join(' · ')
   if(notification)$('main').insertAdjacentHTML('afterbegin','<div class="intel" role="status">★ '+notification+'</div>')
-  $('footer').innerHTML=state.raid||selected!=null?'':Object.keys(screens).map(name=>button(name,name,0,!result&&page===name?'active':'')).join('')
+  $('footer').innerHTML=state.raid||selected!=null?'':Object.keys(screens).map(name=>button(name,tabIcon(name)+name,0,!result&&page===name?'active':'')).join('')
 }
 enableDrag(()=>editing||leaving?null:state.raid,(item,drop,collected)=>{
   if(collected)afterLoot(state.raid)
@@ -845,6 +846,7 @@ document.addEventListener('click',async event=>{
   render()
   if(action==='build')$('.roomPhoto')?.classList.add('constructed')
   if(ended)countHaul()
+  if(action==='select')play(['forest','mill','relay'][Number(id)],state.sound)
   if(action==='patrol'&&r)play(Number(id)===2?'volley':r.found.length>previousFinds?'success':Number(id)===1?'warning':'rustle',state.sound,2)
   if(action==='inspectSpot'||(action==='patrol'&&r&&r.found.length>previousFinds))reveal(play,state.sound,r.found.length-previousFinds)
   if(action==='unseal'){

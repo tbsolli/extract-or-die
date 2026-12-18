@@ -79,6 +79,8 @@
 
 - **V0.13.0** Faction Campaigns. Add nine linked assignments, three service titles and original trader portraits.
 
+- **V0.14.0** Deployment. Refresh the lobby, sector art, loadout and navigation with original illustrations, a stencil wordmark and sector sound cues.
+
 ## Next priorities
 
 - Compare Sneak and Engage results by role and check whether Courier keys make tunnel exits too common.

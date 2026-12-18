@@ -335,3 +335,7 @@ Select one operation in Loadout. Manhunt and these modes are mutually exclusive.
 ## Faction Campaigns
 
 Doc represents Lifeline, Forge represents Foundry and Echo represents Nightwatch. Start a campaign from Market. One faction is active at a time, alongside normal contracts. Switching preserves completed chapters. Each chapter requires a successful exit after at least two moves in a single raid. Brought supplies never count. Pay $350, $700 and $1,400 in order, then unlock a wearable service title. Intel and the extraction screen track the current objective.
+
+## Deployment
+
+Show the three raid destinations and use the existing Market tab for contract access. The operator name stays in the header. Wide screens place operator information beside the locations. Area-specific sound cues play on selection. Respect the device motion preference.

@@ -1,3 +1,4 @@
+import {wounds,fieldAid} from './medicine.js'
 import {fronts,outlook} from './world.js'
 import {startUpdates,showUpdate,checkUpdate} from './updates.js'
 import {bunker,roomDetail,roomTabs} from './hideout.js'
@@ -147,7 +148,7 @@ function marketView(){
     <p>One of each per cycle. Prices, stock and requests refresh after any raid of 2+ moves. Discounts included.</p>`
 }
 function lobby(){
-  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.9.8</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
+  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.9.9</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
@@ -295,7 +296,7 @@ function battle(r){
   const wound=damage(state,enemy.power)
   return `<section class="engagement">${arena(state)}<div>
     <div class="intel">${art(state.kit.Weapon==null?'Makarov':gear[state.kit.Weapon][0])}
-      <div>${r.hp} HP · ${m.ammo} rounds · Noise ${r.noise}/6<small>${m.report||'You fire first'}</small></div></div>
+      <div>${r.hp} HP · ${m.ammo} rounds · Noise ${r.noise}/6<small>${m.report||'You fire first'}${r.injury?' · '+wounds[r.injury][0]:''}</small></div></div>
     <p>A killing shot prevents return fire. Win for ${r.ops?.bounty?'a legendary Black tag':'rare loot'}. Each hit costs ${wound} HP. Retreat ends the fight without loot.</p>
     ${r.bleed?'<p class="risk2">Bleeding · −5 HP when combat ends, including retreat.</p>':''}
     ${combatOptions(state).map((shot,i)=>button('fight',`<span>${shot.name}<small>${shot.locked?(m.flanked?'Already used':'Requires Tracker'):shot.cost?shot.cost+' ammo · +'+shot.noise+' noise':'No ammo · −1 noise'}</small></span>
@@ -388,6 +389,7 @@ function raid(r){
   if(r.ridge)return depot(r,fx)
   const event=alertText(r)
   const kits=r.bag.filter(item=>item.name==='Medkit').length
+  const canDress=fieldAid(r)&&!fx.blocked
   const loose=r.found.length+(r.offers?.length?1:0)
   const canPack=tab===1&&(r.found.some(item=>packingPlan(r,[item]))||r.offers?.some(name=>canTake(r,{name})))
   const next=(tab===1||tab===FIELD)&&r.step&&!sealed(r)&&!r.closed&&!canPack&&!editing
@@ -410,7 +412,9 @@ function raid(r){
   }else if(tab===2){
     body=`<div class="mapSheet"><h2>${zones[r.zone][0]} <small>${ranks[r.map.level]} · ${r.map.ammo} rounds</small></h2>
       <p>${weather}</p>
-      ${r.front?`<div class="intel"><span><small>Forecast · ${outlook(r)}</small>${fronts[r.front.next][3]}<br>Changes after the route roll, before loot.</span></div>`:''}
+      ${r.injury?`<div class="intel">${art('Medkit')}<span>${wounds[r.injury][0]}<small>${wounds[r.injury][1]}</small></span></div>`:''}
+      ${button('dress','Field dressing · Tape + Soap<small>+15 HP · Clear injuries and bleeding</small>',0,'route',!canDress)}
+      ${r.front&&r.injury!=='head'?`<div class="intel"><span><small>Forecast · ${outlook(r)}</small>${fronts[r.front.next][3]}<br>Changes after the route roll, before loot.</span></div>`:''}
       ${briefing(r)}${jobList()}
       ${r.zone===0&&!r.step?button('returnRidge','South Ridge · Scene',0,'route'):r.site||!r.step?button('raidTab','View '+site,FIELD,'route'):''}
       <details><summary>What does risk mean?</summary>
@@ -420,7 +424,7 @@ function raid(r){
       <p>Tap a linked site, then tap its route to move. Moving leaves loose items behind. Pinch to zoom and drag to pan.</p>
       <p>Search the green point for normal loot. Extra searches cost noise, never moves. The +2 spot has better odds of rare loot. Distant shots cut its cost to +1. Scouts carry a Radio, medics carry a Medkit and couriers carry a Vault key for the tunnel. Medics are easier targets and couriers are harder. Patrol choices close above 3 noise. Noise and harder sectors lower your odds. Backtrack and night vision at night help Sneak. Weapons and Deadeye help Engage. Armor reduces damage. You can skip either search. Blue hidden caches always contain rare or legendary loot. Each noise point adds 6 risk points, or 10 in fog.</p>
       <p>Patrols advance each move. Threat rises every 3 moves. Revisits add ${trained(r,'Backtrack')?4:10} risk points. Noise increases danger. Route odds include all risks.</p>
-      <p>Medkits restore ${healing(r)} HP and stop bleeding.</p>
+      <p>Medkits restore ${healing(r)} HP and treat all wounds. Tape + Soap can be used in Intel. Both treatments consume supplies.</p>
       <p>${kitNames()} · $${kitValue(state)} at risk</p>
       ${button('rainSound',state.sound?'Sound on':'Muted')}
       <h2>Raid log</h2>${r.log.map(line=>'<p>'+line+'</p>').join('')}</div>`
@@ -448,13 +452,13 @@ function raid(r){
   const packHint=pending(r)&&!inField?'Search':r.closed?'Open':r.offers?.length?'Case':r.found.length?'Collect':
     backpack(r).reduce((n,item)=>n+cells(item).length,0)+'/'+r.capacity
   return `<section class="tactical"><div class="mapStatus">
-    <div><strong>${zones[r.zone][0]}</strong><small>${state.night?'Night':'Day'} · Move ${r.step} · ${site}</small></div>
+    <div><strong>${zones[r.zone][0]}</strong><small>${state.night?'Night':'Day'} · Move ${r.step} · ${r.injury?'<span class="risk2">'+wounds[r.injury][0]+'</span>':site}</small></div>
     ${button('raidTab',fronts[r.condition][0]+'<small>'+(outlook(r)||'Intel')+'</small>',2,'forecast'+(r.changedAt===r.step?' changed':''))}
     <div><b class="${r.hp<=35?'risk2':'risk0'}">${r.hp} HP</b><small class="${r.bleed?'risk2':''}">${r.bleed?'−5 HP/move · ':''}Noise ${r.noise}/6</small></div></div>
     ${body}
     <div class="mapNav">${next?button('raidTab','Next ›<small>'+(event?'Event':'Map')+'</small>',0,'nextStop'):nav(0,event?'Event':'Map',event?'Pending':'Routes')}${sceneShortcut?nav(FIELD,'Loot','Search'):nav(1,packTitle,packHint)}
-    ${nav(2,'Intel',r.ops?.hunt?'Hunt':'Log')}
-    ${button('heal','Heal<small>'+(fx.blocked?'Locked':'×'+kits)+'</small>',0,'',fx.blocked||!kits||r.hp===100&&!r.bleed)}
+    ${nav(2,'Intel',r.injury?'Wound':r.ops?.hunt?'Hunt':'Log')}
+    ${!kits&&canDress?button('dress','Treat<small>+15 HP</small>'):button('heal','Heal<small>'+(fx.blocked?'Locked':'×'+kits)+'</small>',0,'',fx.blocked||!kits||r.hp===100&&!r.bleed&&!r.injury)}
     ${button('leave','Leave<small>$'+haul(state)+'</small>',0,'leave')}</div></section>`
 }
 function stash(){
@@ -587,6 +591,7 @@ document.addEventListener('click',async event=>{
   if(!target)return
   const {action,id}=target.dataset
   if(action==='update')return checkUpdate()
+  if(action==='dress'&&!confirm('Use 1 Tape and 1 Soap for 15 HP and clear all wounds? This can break item combos.'))return
   if(action==='mod'&&!state.mods?.includes(Number(id))){
     const m=mods[id]
     const cost=Object.entries(m.parts).map(([part,n])=>n+' '+part).join(' + ')

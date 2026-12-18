@@ -1,3 +1,4 @@
+import {suffer,clearWound,treat} from './medicine.js'
 import {fronts,advanceWorld,forecast} from './world.js'
 export {conditions} from './world.js'
 import {inspectSpot,siteMultiplier,activeSignal,patrolType} from './scavenge.js'
@@ -85,7 +86,10 @@ const encounters = [
     ['Take cover','Crawl to aid','Raid the nest']]
 ]
 export function choices(r){
-  if(r.event==null)return paths(r,sites).map(site=>routeIntel(r,site))
+  if(r.event==null)return paths(r,sites).map(site=>{
+    if(r.injury==='leg'&&!site.guarded)site.noise++
+    return routeIntel(r,site)
+  })
   if(typeof r.event==='string')return specialChoices(r)
   const names=encounters[r.event][2]
   return [
@@ -265,6 +269,8 @@ function explore(s,site,random){
   for(const item of r.found)item.base=Math.round(item.base*multiplier)
   if(r.event!=null)r.lastEvent=r.event
   r.event=nextEvent(r,random)
+  if(r.injury==='head'&&r.step>=r.recoverAt)clearWound(r)
+  if(hit)suffer(r,random)
 }
 export const combatOptions=s=>attacks(s,danger(s))
 function fight(s,id,random){
@@ -282,6 +288,7 @@ function fight(s,id,random){
     r.step++
     return finish(s,false,'Killed by '+enemy.name)
   }
+  if(loss)suffer(r,random)
   if(m.enemy&&shot.power)return
   delete m.enemy
   if(!shot.power)return explore(s,{name:'Retreated',hit:null,noise:0,damage:0},random)
@@ -294,7 +301,7 @@ export function patrolOptions(s){
   const type=patrolType(r.site?.spots.find(x=>x.signal==='patrol'))
   const odds=n=>Math.max(10,Math.min(95,n-8*r.zone-7*r.noise))
   const sneak=odds(78+type.sneak+(trained(r,'Backtrack')?12:0)+(s.night&&s.kit.Optics!=null?10:0))
-  const engage=odds(84+type.engage+effect(s,'Weapon')+(trained(r,'Deadeye')?8:0))
+  const engage=odds(84+type.engage-(r.injury==='arm'?10:0)+effect(s,'Weapon')+(trained(r,'Deadeye')?8:0))
   return [
     {name:'Hide',chance:100,noise:-Math.min(2,r.noise),ammo:0},
     {name:'Sneak',type,chance:sneak,noise:0,ammo:0},
@@ -329,6 +336,7 @@ function resolvePatrol(s,id,random){
   spot.report=outcome+(noise?' · '+(noise>0?'+':'')+noise+' noise':'')
   r.log=[spot.report,...r.log].slice(0,4)
   if(!r.hp)return finish(s,false,'Killed by patrol')
+  if(loss)suffer(r,random)
 }
 
 export function act(s,action,id,random=Math.random) {
@@ -386,13 +394,15 @@ export function act(s,action,id,random=Math.random) {
     if(r.closed)r.closed=false
     r.found.push(...r.bag.splice(id,1))
   }
-  if(action==='heal'&&!effects(r).blocked&&(r.hp<100||r.bleed)){
+  if(action==='dress'&&!effects(r).blocked)return treat(r)
+  if(action==='heal'&&!effects(r).blocked&&(r.hp<100||r.bleed||r.injury)){
     const index=r.bag.findIndex(item=>item.name==='Medkit')
     if(index>=0){
       r.bag.splice(index,1)
       r.hp=Math.min(100,r.hp+healing(r))
       r.healed=true
       r.bleed=false
+      clearWound(r)
       r.log=['Medkit used · Stable',...r.log].slice(0,4)
     }
   }

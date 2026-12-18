@@ -1277,3 +1277,35 @@ import {routeBonus} from './docs/gear.js'
   s.mod=1
   assert.equal(combatOptions(s)[0].power,50)
 }
+
+import {suffer} from './docs/medicine.js'
+{
+  const s=fresh()
+  act(s,'deploy',1,()=>0)
+  const r=s.raid
+  const normal=choices(r)[0].noise
+  suffer(r,()=>0)
+  assert.equal(choices(r)[0].noise,normal+1)
+  r.bag=['Soap','Tape','Golden Skull'].map((name,pos)=>({name,pos}))
+  r.hp=45
+  r.bleed=true
+  act(s,'dress')
+  assert.equal(r.hp,60)
+  assert.equal(r.bleed,false)
+  assert.equal(r.injury,undefined)
+  assert.equal(r.bag.length,1)
+  const shot=combatOptions(s)[0].power
+  suffer(r,()=>.15)
+  assert.equal(combatOptions(s)[0].power,shot-8)
+  r.bag.push({name:'Medkit'})
+  act(s,'heal')
+  assert.equal(r.injury,'arm')
+  r.bag.shift()
+  act(s,'heal')
+  assert.equal(r.injury,undefined)
+  suffer(r,()=>.31)
+  assert.equal(outlook(r),'Forecast lost')
+  act(s,'search',0,()=>.99)
+  act(s,'search',0,()=>.99)
+  assert.equal(r.injury,undefined)
+}

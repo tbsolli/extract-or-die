@@ -16,7 +16,7 @@ export function soundFor(item){
   if(item.tier===3)return 'legendary'
   if(['Radio','Sensor','Battery','Field Relay','Geiger Counter','Chip','Cipher','Power Bank','Signal Scanner'].includes(item.name))return 'electronic'
   if(['Medkit','Soap','Tape','Filter'].includes(item.name))return 'fabric'
-  if(['Makarov','MP5','AK-74','M4A1'].includes(item.name))return 'weapon'
+  if(['Makarov','MP5','AK-74','M4A1','SVD'].includes(item.name))return 'weapon'
   return 'metal'
 }
 export function reveal(play,sound,count){

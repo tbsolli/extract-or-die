@@ -315,3 +315,7 @@ The forecast is saved on deployment. Every third completed move brings a differe
 ## Weapon Workshop
 
 Makarov singles are silent. MP5 reduces indoor travel risk by 12 points. AK-74 adds 14 Burst damage. M4A1 reduces Burst and Engage noise by one. SVD adds 10 Single shot damage and reduces outdoor travel risk by 14 points. Terrain bonuses apply to map routes only. Build attachments in Loadout using stash materials and an Armory. One fitted attachment works on any equipped gun and stays unlocked after death.
+
+## Field Medicine
+
+A surviving hit in travel, guard combat or a site patrol has a 36% wound chance, split equally across three injuries. One injury can coexist with bleeding. A leg wound adds one noise to ordinary travel. An arm wound reduces guard damage dealt by eight and Engage odds by ten points. Concussion hides upcoming forecasts for two moves. Treatment costs no move. One Soap and one Tape restore 15 HP and remove wounds. Medkits clear wounds too. Healing restrictions still apply.

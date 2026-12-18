@@ -74,7 +74,7 @@ export function hostile(r){
 }
 export function attacks(s,threat){
   const r=s.raid,m=r.map
-  const power=effect(s,'Weapon')
+  const power=effect(s,'Weapon')-(r.injury==='arm'?8:0)
   const weapon=s.kit.Weapon
   const quiet=Number(hasMod(s,0))
   const enemy=hostile(r)

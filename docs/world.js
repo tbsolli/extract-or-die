@@ -28,6 +28,7 @@ export function advanceWorld(r,random){
   if(r.condition===5)r.noise=Math.max(0,r.noise-1)
 }
 export function outlook(r){
+  if(r.injury==='head')return 'Forecast lost'
   if(!r.front)return ''
   const left=r.front.at-r.step
   return fronts[r.front.next][0]+(left===1?' on arrival':' in '+left+' moves')

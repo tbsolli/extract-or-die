@@ -19,3 +19,19 @@
  .encounterArt:before{animation:encounterIn .5s ease-out}
  @keyframes encounterIn{from{transform:scale(1.06);opacity:.45}}
 }
+
+#patrolChoice{padding:12px;width:min(94%,400px);background:#121712}
+#patrolChoice[open],#patrolChoice section{display:grid;gap:8px}
+#patrolChoice button{text-align:left;font-size:17px;padding:9px 12px}
+#patrolChoice b{float:right;color:var(--lime);letter-spacing:0}
+#patrolChoice span{display:block;color:#d9ddd2;font:14px/1.25 Arial;margin-top:4px}
+#patrolChoice .assault{border-color:#93553a;background:#30231d}
+#patrolChoice .assault span:last-child{color:#ffbd97}
+#patrolChoice button:last-child{background:transparent;text-align:center;color:var(--muted);font-size:14px}
+@media(orientation:landscape) and (max-height:540px){
+ #patrolChoice[open]{width:min(96%,700px);grid-template-columns:1fr minmax(270px,56%);padding:8px}
+ #patrolChoice .encounterArt{height:100%;aspect-ratio:auto}
+ #patrolChoice .encounterArt:before{background-size:auto,auto 500%}
+ #patrolChoice button{padding:6px 9px;font-size:15px}
+ #patrolChoice span{font-size:13px}
+}

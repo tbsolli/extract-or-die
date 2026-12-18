@@ -54,17 +54,18 @@ export function fieldView(s,button,preview){
     const pos=entry?[[20,55],[52,29],[80,58]][i]:[x,y]
     const coord=`--px:${pos[0]}%;--py:${pos[1]}%;--wx:${entry?pos[0]:a}%;--wy:${entry?pos[1]:b}%`
     const off=!entry&&!searchable(r,spot)
-    const text=entry?spot.name:spot.signal==='patrol'?'Rare radio':spot.secret?'Hidden cache':label
+    const text=entry?spot.name:spot.signal==='patrol'?'Patrol':spot.secret?'Hidden cache':label
     const note=entry?spot.guarded?'Guard':risk(s,spot)+'% risk':
+      spot.signal==='patrol'?(spot.open?'Gone':off?'Too loud':'Choose'):
       spot.stripped?'Looted':spot.open?spot.count?'Searched':'Empty':off?'Too loud':spot.signal==='cover'?'Cover +1 noise':spot.cost?'+'+spot.cost+' noise':'Free'
     const kind=entry?'pathPin':spot.secret?'secret':spot.cost?'side':'mainFind'
     return `<div class="anchor" style="${coord}">${button(entry?'previewPath':'inspectSpot',
       `<i aria-hidden="true">${off?'–':entry?'›':'+'}</i><span>${text}<small>${note}</small></span>`,i,'fieldPin '+kind+(spot.signal?' '+spot.signal:''),off)}</div>`
   }).join('')
   const last=r.site?.spots[r.site.last]
-  const hint=signal==='patrol'?'Patrol nearby · Radio costs +3 noise':
+  const hint=signal==='patrol'?'Tap Patrol · Hide, sneak or engage':
     signal==='cover'?'Gunfire cuts search noise from +2 to +1':
-    entry?'Tap a destination to preview':last?.count===0?'Picked clean · Try another spot':'Tap a spot to search · No move cost'
+    entry?'Tap a destination to preview':last?.report?last.report:last?.count===0?'Picked clean · Try another spot':'Tap a spot to search · No move cost'
   return `<section class="field ${s.night?'nightField':''}" style="${style}" data-air="${air}">
     <canvas aria-hidden="true" ${signal==='patrol'?'data-patrol="'+z+','+at+'"':''}></canvas>
     ${signal?'<div aria-hidden="true" class="fieldLight '+signal+'"></div>':''}

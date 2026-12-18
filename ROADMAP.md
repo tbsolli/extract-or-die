@@ -61,6 +61,8 @@
 
 - **V0.9.4** One-tap updates. Background checks, lobby controls and legacy upgrade link.
 
+- **V0.9.5** Interactive Patrols. Three optional responses with visible odds, costs and loot.
+
 ## Next priorities
 
 - Playtest extra search frequency, noise and loot value before expanding encounters, injuries or item condition.

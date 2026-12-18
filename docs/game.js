@@ -1,4 +1,4 @@
-import {inspectSpot,siteMultiplier} from './scavenge.js'
+import {inspectSpot,siteMultiplier,activeSignal} from './scavenge.js'
 import {deployOps,routeIntel,advance,pressure,settleOps} from './operations.js'
 import {newOperator,train,selectTitle,settleOperator,healing,trained} from './operator.js'
 import {newSectors,restoreMap,paths,arrive,settleMap,hostile,attacks} from './maps.js'
@@ -286,6 +286,46 @@ function fight(s,id,random){
   m.cleared=true
   return explore(s,{...sites[4],name:enemy.name+' defeated',to:5,guardedReward:true,secured:true,noise:0,damage:0,rare:true},random)
 }
+// Preview and resolution share the same odds, ammo cost and armor calculation.
+export function patrolOptions(s){
+  const r=s.raid
+  const odds=n=>Math.max(10,Math.min(95,n-8*r.zone-7*r.noise))
+  const sneak=odds(78+(trained(r,'Backtrack')?12:0)+(s.night&&s.kit.Optics!=null?10:0))
+  const engage=odds(84+effect(s,'Weapon')+(trained(r,'Deadeye')?8:0))
+  return [
+    {name:'Hide',chance:100,noise:-Math.min(2,r.noise),ammo:0},
+    {name:'Sneak',chance:sneak,noise:0,ammo:0},
+    {name:'Engage',chance:engage,noise:trained(r,'Controlled burst')?2:3,ammo:2,loss:damage(s,25+10*r.zone)}
+  ]
+}
+
+function resolvePatrol(s,id,random){
+  const r=s.raid
+  if(activeSignal(r)!=='patrol')return
+  const option=patrolOptions(s)[id]
+  if(!option||r.map.ammo<option.ammo)return
+  const spot=r.site.spots.find(x=>x.signal==='patrol')
+  const success=id===0||random()*100<option.chance
+  const noise=id===1&&!success?3:option.noise
+  const loss=success?0:option.loss||0
+  r.map.ammo-=option.ammo
+  r.noise+=noise
+  r.hp=Math.max(0,r.hp-loss)
+  const loot=success&&id!==0?spot.items:[]
+  if(success&&id===2)loot.push({name:'Sensor',tier:2,base:Math.round(110*siteMultiplier(s))})
+  r.found.unshift(...loot)
+  spot.open=true
+  spot.count=loot.length
+  delete spot.items
+  r.site.last=r.site.spots.indexOf(spot)
+  if(id!==0)s.stats.sideSearches=(s.stats.sideSearches??0)+1
+  const outcome=id===0?'Patrol passed':id===1?(success?'Radio stolen':'Spotted · No loot'):
+    success?'Patrol down · Radio + Sensor':'Patrol escaped · −'+loss+' HP'
+  spot.report=outcome+(noise?' · '+(noise>0?'+':'')+noise+' noise':'')
+  r.log=[spot.report,...r.log].slice(0,4)
+  if(!r.hp)return finish(s,false,'Killed by patrol')
+}
+
 export function act(s,action,id,random=Math.random) {
   const r=s.raid
   if(!r){
@@ -322,6 +362,7 @@ export function act(s,action,id,random=Math.random) {
     return
   }
   if(r.map.enemy)return action==='fight'?fight(s,id,random):undefined
+  if(action==='patrol')return resolvePatrol(s,id,random)
   if(action==='inspectSpot')return inspectSpot(s,id)
   if(action==='unseal')r.closed=false
   if(r.closed&&action==='claim')return

@@ -14,7 +14,7 @@ import {career,training} from './report.js'
 import {orders,collection,objectives} from './patches.js'
 import {huntStatus,grades,patrol,patrolRisk,threat,pressure,targets} from './operations.js'
 import {sectors,hostile,ranks,thresholds,perks,rank} from './maps.js'
-import {combatOptions} from './game.js'
+import {combatOptions,patrolOptions} from './game.js'
 import {missionItem,traders,contract,offer,request,discount,trade} from './market.js'
 import {effects,relics} from './relics.js'
 import {haul} from './game.js'
@@ -146,7 +146,7 @@ function marketView(){
     <p>One of each per cycle. Prices, stock and requests refresh after any raid of 2+ moves. Discounts included.</p>`
 }
 function lobby(){
-  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.9.4</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
+  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.9.5</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
@@ -399,7 +399,7 @@ function raid(r){
         <p>Bleeding costs another 5 HP per move, even when you avoid an attack. Use a Medkit to stop it.</p>
         <p>On the forest trail, enemies may attack as you leave. If you survive the hit, you still escape. Safe exits avoid the attack.</p></details>
       <p>Tap a linked site, then tap its route to move. Moving leaves loose items behind. Pinch to zoom and drag to pan.</p>
-      <p>Search the green point for normal loot. Extra searches cost noise, never moves. The +2 spot has better odds of rare loot. Distant shots cut its cost to +1. A patrol radio is always rare but costs +3 noise. You can skip either search. Blue hidden caches always contain rare or legendary loot. Each noise point adds 6 risk points, or 10 in fog.</p>
+      <p>Search the green point for normal loot. Extra searches cost noise, never moves. The +2 spot has better odds of rare loot. Distant shots cut its cost to +1. Patrol choices close above 3 noise. Noise and harder sectors lower your odds. Backtrack and night vision at night help Sneak. Weapons and Deadeye help Engage. Armor reduces damage. You can skip either search. Blue hidden caches always contain rare or legendary loot. Each noise point adds 6 risk points, or 10 in fog.</p>
       <p>Patrols advance each move. Threat rises every 3 moves. Revisits add ${trained(r,'Backtrack')?4:10} risk points. Noise increases danger. Route odds include all risks.</p>
       <p>Medkits restore ${healing(r)} HP and stop bleeding.</p>
       <p>${kitNames()} · $${kitValue(state)} at risk</p>
@@ -421,7 +421,7 @@ function raid(r){
       <div class="mapRail"><div>${r.ops?'Patrol · '+sectors[r.zone][patrol(r)]+' → '+sectors[r.zone][patrol(r,1)]:site}
       <small>${r.ops?.drop!=null?'Drop · '+(4-r.step)+' moves left · ':''}Threat ${threat(r)}/3 · ${r.map.ammo} rounds</small></div>
       <div class="scaleBar"><button data-zoom="0.8" aria-label="Zoom out">−</button><button data-zoom="reset" aria-label="Reset map">100%</button><button data-zoom="1.25" aria-label="Zoom in">+</button></div></div>
-      <div id="routeCard" aria-live="polite">${cleared?`<p class="nextPrompt">Choose your next stop</p><small>${emptySearch?'Nothing found · ':''}Tap a highlighted site to preview</small>`:
+      <div id="routeCard" aria-live="polite">${cleared?`<p class="nextPrompt">Choose your next stop</p><small>${r.site?.spots[r.site.last]?.report|| (emptySearch?'Nothing found':'Tap a highlighted site to preview')}</small>`:
         `<p>${log}</p><small>${loose?'Open Loot to pack finds before moving':weather}</small>`}</div></div></div>`
   }
   const sceneShortcut=tab!==FIELD&&tab!==1&&r.site&&pending(r)&&!loose
@@ -540,6 +540,24 @@ document.addEventListener('pointerdown',event=>{
   const area=cells(editing.item,Number(target.dataset.id),editing.turned)
   document.querySelectorAll('.cell').forEach(cell=>cell.classList.toggle('origin',area.includes(Number(cell.dataset.id))))
 })
+function showPatrol(){
+  const r=state.raid,dialog=$('#patrolChoice')
+  const [hide,sneak,engage]=patrolOptions(state)
+  const injury=engage.loss>=r.hp?'Fatal (−'+engage.loss+' HP)':'−'+engage.loss+' HP'
+  dialog.innerHTML=`
+    <div class="encounterArt" style="--x:0%;--y:0%">
+      <small>No move cost · Noise ${r.noise}/6</small><h2 id="patrolTitle">Patrol nearby</h2>
+    </div>
+    <section>
+      ${button('patrol','Hide <b>Safe</b><span>Let them pass · '+(hide.noise?hide.noise+' noise':'No loot')+'</span>',0)}
+      ${button('patrol','Sneak <b>'+sneak.chance+'% success</b><span>Steal radio silently · Failure +3 noise</span>',1)}
+      ${button('patrol','Engage <b>'+engage.chance+'% success</b><span>Radio + Sensor · +'+engage.noise+' noise</span><span>2 rounds · '+(r.map.ammo<2?'Not enough ammo':'Failure '+injury)+'</span>',2,'assault',r.map.ammo<2)}
+      ${button('cancelPatrol','Back · '+r.hp+' HP · '+r.map.ammo+' rounds')}
+    </section>`
+  dialog.showModal()
+  protectChoiceUntil=performance.now()+300
+}
+
 let animating=false
 document.addEventListener('click',async event=>{
   if(animating)return
@@ -547,6 +565,13 @@ document.addEventListener('click',async event=>{
   if(!target)return
   const {action,id}=target.dataset
   if(action==='update')return checkUpdate()
+  if(action==='inspectSpot'&&state.raid.site.spots[id].signal==='patrol')return showPatrol()
+  if(action==='cancelPatrol')return $('#patrolChoice').close()
+  if(action==='patrol'){
+    const dialog=$('#patrolChoice')
+    if(!dialog.open||performance.now()<protectChoiceUntil)return
+    dialog.close()
+  }
   if((action==='search'||action==='claim')&&performance.now()<protectChoiceUntil)return
   if(action==='search'){
     const site=choices(state.raid)[id]
@@ -706,8 +731,8 @@ document.addEventListener('click',async event=>{
     pathPreview=null
     tab=r.site?FIELD:r.offers?.length?1:0
   }
-  if(action==='inspectSpot'&&r?.found.length)tab=1
-  if(r&&['take','claim','inspectSpot','packAll','autoFit'].includes(action))afterLoot(r)
+  if((action==='inspectSpot'||action==='patrol')&&r?.found.length)tab=1
+  if(r&&['take','claim','inspectSpot','patrol','packAll','autoFit'].includes(action))afterLoot(r)
   if(!['switch','create'].includes(action)){
     const unlocked=earned(state).filter(name=>!before.includes(name))
     if(unlocked.length)notification=[notification,'Unlocked · '+unlocked.join(' · ')].filter(Boolean).join(' · ')
@@ -735,11 +760,12 @@ document.addEventListener('click',async event=>{
     if(signal)play(signal==='patrol'?'footsteps':'distantShots',state.sound)
     else if(r.event!=null)play(encounterCue(r.event),state.sound)
   }
-  if(ended||!turn)play(ended?(result.survived?'home':'fallen'):picked?soundFor(picked):cue,state.sound,tier)
+  if(ended||(!turn&&action!=='patrol'))play(ended?(result.survived?'home':'fallen'):picked?soundFor(picked):cue,state.sound,tier)
   render()
   if(action==='build')$('.roomPhoto')?.classList.add('constructed')
   if(ended)countHaul()
-  if(action==='inspectSpot')reveal(play,state.sound,r.found.length-previousFinds)
+  if(action==='patrol'&&r)play(Number(id)===2?'volley':r.found.length>previousFinds?'success':Number(id)===1?'warning':'rustle',state.sound,2)
+  if(action==='inspectSpot'||(action==='patrol'&&r&&r.found.length>previousFinds))reveal(play,state.sound,r.found.length-previousFinds)
   if(action==='unseal'){
     $('.opened')?.classList.add('opening')
     reveal(play,state.sound)

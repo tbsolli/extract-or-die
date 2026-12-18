@@ -1073,8 +1073,10 @@ for(const [signal,roll,cost] of [['patrol',.2,3],['cover',.4,1]]){
   const loaded=restore(JSON.parse(JSON.stringify(s)))
   assert.equal(activeSignal(loaded.raid),signal)
   const id=r.site.spots.findIndex(x=>x.signal)
-  act(loaded,'inspectSpot',id)
-  act(loaded,'inspectSpot',id)
+  for(let i=0;i<2;i++){
+    if(signal==='patrol')act(loaded,'patrol',2,()=>0)
+    else act(loaded,'inspectSpot',id)
+  }
   assert.equal(loaded.raid.noise,6)
   assert.equal(loaded.raid.step,1)
   assert.equal(loaded.stats.sideSearches,1)
@@ -1102,7 +1104,7 @@ for(let zone=0;zone<3;zone++){
     assert.ok(fieldView(s,()=>'',null).includes('data-patrol="'+zone+','+at+'"'))
     assert.deepEqual(r,before)
   }
-  act(s,'inspectSpot',r.site.spots.findIndex(spot=>spot.signal==='patrol'))
+  act(s,'patrol',0)
   assert.doesNotMatch(fieldView(s,()=>'',null),/data-patrol/)
 }
 
@@ -1114,4 +1116,58 @@ import {readFileSync} from 'node:fs'
   assert.ok(source('sw.js').includes("const version='"+build+"'"))
   assert.ok(source('updates.js').includes("const build='"+build+"'"))
   assert.ok(source('sw.js').includes("'updates.js'"))
+}
+
+import {patrolOptions} from './docs/game.js'
+{
+  const base=fresh()
+  act(base,'deploy',1,()=>0)
+  act(base,'search',0,()=>.99)
+  base.raid.noise=3
+  stageSite(base,()=>.2)
+  const id=base.raid.site.spots.findIndex(x=>x.signal==='patrol')
+  const s=structuredClone(base)
+  act(s,'inspectSpot',id)
+  assert.deepEqual(s,base)
+  s.raid.map.ammo=1
+  const low=structuredClone(s)
+  act(s,'patrol',2)
+  assert.deepEqual(s,low)
+  act(s,'patrol',0)
+  assert.equal(s.raid.noise,1)
+  assert.equal(s.raid.found.length,0)
+  const hidden=structuredClone(s)
+  act(s,'patrol',1,()=>0)
+  assert.deepEqual(s,hidden)
+  const [,sneak,engage]=patrolOptions(base)
+  const geared=structuredClone(base)
+  geared.raid.skills=['Backtrack','Deadeye','Controlled burst']
+  geared.kit={Armor:5,Weapon:2,Optics:6}
+  geared.night=true
+  const [,quiet,armed]=patrolOptions(geared)
+  assert.equal(quiet.chance,sneak.chance+22)
+  assert.equal(armed.chance,engage.chance+23)
+  assert.equal(armed.loss,21)
+  assert.equal(armed.noise,2)
+  act(geared,'patrol',2,()=>.99)
+  assert.equal(geared.raid.hp,base.raid.hp-21)
+  assert.equal(geared.raid.noise,5)
+  assert.equal(geared.raid.map.ammo,4)
+  assert.equal(geared.raid.found.length,0)
+  for(const success of [true,false]){
+    const saved=restore(JSON.parse(JSON.stringify(base)))
+    act(saved,'patrol',1,()=>(sneak.chance-(success?1:0))/100)
+    assert.equal(saved.raid.noise,success?3:6)
+    assert.equal(saved.raid.found.length,success?1:0)
+    assert.equal(saved.raid.step,1)
+    assert.equal(saved.raid.map.ammo,6)
+    assert.ok(sealed(saved.raid))
+    assert.equal(activeSignal(saved.raid),undefined)
+  }
+  const victory=structuredClone(base)
+  act(victory,'patrol',2,()=>0)
+  assert.deepEqual(victory.raid.found.map(i=>i.name),['Radio','Sensor'])
+  base.raid.hp=engage.loss
+  assert.equal(act(base,'patrol',2,()=>.99).survived,false)
+  assert.equal(base.raid,null)
 }

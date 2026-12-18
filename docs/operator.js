@@ -6,9 +6,9 @@ export const branches=['Medicine','Combat','Exploration']
 export const skills=[
   ['Trauma care','Medkits restore 50 HP instead of 40.'],
   ['Clotting agent','Prevent the first bleed each raid.'],
-  ['Controlled burst','Burst adds 2 noise instead of 3.'],
-  ['Deadeye','Single shots deal 6 extra damage.'],
-  ['Backtrack','Revisits add 4 risk points instead of 10.'],
+  ['Controlled burst','Burst and Engage add 2 noise instead of 3.'],
+  ['Deadeye','Single shots deal 6 extra damage. Engage gains 8 percentage points.'],
+  ['Backtrack','Revisits add 4 risk points instead of 10. Sneak gains 12 percentage points.'],
   ['Safecracker','Vault routes generate 2 less noise.']
 ]
 export const trained=(r,name)=>r.skills?.includes(name)

@@ -1,4 +1,4 @@
-const version='eod-094'
+const version='eod-095'
 const files=['./','index.html','audio.js','art.js','goods.webp','rare.webp','cases.webp','loot.js','scavenge.js','searchView.js','search.css','grid.js','packing.js','packing.css','stats.js','report.js','app.js','updates.js','hideout.js','hideout.css','bunker.webp','expansion.webp','workshops.webp','sites.webp','tactical.js','tactical.css','sectors.webp','combat.js','combat.css','hostiles.webp','arenas.webp','carbine.webp','sidearm.webp','debrief.js','debrief.webp','gear.js','events.js','encounters.js','encounters.webp','encounters.css','base.js','relics.js','market.js','operations.js','patches.js','operator.js','maps.js','game.js','field.js','patrol.js','field.css','field0.webp','field1.webp','field2.webp','ridge.js','ridge.css','ridge.webp','style.css','manifest.webmanifest','0.jpg','1.jpg','2.jpg','180.png','192.png','512.png']
 self.oninstall=e=>e.waitUntil((async()=>{
   const cache=await caches.open(version)

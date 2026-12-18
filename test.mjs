@@ -1084,3 +1084,24 @@ for(const [signal,roll,cost] of [['patrol',.2,3],['cover',.4,1]]){
     assert.equal(loaded.raid.found[0].tier,2)
   }
 }
+
+import {patrolRoute} from './docs/patrol.js'
+for(let zone=0;zone<3;zone++){
+  const s=fresh()
+  act(s,'deploy',zone,()=>0)
+  act(s,'search',0,()=>.99)
+  stageSite(s,()=>.2)
+  const r=s.raid
+  for(let at=0;at<9;at++){
+    r.map.at=at
+    for(const wide of [false,true]){
+      const [x,y,height]=patrolRoute(zone,at,wide)
+      assert.ok(x>0&&x<100&&y>height&&height>0&&y<100)
+    }
+    const before=structuredClone(r)
+    assert.ok(fieldView(s,()=>'',null).includes('data-patrol="'+zone+','+at+'"'))
+    assert.deepEqual(r,before)
+  }
+  act(s,'inspectSpot',r.site.spots.findIndex(spot=>spot.signal==='patrol'))
+  assert.doesNotMatch(fieldView(s,()=>'',null),/data-patrol/)
+}

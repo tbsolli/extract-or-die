@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.9.3 — Patrol silhouettes
+
+- A patrolling soldier walks, pauses and sweeps a flashlight near an available rare radio. Use a still pose with reduced motion.
+- Fit the patrol to each of the 27 sites in portrait and landscape. Keep all search costs and controls unchanged.
+
 ## V0.9.2 — Living Raids
 
 - Follow footsteps and a sweeping light to a rare radio, or use distant gunfire to search more quietly.

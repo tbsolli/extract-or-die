@@ -41,6 +41,14 @@ def smoke(browser, width, height):
     assert page.locator(".chapters .route").count() == 3
     tap(".chapters > summary")
     tap('.zone[data-id="1"]')
+    before = page.evaluate("localStorage['eod-v1']")
+    tap(".inspectGun")
+    for name in ["Makarov", "MP5", "AK-74", "M4A1", "SVD"]:
+        assert page.locator("#weaponTitle").inner_text() == name
+        assert page.locator("#weaponView img").evaluate("async el=>{await el.decode();return el.naturalWidth>500}")
+        tap("#weaponView button:last-child[data-action=inspectWeapon]")
+    tap("[data-action=closeWeapon]")
+    assert page.evaluate("localStorage['eod-v1']") == before
     page.evaluate("Math.random=()=>0")
     tap("[data-action=deploy]")
     tap(".pathPin")

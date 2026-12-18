@@ -186,7 +186,7 @@ function marketView(){
     <p>One of each per cycle. Prices, stock and requests refresh after any raid of 2+ moves. Discounts included.</p>`
 }
 function lobby(){
-  return `<section class="launch"><div><div class="command">${wordmark()}<p>Loot. Survive. Repeat.</p></div><div class="release"><small>V1.2.0</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div>
+  return `<section class="launch"><div><div class="command">${wordmark()}<p>Loot. Survive. Repeat.</p></div><div class="release"><small>V1.2.1</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div>
     ${badge(state)}${career(state,button)}${chapterCard(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${campaignStatus()}${jobList()}</div>
@@ -215,13 +215,34 @@ function attachments(){
     ${!armed?'<small>Equip a weapon to use attachments</small>':''}</details>`
 }
 let modOpen=false
+// Inspection never changes ownership, equipment or the current sector.
+const weapons=gear.flatMap((item,id)=>item[2]==='Weapon'?[id]:[])
+function inspectWeapon(id){
+  const dialog=$('#weaponView')
+  const index=weapons.indexOf(id)
+  if(index<0)return
+  const [name,cost,,power]=gear[id]
+  const step=delta=>weapons[(index+delta+weapons.length)%weapons.length]
+  const status=state.kit.Weapon===id?'Equipped':state.owned.includes(id)?'Stored':'$'+cost
+  dialog.innerHTML=`<div><small>Armory · 0${index+1} / 0${weapons.length}</small>
+    ${button('closeWeapon','Close')}</div>
+    <h2 id="weaponTitle" aria-live="polite">${name}</h2>
+    ${art(name)}
+    <p>${status} · −${power} risk · ${weaponNotes[id]}</p>
+    <div>${button('inspectWeapon','‹ '+gear[step(-1)][0],step(-1))}
+    ${button('inspectWeapon',gear[step(1)][0]+' ›',step(1))}</div>`
+  if(!dialog.open)dialog.showModal()
+}
 const gearRow=([name,cost,slot,power],id)=>{
-      const owned=state.owned.includes(id)
-      const active=state.kit[slot]===id
-      const effect=slot==='Pack'?'4 × '+power/4+' · '+power+' cells':slot==='Weapon'?'−'+power+' risk · '+weaponNotes[id]:slot==='Armor'?'−'+power+'% damage':'Unlock night raids'
-      return button('equip',`${art(name)}<span>${name}<small>${effect}</small></span>
-        <span>${active?'Remove':owned?'Equip':'Buy $'+cost}</span>`,id,'route '+(active?'active':''),!owned&&state.cash<cost)
-    }
+  const owned=state.owned.includes(id)
+  const active=state.kit[slot]===id
+  const effect=slot==='Pack'?'4 × '+power/4+' · '+power+' cells':slot==='Weapon'?'−'+power+' risk · '+weaponNotes[id]:slot==='Armor'?'−'+power+'% damage':'Unlock night raids'
+  const equipButton=button('equip',`${slot==='Weapon'?'':art(name)}<span>${name}<small>${effect}</small></span>
+    <span>${active?'Remove':owned?'Equip':'Buy $'+cost}</span>`,id,'route '+(active?'active':''),!owned&&state.cash<cost)
+  if(slot!=='Weapon')return equipButton
+  return '<div class="weaponRow">'+button('inspectWeapon',art(name)+'<small>Inspect</small>',id,'inspectGun')
+    +equipButton+'</div>'
+}
 function loadout(){
   const z=region({zone:selected})
   const b=state.base
@@ -653,6 +674,8 @@ document.addEventListener('click',async event=>{
   const target=event.target.closest('button')
   if(!target)return
   const {action,id}=target.dataset
+  if(action==='inspectWeapon')return inspectWeapon(Number(id))
+  if(action==='closeWeapon')return $('#weaponView').close()
   if(action==='update')return checkUpdate()
   if(action==='dress'&&!confirm('Use 1 Tape and 1 Soap for 15 HP and clear all wounds? This can break item combos.'))return
   if(action==='equip'&&page==='Locker'&&!state.owned.includes(Number(id))&&!confirm('Buy and equip '+gear[id][0]+' for $'+gear[id][1]+'?'))return

@@ -374,3 +374,7 @@ The Field uniform is free. Woodland and Desert require 10 and 25 escapes. Black 
 Net worth equals cash, current stash sale value, equipped and stored gear at purchase price and the cumulative cash costs of rooms and facilities. Exclude loose loot, consumed components, cosmetic exhibits, broken guns and crafted attachments. Buying or storing a weapon simply moves its value. Death removes the lost gear. Show the change from the last base snapshot before deployment, including fees, sales, protected items and rewards.
 
 Peak wealth unlocks permanent ranks at $10k, $50k, $100k, $250k, $500k, $1M, $5M and $10M. Peak and the rolling series start with observed balances. The chart shows a starting sample and up to 20 raid-end balances. A legacy save loaded mid-raid has no reliable starting sample. Its first settlement starts the series without a fabricated delta. History and style goals belong to each local operator.
+
+## Weapon profiles
+
+Each side profile uses its own proportions, surface finish and silhouette. The operator wears the same illustration as the item list, mirrored and rotated without stretching. Select the thumbnail in Gear or Loadout to inspect profiles, including unaffordable items. The neighboring purchase or equip control remains separate. The first-person combat view continues to use its existing sidearm and carbine illustrations.

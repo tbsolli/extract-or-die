@@ -64,3 +64,8 @@ See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md
 44. Run `node balance.mjs` and compare three and six moves by sector. Upgrade an older build in a test browser mid-raid, reload offline and compare the operator, map and bag. Corrupt only the primary test save and verify the recovery message and unchanged raid. Check reduced motion, focus and VoiceOver on device.
 45. On Raid, open the chapter card and follow an objective. Extract with loot after moving, check the debrief and claim the first $350 and 10 XP. Reload offline and verify the claim cannot repeat. Check an established operator for retroactive credit and switch profiles to verify isolation.
 46. Tap the net worth card on Raid. In Gear, buy or remove items and verify the character and equipped total. In Style, track a locked look, finish a raid and check progress. Switch profiles and reload offline. In Wealth, compare the chart with the debrief after a death, a stash sale and a successful extraction.
+47. In Operator → Gear or sector Loadout, tap Inspect. Cycle through all five weapons offline, rotate, close and verify cash and gear are unchanged. Compare the equipped silhouette with the preview.
+
+### Weapon art
+
+The five WebPs are included in the repository. To regenerate the original artwork from the repository root, use `node tools/armory.mjs` with Inkscape and ImageMagick (`convert`) installed. This is optional and independent of hosting.

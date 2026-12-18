@@ -76,12 +76,6 @@ const icons={
   Relic:box(33,8,34,68,'brass',12)+disc(50,31,22,'brass')+disc(50,31,13,'glass')+line('M41 61h18M43 68h14','#f3d395',3),
   'Vault key':box(30,38,56,10,'brass')+box(68,45,8,13,'brass')+box(80,45,7,9,'brass')+disc(27,43,18,'brass')+disc(25,43,9,'#151b17'),
   Medkit:box(10,18,80,55,'red',10)+box(10,13,80,55,'red',10)+strap(17)+strap(75)+cross,
-  Makarov:shape('M13 25H85V40H47L36 65H17L24 39H13Z','black')+box(13,25,73,11,'steel')+shape('M26 40H43L34 62H19Z','tan')+line('M40 52h16V40')+
-    ribbing(17,27,5,7)+disc(31,49,2,'brass')+box(76,22,5,3,'black')+line('M38 27h44','#f3eedb',1),
-  MP5:gun('black','black')+box(58,30,21,16,'black')+ribbing(61,32,6,12)+disc(78,30,4,'steel')+box(5,36,5,22,'black'),
-  'AK-74':gun('tan','tan')+line('M8 44l12-4m-10 9 9-5','#664122',1)+box(33,28,19,4,'steel')+line('M52 46l7 16','#81897f',1),
-  SVD:shape('M2 38L30 30V44L3 56Z','tan')+shape('M7 41L24 36L21 43L7 49Z','black')+box(26,30,43,12,'black')+box(54,31,20,9,'tan')+box(72,33,27,4,'steel')+box(93,27,3,8,'black')+scope+shape('M41 42H54L59 57H47Z','olive')+line('M32 41l-4 15','tan',5),
-  M4A1:gun('olive','black')+scope+ribbing(59,33,6,9)+box(63,41,7,15,'black')+box(91,33,7,9,'steel'),
   'Tactical vest':armor('olive')+webbing+box(41,30,17,7,'tan'),
   'Heavy armor':armor('black')+box(6,18,14,28,'black',5)+box(80,18,14,28,'black',5)+
     box(27,25,46,21,'steel',4)+box(31,28,38,15,'black')+line('M35 32h30','#979f94',1),
@@ -105,7 +99,9 @@ function atlas(file,width,names){
 atlas('goods',4,['Bolts','Wire','Tape','Soap','Fuel','Battery','Tools','Film','Radio','Watch','Sensor','Lens','Gold bar','Diamond','Relic','Vault key'])
 atlas('rare',4,['Medkit','Filter','Rotor','Chip','Repair Kit','Signal Scanner','Power Bank','Wolf pin','Iron seal','Cipher','Lucky Coin','Blood Diamond','Golden Skull','Field Relay','Geiger Counter','Black tag'])
 atlas('cases',3,['Crate','Crate open','Patrol pack','Locker','Locker open','Expedition pack','Duffel','Duffel open','Box'])
+const weaponFiles=new Map([['Makarov','makarov'],['MP5','mp5'],['AK-74','ak74'],['M4A1','m4a1'],['SVD','svd']])
 export function art(name){
+  if(weaponFiles.has(name))return `<img class="art firearm" src="${weaponFiles.get(name)}.webp" alt="" draggable="false">`
   if(!sprites.has(name))return vector(name)
   const {file,width,x,y}=sprites.get(name)
   return `<svg class="art sprite" aria-hidden="true" viewBox="0 0 100 100"><svg width="100" height="100" overflow="hidden"><image href="${file}.webp" x="${-100*x}" y="${-100*y}" width="${100*width}" height="${100*width}"/></svg></svg>`

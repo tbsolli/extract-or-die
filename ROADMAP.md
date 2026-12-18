@@ -87,6 +87,8 @@
 
 - **V1.2.0** Operator locker, trackable styles, net worth and permanent wealth ranks.
 
+- **V1.2.1** Detailed weapon profiles and a touch-friendly offline inspection view.
+
 ## Next priorities
 
 - Test style goals and wealth targets with established profiles. Consider additional wearable slots and an Elite uniform when progression extends beyond level 10.

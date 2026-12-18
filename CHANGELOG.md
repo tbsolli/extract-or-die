@@ -1,5 +1,9 @@
 # Changelog
 
+## V1.2.1 — Weapon profiles
+
+- Replace all five inventory and operator weapon icons with original textured side profiles. Inspect any weapon offline in Gear or Loadout without buying it. Keep combat rules and stats unchanged.
+
 ## V1.2.0 — The Operator Update
 
 - View and equip weapons, armor, optics and packs on a layered character. Track and wear uniforms and accessories earned through play.

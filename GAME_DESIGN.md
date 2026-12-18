@@ -279,3 +279,7 @@ Footsteps and a searchlight signal the radio. Distant shots and a warm glow sign
 ## Patrol silhouettes
 
 Only an available patrol radio triggers the soldier in the full-screen site view. The soldier walks behind search markers and pauses to scan. The loop is visual only. Waiting for the soldier to pass changes neither noise nor danger. The marker and price remain visible throughout. Reduced motion uses a stationary pose. Searching the radio or losing access ends the cue.
+
+## Updates
+
+The lobby displays the running version. Check for updates requests the current release and reloads only if the same lobby is still open when the download finishes. Background checks on launch, resume and reconnection offer Update now. All game assets must finish caching before activation. An active raid stays on screen and the updater never writes profile data.

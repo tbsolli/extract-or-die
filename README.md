@@ -10,6 +10,10 @@ Serve with `python3 -m http.server 8070 --directory docs` and visit http://local
 
 After merging, select Settings → Pages → Deploy from a branch → main → /docs → Save. Wait for the Pages deployment to succeed. Open https://tbsolli.github.io/extract-or-die/ in Safari and use Share → Add to Home Screen. Launch from the icon online first. Saves are local to this browser or installation and can be lost when clearing site data.
 
+## Updating
+
+Use Check for updates or Update now under the game title. Stay online until the download completes. For a browser tab running V0.9.3 or earlier, open [the upgrade link](https://tbsolli.github.io/extract-or-die/update.html) in the same browser. For an old Home Screen installation, open online, allow the update to download, then fully close and reopen that installation. Safari and standalone saves can be separate. Never clear website data to update.
+
 ## Mobile smoke test
 
 1. Select Pine Ridge, deploy with the free kit, choose Field pack, take items and search again. Reload at the encounter and verify the same options and backpack. Test bleeding and use a packed medkit after taking damage.
@@ -46,3 +50,4 @@ See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md
 30. Pack all loose items and check that case choices remain. Auto-fit Fuel into four scattered cells. With a full pack and a key, swap four small items for Fuel. Check the preview, cancel, repeat and confirm. Rotate, reload offline and check both the pack and the items left on site.
 31. Watch for a patrol radio or gunfire on arrival without a pending event. Compare the noise cost in the scene and Pack. Rotate, reload offline, search once and check noise and move count. Repeat with sound off and reduced motion.
 32. Find a patrol radio. Watch the soldier walk and scan, then rotate and reload offline. Check that reduced motion shows a stationary soldier. Tap through the scene to take the radio and verify +3 noise, unchanged move count and no remaining patrol. Gunfire alone should never show a soldier.
+33. Upgrade from an older cache using update.html. Verify a manual check on the same version, try offline and reconnect. Stage another build during a raid. Check that the screen stays open, then return to the lobby and tap Update now. Verify the active profile and offline launch.

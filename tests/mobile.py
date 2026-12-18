@@ -37,6 +37,16 @@ def smoke(browser, width, height):
 
     page.reload()
     page.wait_for_selector(".zone")
+    tap(".career")
+    assert page.locator("[data-action=train]").count() == 12
+    tap(".milestone summary")
+    assert "Lv 50" in page.locator(".milestone").inner_text()
+    tap(".trials summary")
+    tap('[data-action=trial][data-id="1"]')
+    assert "Gantry" in page.locator(".trial").inner_text()
+    tap("[data-action=fieldLocker]")
+    assert page.locator(".fieldItem:disabled").count() == 3
+    tap(".lockerHead button")
     tap(".chapters > summary")
     assert page.locator(".chapters .route").count() == 3
     tap(".chapters > summary")

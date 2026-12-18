@@ -1,7 +1,8 @@
+import {fieldGear,secured,mastered,guaranteed} from './fieldGear.js'
 import {gear,kitValue} from './gear.js'
 import {art} from './art.js'
 import {level} from './operator.js'
-import {assets,ledger,money,signed,styleGoal,milestones,uniforms,accents} from './wealth.js'
+import {assets,ledger,money,signed,styleId,styleGoal,milestones,uniforms,accents} from './wealth.js'
 
 export const slots=['Weapon','Armor','Optics','Pack']
 function figure(s){
@@ -46,7 +47,7 @@ function accounts(s){
 
 function styles(s,button){
   const row=(action,active)=>([name,hint,open],i)=>{
-    const id=action==='uniform'?i:i+uniforms(s).length
+    const id=styleId(action,i)
     const tracking=s.styleGoal===id
     const label=open?(active(i)?'On':'Wear'):tracking?'Untrack':'Track'
     return button(open?action:'trackStyle','<span>'+name+'<small>'+hint+'</small></span>'+label,
@@ -54,6 +55,15 @@ function styles(s,button){
   }
   return '<h2>Uniform</h2>'+uniforms(s).map(row('uniform',i=>i===(s.uniform||0))).join('')+
     '<h2>Accessories</h2>'+accents(s).map(row('accent',i=>s.accents&(1<<i))).join('')
+}
+
+export function fieldPanel(s,button){
+  return '<h2>Field gear <small>One slot</small></h2><p>Defeat a guard and extract alive. After three misses in a sector the next drop is guaranteed. Duplicates grant 30 XP. Equipped gear is lost on death.</p>'+
+    fieldGear.map((g,i)=>{
+      const owned=s.operator.fieldKit?.includes(i),active=s.operator.fitted===i
+      const status=owned?(active?'Remove':'Equip'):(guaranteed(s,i)?'Guaranteed':'25% drop')
+      return button('fieldEquip',`${art(g.icon)}<span>${g.name}<small>${mastered(s,i)?'★ '+g.elite:g.effect}<br>${['Pine Ridge','Iron Works','Relay Station'][i]} · ${secured(s,i)} recovered</small></span><span>${status}</span>`,i,'route talent fieldItem'+(active?' active':''),!owned)
+    }).join('')+button('Skills','Guard trials & skills ›',0,'route')
 }
 
 export function locker(s,button,slot,tab,gearRow){
@@ -65,11 +75,11 @@ export function locker(s,button,slot,tab,gearRow){
       const name=gear[s.kit[category]]?.[0]
       return button('slot','<small>'+category+'</small>'+(name?art(name):'<strong>＋</strong>')+(name||'Free kit'),i,'mount slot'+i+(tab===0&&slot===i?' active':''))
     }).join('')}
-    <div class="kitCost">Equipped · ${money(kitValue(s))}</div></div>
+    <div class="kitCost">${fieldGear[s.operator.fitted]?.name||'Equipped'} · ${money(kitValue(s))}</div></div>
     <div class="lockerPanel">
     <button data-action="lockerTab" data-id="2" class="target"><span>Net worth · ${money(worth)}</span><span>${next?next[1]+' · '+money(next[0]):'Top rank'}</span>
       <progress value="${worth}" max="${next?.[0]??worth}" aria-label="Next wealth rank"></progress></button>
-    <div class="lockerTabs">${['Gear','Style','Wealth'].map((name,i)=>button('lockerTab',name,i,tab===i?'active':'')).join('')}</div>
-    ${tab===2?accounts(s):tab===1?styles(s,button):'<h2>'+slots[slot]+'<small>Lost on death</small></h2>'+gear.map((item,id)=>item[2]===slots[slot]?gearRow(item,id):'').join('')}
+    <div class="lockerTabs">${['Gear','Style','Wealth','Field'].map((name,i)=>button('lockerTab',name,i,tab===i?'active':'')).join('')}</div>
+    ${tab===3?fieldPanel(s,button):tab===2?accounts(s):tab===1?styles(s,button):'<h2>'+slots[slot]+'<small>Lost on death</small></h2>'+gear.map((item,id)=>item[2]===slots[slot]?gearRow(item,id):'').join('')}
     </div></div></section>`
 }

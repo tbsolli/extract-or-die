@@ -69,3 +69,4 @@ See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md
 ### Weapon art
 
 The five WebPs are included in the repository. To regenerate the original artwork from the repository root, use `node tools/armory.mjs` with Inkscape and ImageMagick (`convert`) installed. This is optional and independent of hosting.
+48. Check Skills with an existing level 10 operator and a profile with 11,200 XP. Verify points, linked refunds, stash capacity and Elite in Style. Track a guard trial, recover its device and extract. Reload offline, equip it in Operator → Field and compare its effect to the trial description. Check death, duplicate drops and Zero to Hero.

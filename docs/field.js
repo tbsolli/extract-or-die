@@ -66,7 +66,7 @@ export function fieldView(s,button,preview){
   }).join('')
   const last=r.site?.spots[r.site.last]
   const target=signal==='patrol'&&patrolType(stops.find(x=>x.signal==='patrol'))
-  const hint=target?'Tap '+target.name+' · Carrying '+target.item:
+  const hint=r.fieldRoll&&at===5&&!last?r.log[0]:target?'Tap '+target.name+' · Carrying '+target.item:
     signal==='cover'?'Gunfire cuts search noise from +2 to +1':
     entry?'Tap a destination to preview':last?.report?last.report:last?.count===0?'Picked clean · Try another spot':'Tap a spot to search · No move cost'
   return `<section class="field ${s.night?'nightField':''}" style="${style}" data-air="${air}">

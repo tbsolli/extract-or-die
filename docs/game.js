@@ -1,3 +1,4 @@
+import {mastered,fitFieldGear,rollFieldGear,settleFieldGear} from './fieldGear.js'
 import {enlist,settleFaction} from './factions.js'
 import {modes,deployMode,settleMode,protection,extraRisk} from './modes.js'
 import {registerFinds} from './collection.js'
@@ -90,6 +91,7 @@ const encounters = [
 ]
 export function choices(r){
   if(r.event==null)return paths(r,sites).map(site=>{
+    if(!r.step&&trained(r,'Quiet entry'))site.noise=Math.max(0,site.noise-2)
     if(r.injury==='leg'&&!site.guarded)site.noise++
     return routeIntel(r,site)
   })
@@ -132,7 +134,7 @@ function danger(s){
 const intercept=r=>linked(r.bag,'Radio')?8:0
 export function risk(s,site=choices(s.raid)[0]){
   if(site.hit===null||site.secured)return 0
-  return Math.min(95,Math.max(0,danger(s)+site.hit-routeBonus(s,site)-intercept(s.raid)))
+  return Math.min(95,Math.max(0,danger(s)+site.hit-(!s.raid.step&&trained(s.raid,'Path reading')?8:0)-routeBonus(s,site)-intercept(s.raid)))
 }
 // Keep one saved loot list so old raids, sales and Safe box rules still work.
 export const canTake=(r,item)=>isKey(item)||!!placement(r,item)
@@ -146,7 +148,7 @@ export function haul(s,list=s.raid.bag){
 export function exits(s){
   const r=s.raid
   return {
-    ambush:Math.max(10,Math.min(95,20+danger(s)-intercept(r))),
+    ambush:Math.max(10,Math.min(95,20+danger(s)-intercept(r)-(trained(r,'Exfil scout')?6:0)-(r.device===2?(r.upgraded?12:8):0))),
     injury:damage(s,100)+ (r.bleed?5:0),
     key:r.bag.findIndex(isKey),
     payout:Math.floor(haul(s)*.7)
@@ -215,6 +217,7 @@ function finish(s,survived,route="Killed in action",exit,payout){
   if(survived)notes.push(...registerFinds(s,kept))
   notes.push(...settleMode(s,survived))
   notes.push(...settleOps(s,survived))
+  notes.push(...settleFieldGear(s,survived))
   notes.push(...settleOperator(s,survived))
   notes.push(...settleMap(s,survived))
   notes.push(...settleMarket(s,survived))
@@ -280,6 +283,7 @@ function explore(s,site,random){
   r.event=nextEvent(r,random)
   if(r.injury==='head'&&r.step>=r.recoverAt)clearWound(r)
   if(hit)suffer(r,random)
+  if(site.guardedReward)rollFieldGear(s,random)
 }
 export const combatOptions=s=>attacks(s,danger(s))
 function fight(s,id,random){
@@ -309,8 +313,8 @@ export function patrolOptions(s){
   const r=s.raid
   const type=patrolType(r.site?.spots.find(x=>x.signal==='patrol'))
   const odds=n=>Math.max(10,Math.min(95,n-8*r.zone-7*r.noise))
-  const sneak=odds(78+type.sneak+(trained(r,'Backtrack')?12:0)+(s.night&&s.kit.Optics!=null?10:0))
-  const engage=odds(84+type.engage-(r.injury==='arm'?10:0)+effect(s,'Weapon')+(trained(r,'Deadeye')?8:0))
+  const sneak=odds(78+type.sneak+(trained(r,'Low profile')?6:0)+(trained(r,'Backtrack')?12:0)+(s.night&&s.kit.Optics!=null?10:0))
+  const engage=odds(84+type.engage+(trained(r,'Steady hands')?6:0)-(r.injury==='arm'?10:0)+effect(s,'Weapon')+(trained(r,'Deadeye')?8:0))
   return [
     {name:'Hide',chance:100,noise:-Math.min(2,r.noise),ammo:0},
     {name:'Sneak',type,chance:sneak,noise:0,ammo:0},
@@ -355,6 +359,7 @@ export function act(s,action,id,random=Math.random) {
     if(action==='mod')return fitMod(s,id)
     if(action==='mode'&&modes[id]){s.mode=id;s.hunt=false;return}
     if(action==='hunt'){s.mode=0;s.hunt=!s.hunt;return}
+    if(action==='fieldEquip')return fitFieldGear(s,id)
     if(action==='train')return train(s,id)
     if(action==='title')return selectTitle(s,id)
     manage(s,action,id)
@@ -371,6 +376,11 @@ export function act(s,action,id,random=Math.random) {
       if(s.raid.mode!==2)forecast(s.raid,random)
       if(s.raid.mode!==4)issueSupplies(s)
       restore(s,random)
+      const r=s.raid
+      if(r.mode!==4&&s.operator.fieldKit?.includes(s.operator.fitted))r.device=s.operator.fitted
+      if(r.device!=null)r.upgraded=mastered(s,r.device)
+      if(r.device===1)r.map.ammo+=r.upgraded?3:2
+      if(trained(r,'Bandolier'))r.map.ammo++
       if(hasMod(s,2))s.raid.map.ammo+=3
     }
     const beforeSale=s.cash

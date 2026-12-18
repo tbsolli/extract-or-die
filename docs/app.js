@@ -1,5 +1,6 @@
+import {fieldGear,trialGoal,mastered,guaranteed,dropStatus} from './fieldGear.js'
 import {badge,locker,slots} from './locker.js'
-import {recordWealth,dress,signed,styleGoal} from './wealth.js'
+import {recordWealth,dress,signed,styleId,styleGoal} from './wealth.js'
 import {journey,chapterCard,collectChapters} from './chapters.js'
 import {loadSlot,writeSlot} from './saves.js'
 import {wordmark,tabIcon} from './identity.js'
@@ -186,7 +187,7 @@ function marketView(){
     <p>One of each per cycle. Prices, stock and requests refresh after any raid of 2+ moves. Discounts included.</p>`
 }
 function lobby(){
-  return `<section class="launch"><div><div class="command">${wordmark()}<p>Loot. Survive. Repeat.</p></div><div class="release"><small>V1.2.1</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div>
+  return `<section class="launch"><div><div class="command">${wordmark()}<p>Loot. Survive. Repeat.</p></div><div class="release"><small>V1.3.0</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div>
     ${badge(state)}${career(state,button)}${chapterCard(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${campaignStatus()}${jobList()}</div>
@@ -194,6 +195,7 @@ function lobby(){
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${i?'+'+sectorBonus[i]+'%':'Basic'} loot
+    ${state.operator.trial===i?'<small class="risk0">★ '+fieldGear[i].name+' · '+(mastered(state,i)?'Mastered':guaranteed(state,i)?'Guaranteed':'Guard')+'</small>':''}
     <span>›</span>`,i,'zone z'+i)).join('')+'</div></section>'
 }
 
@@ -251,6 +253,12 @@ function loadout(){
   const start=button('deploy',state.mode?'Deploy · '+mode.name:state.hunt?'Deploy · Hunt':state.night?'Deploy · Night':'Deploy · Day',selected,'primary')
   const actions='<div class="actions">'+button('Raid','Back')+(over?button('Stash','Clear overflow',0,'primary'):start)+'</div>'
   return `<div class="deployment z${selected}"><small>Sector 0${selected+1} · ${zones[selected][1]} risk</small><h1>${zones[selected][0]}</h1><small>${state.mode===4?'Free kit':kitNames()}</small></div>
+    <details class="trial" ${state.operator.trial===selected?'open':''}><summary>${fieldGear[selected].name} · ${guaranteed(state,selected)?'Guaranteed':'25% guard drop'}</summary>
+      <p>Defeat the guard at ${sectors[selected][5]}. The item travels separately. Extract alive to keep it, including by emergency sale.</p>
+      <p>Trial · ${trialGoal(state,selected)} → ${fieldGear[selected].elite}</p>
+      ${state.operator.trial===selected?button('untrackTrial','Stop tracking',0,'route'):''}
+      ${button('fieldLocker','Field gear · '+(fieldGear[state.operator.fitted]?.name||'None')+' ›',0,'route')}</details>
+    ${state.operator.fitted!=null?'<small class="risk1">'+fieldGear[state.operator.fitted].name+(state.mode===4?' · Stays at base':' · At risk')+'</small>':''}
     <details class="operations"><summary>Operation · ${state.hunt?'Manhunt':mode.name}</summary>
       ${modes.map((op,i)=>button('mode','<span>'+op.name+'<small>'+op.info+'</small></span>',i,'route '+(!state.hunt&&op===mode?'active':''))).join('')}
     </details>
@@ -286,6 +294,8 @@ function extraction(r){
     ${effects(r).active.length?'<p>Haul ×'+effects(r).multiplier+' included on success. No bonus on death or on supplies brought in.</p>':''}
     ${r.mode?'<div class="intel">'+rule(r).name+' · '+(r.mode===4&&r.step>=4?'$850 on extraction':rule(r).info)+'</div>':''}
     ${campaignStatus()}
+    ${dropStatus(state)}
+    ${r.device!=null?'<p>'+fieldGear[r.device].name+' · Lost on death</p>':''}
     <h2>Choose your exit</h2>
     ${route(0,'Forest trail',ambush+'% chance of enemy attack · −'+injury+' HP · '+outcome)}
     ${route(1,'Emergency evacuation','Safe · Sell all loot including materials for $'+payout+' (70%)')}
@@ -490,6 +500,7 @@ function raid(r){
     body=`<div class="mapSheet"><h2>${zones[r.zone][0]} <small>${ranks[r.map.level]} · ${r.map.ammo} rounds</small></h2>
       ${r.mode?'<div class="intel">'+rule(r).name+' · '+rule(r).info+'</div>':''}
       ${campaignStatus()}
+      ${dropStatus(state)}
       <p>${weather}</p>
       ${r.injury?`<div class="intel">${art('Medkit')}<span>${wounds[r.injury][0]}<small>${wounds[r.injury][1]}</small></span></div>`:''}
       ${button('dress','Field dressing · Tape + Soap<small>+15 HP · Clear injuries and bleeding</small>',0,'route',!canDress)}
@@ -824,20 +835,29 @@ document.addEventListener('click',async event=>{
     profile(state).name=name
     page='Raid'
     scrollTo(0,0)
-  }else if(action==='Locker'){
+  }else if(action==='Locker'||action==='fieldLocker'){
+    selected=null
     page='Locker'
-    lockerTab=slot=0
+    slot=0
+    lockerTab=action==='fieldLocker'?3:0
     scrollTo(0,0)
   }else if(action==='slot'&&slots[id]){
     slot=Number(id)
     lockerTab=0
   }else if(action==='lockerTab')lockerTab=Number(id)
-  else if(action==='trackStyle')state.styleGoal=state.styleGoal===Number(id)?null:Number(id)
+  else if(action==='untrackTrial')delete state.operator.trial
+  else if(action==='trial'){
+    state.operator.trial=Number(id)
+    page='Raid'
+    selected=Number(id)
+    scrollTo(0,0)
+  }else if(action==='trackStyle')state.styleGoal=state.styleGoal===Number(id)?null:Number(id)
   else if(action==='uniform'||action==='accent'){
     dress(state,action,Number(id))
-    if(state.styleGoal===Number(id)+(action==='accent'?5:0))delete state.styleGoal
+    if(state.styleGoal===styleId(action,Number(id)))delete state.styleGoal
   }
   else if(action==='select'){
+    page='Raid'
     selected=Number(id)
     scrollTo(0,0)
   }else if(action==='leave'||action==='back'){
@@ -878,6 +898,9 @@ document.addEventListener('click',async event=>{
   if(ended){
     if(result.change!=null)result.notes.unshift("Net worth "+signed(result.change))
     if(styleGoal(state))result.notes.push(styleGoal(state))
+    if(state.operator.trial===result.zone&&!mastered(state,result.zone)){
+      result.notes.push(fieldGear[result.zone].title+' · '+(guaranteed(state,result.zone)?'Guaranteed next guard':trialGoal(state,result.zone)))
+    }
     const path=journey(state)
     if(previousChapter!=null&&path.cleared>previousChapter)result.notes.unshift("Chapter complete · Claim rewards in Raid")
     else if(path.current)result.notes.push("Next · "+path.current.goals.find(g=>!g.done).label)

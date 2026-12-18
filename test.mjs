@@ -579,7 +579,7 @@ import {combatOptions} from './docs/game.js'
   assert.equal(points(op),0)
   act(op,'train',0)
   assert.equal(points(op),1)
-  op.operator.xp=levels.at(-1)
+  op.operator.xp=levels[9]
   for(let i=0;i<6;i++)act(op,'train',i)
   assert.equal(points(op),0)
   act(op,'train',0)
@@ -1554,4 +1554,96 @@ import {assets,recordWealth,ledger,dress,styleGoal} from './docs/wealth.js'
   for(let i=0;i<35;i++)recordWealth(loaded,{notes:[]})
   assert.equal(loaded.wealth.history.length,21)
   assert.equal(fresh().wealth,undefined)
+}
+
+import {fieldGear,mastered,guaranteed} from './docs/fieldGear.js'
+import {healing} from './docs/operator.js'
+{
+  const s=fresh()
+  assert.equal(levels.length,50)
+  for(const [i,xp] of levels.entries()){
+    s.operator.xp=xp
+    assert.equal(level(s),i+1)
+    assert.equal(capacity(s),60+5*[20,30,40,50].filter(n=>i+1>=n).length)
+  }
+  assert.equal(points(s),8)
+  s.operator.xp+=10000
+  assert.equal(level(s),50)
+  s.styleGoal=5
+  assert.match(styleGoal(s),/Ghost mask/)
+  s.styleGoal=6
+  assert.match(styleGoal(s),/Gold watch/)
+  dress(s,'uniform',5)
+  assert.equal(s.uniform,5)
+  for(let i=6;i<12;i++)act(s,'train',i)
+  assert.equal(points(s),2)
+  act(s,'deploy',1,()=>0)
+  const plain=fresh()
+  act(plain,'deploy',1,()=>0)
+  assert.equal(s.raid.map.ammo,7)
+  assert.equal(risk(s),risk(plain)-8)
+  assert.equal(exits(s).ambush,exits(plain).ambush-6)
+  assert.ok(choices(s.raid).every((a,i)=>a.noise===Math.max(0,choices(plain.raid)[i].noise-2)))
+  assert.equal(patrolOptions(s)[1].chance,patrolOptions(plain)[1].chance+6)
+  assert.equal(patrolOptions(s)[2].chance,patrolOptions(plain)[2].chance+6)
+}
+{
+  function defeat(s,id,roll){
+    act(s,'deploy',id,()=>.99)
+    const r=s.raid
+    // Jump to the last guard exchange in each sector.
+    r.map.enemy=1
+    act(s,'fight',0,()=>roll)
+    assert.ok(r.map.cleared)
+    return r
+  }
+  for(const [id,g] of fieldGear.entries()){
+    const s=fresh()
+    s.cash=1000000
+    act(s,'fieldEquip',id)
+    assert.equal(s.operator.fitted,undefined)
+    for(let i=0;i<3;i++){
+      assert.equal(defeat(s,id,.99).fieldRoll,false)
+      act(s,'extract',1)
+    }
+    assert.ok(guaranteed(s,id))
+    const r=defeat(s,id,.99)
+    assert.equal(r.fieldRoll,true)
+    r.noise=0
+    const loaded=restore(JSON.parse(JSON.stringify(s)))
+    assert.equal(loaded.raid.fieldRoll,true)
+    act(loaded,'extract',1)
+    assert.ok(mastered(loaded,id))
+    assert.ok(earned(loaded).includes(g.title))
+    assert.deepEqual(loaded.operator.fieldKit,[id])
+    assert.equal(guaranteed(loaded,id),false)
+    act(loaded,'fieldEquip',id)
+    act(loaded,'mode',4)
+    act(loaded,'deploy',0,()=>0)
+    assert.equal(loaded.raid.device,undefined)
+    act(loaded,'extract',1)
+    const xp=loaded.operator.xp
+    defeat(loaded,id,.2)
+    act(loaded,'extract',1)
+    assert.equal(loaded.operator.xp,xp+30)
+    act(loaded,'deploy',2,()=>0)
+    assert.equal(loaded.raid.device,id)
+    if(id===0)assert.equal(healing(loaded.raid),55)
+    if(id===1)assert.equal(loaded.raid.map.ammo,9)
+    if(id===2)assert.equal(exits(loaded).ambush,28)
+    loaded.raid.hp=1
+    act(loaded,'extract',0,()=>0)
+    assert.deepEqual(loaded.operator.fieldKit,[])
+    assert.equal(loaded.operator.fitted,undefined)
+    assert.ok(mastered(loaded,id))
+  }
+  const dead=fresh()
+  defeat(dead,0,.2).hp=1
+  act(dead,'extract',0,()=>0)
+  assert.equal(dead.operator.fieldKit,undefined)
+  const hurt=fresh()
+  defeat(hurt,0,.2).hp=40
+  act(hurt,'extract',1)
+  assert.deepEqual(hurt.operator.fieldKit,[0])
+  assert.equal(mastered(hurt,0),false)
 }

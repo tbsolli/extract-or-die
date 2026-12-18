@@ -1,6 +1,7 @@
 import {gear,kitValue} from './gear.js'
 import {rooms} from './base.js'
 import {price,total} from './game.js'
+import {level} from './operator.js'
 import {rank,thresholds} from './maps.js'
 
 export const milestones=[
@@ -53,7 +54,8 @@ export const uniforms=s=>[
   ['Woodland',Math.min(10,s.stats.wins)+'/10 escapes',s.stats.wins>=10],
   ['Desert',Math.min(25,s.stats.wins)+'/25 escapes',s.stats.wins>=25],
   ['Black Ops',Math.min(20,s.stats.night)+'/20 night escapes',s.stats.night>=20],
-  ['Winter','Relay Station · '+Math.min(thresholds[3],s.sectors[2].xp)+'/'+thresholds[3]+' XP',rank(s.sectors[2].xp)>=3]
+  ['Winter','Relay Station · '+Math.min(thresholds[3],s.sectors[2].xp)+'/'+thresholds[3]+' XP',rank(s.sectors[2].xp)>=3],
+  ['Elite','Operator level '+level(s)+'/50',level(s)>=50]
 ]
 export const accents=s=>[
   ['Ghost mask',s.trophies.length+'/3 boss trophies',s.trophies.length>=3],
@@ -65,7 +67,10 @@ export function dress(s,action,id){
   if(action==='accent'&&accents(s)[id]?.[2])s.accents=(s.accents??0)^(1<<id)
 }
 
+// Preserve tracked accessory IDs 5 and 6 from V1.2.
+export const styleId=(action,i)=>action==='accent'?i+5:i===5?7:i
 export function styleGoal(s){
-  const item=[...uniforms(s),...accents(s)][s.styleGoal]
+  const id=s.styleGoal
+  const item=id===5||id===6?accents(s)[id-5]:uniforms(s)[id===7?5:id]
   return item?item[0]+' · '+(item[2]?'Ready to wear':item[1]):''
 }

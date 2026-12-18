@@ -1,5 +1,10 @@
 # Changelog
 
+## V1.3.0 — Progression overhaul
+
+- Extend operator progression to 50 with eight skill points, six branches, permanent storage and an Elite uniform. Preserve existing XP, skills and tracked cosmetics.
+- Add three guard-only equipment drops, a separate Field slot and personal trials with permanent gear upgrades and service titles.
+
 ## V1.2.1 — Weapon profiles
 
 - Replace all five inventory and operator weapon icons with original textured side profiles. Inspect any weapon offline in Gear or Loadout without buying it. Keep combat rules and stats unchanged.

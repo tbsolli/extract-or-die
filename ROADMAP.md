@@ -89,11 +89,13 @@
 
 - **V1.2.1** Detailed weapon profiles and a touch-friendly offline inspection view.
 
+- **V1.3.0** Level 50, skill specializations, personal guard trials and raid-only equipment.
+
 ## Next priorities
 
-- Test style goals and wealth targets with established profiles. Consider additional wearable slots and an Elite uniform when progression extends beyond level 10.
+- Compare late-game specializations and the usefulness of permanent storage. Consider further cosmetics after playtesting.
 
-- Observe the first three chapters and late-game catch-up before extending level rewards, room upgrades, loot guidance and prestige.
+- Check XP pacing toward 50, trial participation and extraction rates with field gear before tuning guard encounters.
 
 - Compare Sneak and Engage results by role and check whether Courier keys make tunnel exits too common.
 

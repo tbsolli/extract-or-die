@@ -378,3 +378,17 @@ Peak wealth unlocks permanent ranks at $10k, $50k, $100k, $250k, $500k, $1M, $5M
 ## Weapon profiles
 
 Each side profile uses its own proportions, surface finish and silhouette. The operator wears the same illustration as the item list, mirrored and rotated without stretching. Select the thumbnail in Gear or Loadout to inspect profiles, including unaffordable items. The neighboring purchase or equip control remains separate. The first-person combat view continues to use its existing sidearm and carbine illustrations.
+
+## Operator progression and guard trials
+
+The original ten thresholds remain unchanged. Level 11 costs another 150 XP. Each subsequent step costs 5 more, reaching level 50 at 11,200 cumulative XP. Higher XP remains recorded. Existing operators use their saved total. Levels 2, 4, 7, 10, 15, 25, 35 and 45 grant one skill point each. Each of six branches has two linked skills. Free refunds and an eight-point limit allow different builds. Levels 20, 30, 40 and 50 each grant five permanent stash slots. Level 50 unlocks the Elite uniform in Style.
+
+Select a trial in Skills for a shortcut to the deployment screen. Tracking marks a sector without restricting other goals. Each defeated guard rolls its sector's equipment once at 25%. Three consecutive misses guarantee a drop on the next victory in that sector. A drop resets misses even if lost later. A found device occupies no pack cells. All living exits bring it home, including emergency sale. A duplicate grants 30 XP. Devices have no cash value. They cannot be purchased or sold.
+
+| Sector and guard site | Device | Base effect | Condition on that extraction | Permanent upgrade and title |
+| --- | --- | --- | --- | --- |
+| Pine Ridge, Wolf den | Rescue injector | +10 HP per Medkit | 70+ HP | +15 HP, Lifeguard |
+| Iron Works, Gantry | Belt loader | +2 initial rounds | 2+ rounds left | +3 rounds, Steel nerves |
+| Relay Station, Uplink | Signal jammer | −8 trail ambush risk | 0–2 noise | −12 risk, Radio silence |
+
+One device can be fitted in Operator → Field. Death loses the fitted device and any new drop even with a Safe box. Stored devices and earned mastery survive. Zero to Hero leaves the fitted device at base. Existing raids continue without a retroactive device roll.

@@ -1,3 +1,4 @@
+import {level,stashLevels} from './operator.js'
 export const parts=['Filter','Rotor','Chip']
 export const rooms=[
   {name:'Generator',icon:'Fuel',cost:300,parts:{Wire:1},max:10,
@@ -19,7 +20,7 @@ export const plans=[
 export function newBase(){
   return {levels:rooms.map(()=>0),power:0,medical:0,job:null,broken:null,med:false,scan:false,forecast:null}
 }
-export const capacity=s=>60+15*s.base.levels[3]
+export const capacity=s=>60+15*s.base.levels[3]+5*stashLevels.filter(n=>level(s)>=n).length
 export const count=(s,name)=>s.stash.filter(item=>item.name===name).length
 export function project(s,id){
   const room=rooms[id], level=s.base.levels[id]

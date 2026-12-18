@@ -40,7 +40,7 @@
 .kitCost{position:absolute;bottom:2%;width:100%;text-align:center;font:12px monospace;color:#e7e6cd}
 .target{margin:8px 0;flex-wrap:wrap;text-align:left;width:100%;font-size:12px}
 .target progress{width:100%;margin:0;height:5px;accent-color:var(--lime)}
-.lockerTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lockerTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .lockerPanel,.lockerGrid>*{min-width:0}
 .lockerPanel .route{font-size:13px;gap:6px}
 .lockerPanel .route .art{width:38px;flex-shrink:0}
@@ -72,3 +72,10 @@
  #weaponView p{margin:4px 0;text-align:center}
  #weaponView .firearm{padding:4px;height:calc(100svh - 166px)}
 }
+.lockerTabs button{font-size:13px;min-width:0;padding:6px 2px}
+.lockerPanel .fieldItem:disabled{opacity:.86}
+.lockerPanel .fieldItem span:last-child{font-size:11px;white-space:normal;max-width:31%;overflow-wrap:anywhere}
+.suit5{filter:grayscale(.8) contrast(1.28) brightness(.89) sepia(.48)}
+.doll .suit5:after{content:'';position:absolute;inset:20% 29% 73% 63%;background:repeating-linear-gradient(15deg,#edcb65 0 15%,#292924 15% 29%);transform:rotate(-18deg);clip-path:polygon(0 0,95% 20%,90% 100%,10% 80%)}
+.milestone summary,.trial summary,.trials summary{color:var(--lime);line-height:1.4}
+.milestone .metric{flex-wrap:wrap;gap:5px}

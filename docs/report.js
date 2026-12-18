@@ -1,7 +1,8 @@
+import {fieldGear,guaranteed,mastered} from './fieldGear.js'
 import {modes,rule} from './modes.js'
 import {patrolTypes} from './scavenge.js'
 import {huntRecord,targets} from './operations.js'
-import {level,levels,points,skills,branches,challenges} from './operator.js'
+import {milestones,reward,level,levels,points,skills,branches,challenges} from './operator.js'
 import {rank,ranks} from './maps.js'
 import {art} from './art.js'
 import {medals,earned} from './stats.js'
@@ -131,10 +132,14 @@ export function callSign(){
   return input?clean(input):''
 }
 
+function nextReward(s){
+  const n=milestones.find(n=>n>level(s))
+  return n?'Lv '+n+' · '+(n===50?'Elite':reward(n)):'Elite · Level 50'
+}
 export function career(s,button){
   const lv=level(s),xp=s.operator.xp,next=levels[lv]
-  return button('Skills',`<span>Operator · Lv ${lv}<small>${xp}${next?' / '+next:''} XP${next?'':' · MAX'}</small></span>
-    <span>Skills ›<small class="risk0">${points(s)} available</small></span>
+  return button('Skills',`<span>Operator · Lv ${lv}<small>${next?(next-xp)+' XP to Lv '+(lv+1):'MAX'}</small></span>
+    <span>Skills ›<small class="risk0">${points(s)?points(s)+' available':nextReward(s)}</small></span>
     <progress value="${xp-levels[lv-1]}" max="${next?next-levels[lv-1]:xp-levels[lv-1]+1}" ${next?'':'hidden'}></progress>`,0,'route career')
 }
 export function training(s,button){
@@ -142,7 +147,14 @@ export function training(s,button){
   return button('Raid','‹ Back to raids')+`<h1>Operator · Lv ${level(s)}</h1>
     <h2>${points(s)} point${points(s)===1?'':'s'} available <small>${s.operator.xp} XP</small></h2>
     <small class="risk0">${next?(next-s.operator.xp)+' XP to level '+(level(s)+1):'Max level'}</small>
-    <p>Earn one point at levels 2, 4, 7 and 10. Learn the first skill in a branch to unlock the second. Refund in reverse order for free between raids.</p>
+    <details class="milestone"><summary>${nextReward(s)}</summary>
+      ${milestones.map(n=>'<div class="metric">'+(level(s)>=n?'✓ ':'')+'Lv '+n+' · '+reward(n)+'<small>'+levels[n-1]+' XP</small></div>').join('')}
+    </details>
+    <details class="trials"><summary>Guard trials · ${fieldGear.filter((g,i)=>mastered(s,i)).length}/3</summary>
+      <p>Defeat a guard, recover its gear and meet the exit condition in the same raid. Earn a title and a permanent upgrade for that item.</p>
+      ${fieldGear.map((g,i)=>button('trial',`<span>${mastered(s,i)?'✓ ':''}${g.title} · ${zones[i][0]}<small>${g.name} · ${guaranteed(s,i)?'Guaranteed':'25% drop'}<br>${g.goal} → ${g.elite}</small></span><span>Track ›</span>`,i,'route talent')).join('')}
+    </details>
+    <p>Spend up to 8 points across 12 skills. Learn in order within each pair. Refund in reverse order for free.</p>
     <details><summary>How to earn operator XP</summary><p>Make at least two moves. Each move earns 5 XP up to 30. Add 10 for a guard and 20 for a boss, even on death. Extract for 15 more, or 25 at night.</p></details>
     ${branches.map((branch,i)=>`<h2>${branch}<small>0${i+1}</small></h2>`+
       [2*i,2*i+1].map(id=>{

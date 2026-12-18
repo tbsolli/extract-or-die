@@ -1,3 +1,4 @@
+import {gallery} from './gallery.js'
 import {wounds,fieldAid} from './medicine.js'
 import {fronts,outlook} from './world.js'
 import {startUpdates,showUpdate,checkUpdate} from './updates.js'
@@ -148,7 +149,7 @@ function marketView(){
     <p>One of each per cycle. Prices, stock and requests refresh after any raid of 2+ moves. Discounts included.</p>`
 }
 function lobby(){
-  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.10.0</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
+  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.11.0</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
@@ -322,7 +323,7 @@ function lootPanel(r,fx){
       const label=action==='take'?'':action==='autoFit'?'Auto-fit':'Swap'
       return button(action,
     `<small>${tiers[item.tier]} · ${isKey(item)?'Key':size(item,false).join('×')}</small>
-    ${art(item.name)}${item.name} $${value(state,item)}${r.ops?.hunt&&item.name==="Black tag"?'<small class="needed">Patch objective</small>':""}${missionItem(state,item)?'<small class=needed>Contract</small>':''}${fx.active.some(effect=>effect.partner===item.name)?'<small class=needed>★ Combo</small>':item.name===counter&&r.step<=7&&!r.trophy?'<small class=needed>Boss tactic</small>':demand.get(item.name)>0?'<small class=needed>Hideout</small>':''}${label?'<small class="needed">'+label+'</small>':''}`,i,'t'+item.tier+(label?' swapChoice':''))
+    ${art(item.name)}${item.name} $${value(state,item)}${item.origin!=null?'<small class="needed">Collection</small>':''}${r.ops?.hunt&&item.name==="Black tag"?'<small class="needed">Patch objective</small>':""}${missionItem(state,item)?'<small class=needed>Contract</small>':''}${fx.active.some(effect=>effect.partner===item.name)?'<small class=needed>★ Combo</small>':item.name===counter&&r.step<=7&&!r.trophy?'<small class=needed>Boss tactic</small>':demand.get(item.name)>0?'<small class=needed>Hideout</small>':''}${label?'<small class="needed">'+label+'</small>':''}`,i,'t'+item.tier+(label?' swapChoice':''))
     }).join('')||
     '<p>No loose items</p>'}</div>
 `
@@ -504,11 +505,12 @@ function station(id){
   return '$'+60*state.trophies.length+' per successful raid'
 }
 function hideout(){
-  const nav=['Rooms','Upgrades','Display'].map((name,i)=>
+  const nav=['Rooms','Upgrades','Display','Finds'].map((name,i)=>
     button('baseTab',name,i,i===baseTab?'active':'')).join('')
   const tabs=roomTabs(roomId,nav)
   if(!baseTab)return tabs+(roomId==null?bunker(state,button):roomDetail(state,roomId,button,station,partsList))
   if(baseTab===1)return tabs+facilities()
+  if(baseTab===3)return tabs+gallery(state)
   const cabinet=zones.map(([name],zone)=>{
     const z=region({zone})
     const earned=state.trophies.includes(z.trophy)

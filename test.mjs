@@ -1333,3 +1333,32 @@ import {touching,circuits} from './docs/grid.js'
   act(s,'drop',0)
   assert.equal(circuits(r.bag).length,1)
 }
+
+import {discovery,exhibits,collected} from './docs/collection.js'
+{
+  const s=fresh()
+  const rolls=[0,.02,.03,.035,.037]
+  for(const [i,[name]] of exhibits.entries()){
+    act(s,'deploy',0,()=>0)
+    act(s,'search',0,()=>.99)
+    const r=s.raid
+    const item=discovery(r,1,()=>rolls[i])
+    assert.equal(item.name,name)
+    assert.equal(discovery(r,1,()=>.038),undefined)
+    r.bag.push(item)
+    act(s,'extract',1)
+    assert.equal(collected(s),i+1)
+    assert.equal(s.catalog[name].raid,i+1)
+  }
+  assert.ok(earned(s).includes('Archivist'))
+  act(s,'deploy',0,()=>0)
+  act(s,'search',0,()=>.99)
+  stageSite(s,()=>0)
+  const r=s.raid
+  act(s,'inspectSpot',r.site.spots.findIndex(x=>!x.cost))
+  assert.equal(r.found.at(-1).name,'Antique Compass')
+  act(s,'take',r.found.length-1)
+  s.levels[2]=1
+  act(s,'extract',0,()=>0)
+  assert.equal(s.catalog['Antique Compass'].count,1)
+}

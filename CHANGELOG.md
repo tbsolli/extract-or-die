@@ -1,5 +1,9 @@
 # Changelog
 
+## V0.11.0 — Collection Room
+
+- Discover five illustrated collectibles, record successful recoveries and earn the Archivist title.
+
 ## V0.10.0 — Inventory Synergies
 
 - Connect adjacent gear in the backpack for four live field bonuses.

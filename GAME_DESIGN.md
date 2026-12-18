@@ -323,3 +323,7 @@ A surviving hit in travel, guard combat or a site patrol has a 36% wound chance,
 ## Inventory Synergies
 
 Shared grid edges activate links, including rotated multi-cell pieces. Radio + Battery reduces route and forest risk eight points, with the usual exit floor. Medkit + Soap heals 15 extra HP, consuming a linked Medkit first. Sensor + Battery previews side search contents. Tools + Bolts adds six guard damage. Bonuses do not stack with duplicates. Moving or dropping pieces immediately recalculates links. Swaps preview lost links. Existing relic effects remain independent of placement.
+
+## Collection Room
+
+One roll per new primary search can add a collectible without replacing normal loot. Antique Compass 2%, Golden Dog Tag 1%, Classified Documents 0.5%, Prototype Weapon 0.2%, Black Diamond 0.1%. Values scale with conditions. Pack and survive, including emergency evacuation, to record the first location, raid number and lifetime count in Hideout / Finds. Death never counts, even for safe box items. Selling an exhibit leaves the record intact. All five unlock Archivist in Skills.

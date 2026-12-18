@@ -1,3 +1,4 @@
+import {collected} from './collection.js'
 // Operator XP spans sectors. Skill IDs are saved by name, independent of UI order.
 export const levels=[0,30,85,160,260,390,550,750,1000,1300]
 export const level=s=>levels.filter(x=>x<=s.operator.xp).length
@@ -27,7 +28,8 @@ export function challenges(s){
     ['Cartographer','Visit all 27 map sites',s.sectors.reduce((n,z)=>n+z.visited.length,0),27,'Lens'],
     ['Bounty hunter','Defeat a guard in every sector',s.sectors.filter(z=>z.kills).length,3,'Wolf pin'],
     ['Night stalker','Extract after 5 night guard victories',s.operator.nightWins??0,5,'Night vision'],
-    ['Field veteran','Reach operator level 10',level(s),10,'Iron seal']
+    ['Field veteran','Reach operator level 10',level(s),10,'Iron seal'],
+    ['Archivist','Recover all five Collection Room finds',collected(s),5,'Antique Compass']
   ]
 }
 export function selectTitle(s,id){

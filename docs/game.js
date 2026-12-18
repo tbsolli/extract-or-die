@@ -1,3 +1,4 @@
+import {registerFinds} from './collection.js'
 import {suffer,clearWound,treat} from './medicine.js'
 import {fronts,advanceWorld,forecast} from './world.js'
 export {conditions} from './world.js'
@@ -209,6 +210,7 @@ function finish(s,survived,route="Killed in action",exit,payout){
   }
   const amount=total(s,kept)
   recordRaid(s,{survived,kept,amount,lost:total(s,r.bag)-amount,route,exit,payout,income:s.cash-cash,crafted})
+  if(survived)notes.push(...registerFinds(s,kept))
   notes.push(...settleOps(s,survived))
   notes.push(...settleOperator(s,survived))
   notes.push(...settleMap(s,survived))

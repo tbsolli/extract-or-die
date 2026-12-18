@@ -73,6 +73,8 @@
 
 - **V0.10.0** Inventory Synergies. Connect adjacent gear in the backpack for four live field bonuses.
 
+- **V0.11.0** Collection Room. Discover five illustrated collectibles, record successful recoveries and earn the Archivist title.
+
 ## Next priorities
 
 - Compare Sneak and Engage results by role and check whether Courier keys make tunnel exits too common.

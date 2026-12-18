@@ -1,3 +1,4 @@
+import {discovery} from './collection.js'
 import {fronts} from './world.js'
 export const siteMultiplier=s=>(s.night?2:1)*fronts[s.raid.condition][2]
 
@@ -52,6 +53,8 @@ export function stageSite(s,random=Math.random){
     const j=Math.floor(random()*(i+1))
     ;[spots[i],spots[j]]=[spots[j],spots[i]]
   }
+  const extra=discovery(r,multiplier,random)
+  if(extra)main.items.push(extra)
   r.site={spots}
   r.found=[]
   r.offers=[]

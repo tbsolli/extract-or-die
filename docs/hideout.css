@@ -65,3 +65,17 @@
  .baseTabs:has(.roomArrow) button:not(.roomArrow){font-size:12px}
  .baseTabs .roomArrow{flex-basis:44px}
 }
+.museum{border-radius:10px;padding:52px 14px 12px;box-shadow:inset 0 0 0 1px #eeca805a;background:linear-gradient(#100e0844,#0f0f0bee),url(bunker.webp) 100% 100%/200% 400%}
+.museum h1{margin:0;font-size:clamp(24px,8vw,38px)}
+.museum small,.specimen.secured small{color:#f2d591}
+.gallery>p{margin:12px 0}
+.gallery .specimen{margin:7px 0;border-radius:7px;background:#161915;border:1px solid #343a31;padding:0;overflow:hidden}
+.specimen summary{display:flex;align-items:center;gap:10px;min-height:72px;padding:0 8px;cursor:pointer}
+.specimen summary:after{content:'+';margin-left:auto}
+.specimen[open] summary:after{content:'−'}
+.specimen .art{flex:none;width:66px;height:64px;filter:grayscale(1) brightness(.65)}
+.specimen small{font:11px monospace;letter-spacing:0;margin-top:5px}
+.specimen.secured{border-color:#877142;background:radial-gradient(circle at 36px 28px,#67522b,#242519 98px)}
+.specimen.secured .art{filter:drop-shadow(1px 3px 4px #0009)}
+.specimen p{margin:8px 15px 12px}
+@media(max-width:380px){.baseTabs button{font-size:11px}.baseTabs .roomArrow{min-width:32px}}

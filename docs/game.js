@@ -1,3 +1,4 @@
+import {modes,deployMode,settleMode,protection,extraRisk} from './modes.js'
 import {registerFinds} from './collection.js'
 import {suffer,clearWound,treat} from './medicine.js'
 import {fronts,advanceWorld,forecast} from './world.js'
@@ -124,7 +125,7 @@ export const damage=(s,base)=>Math.round(base*(100-effect(s,'Armor'))/100)
 function danger(s){
   const {zone,step,noise,condition}=s.raid
   const [,,start,growth]=zones[zone]
-  return effects(s.raid).danger+start+growth*step+noise*(condition===2?10:6)+fronts[condition][1]+pressure(s.raid)+
+  return extraRisk(s.raid)+effects(s.raid).danger+start+growth*step+noise*(condition===2?10:6)+fronts[condition][1]+pressure(s.raid)+
     (s.night?12:0)-2*s.levels[0]-effect(s,'Weapon')-(s.base.levels[4]&&s.kit.Weapon!=null?3:0)-(s.raid.scanned?10:0)
 }
 const intercept=r=>linked(r.bag,'Radio')?8:0
@@ -195,7 +196,7 @@ function finish(s,survived,route="Killed in action",exit,payout){
   if(survived){
     for(const item of r.bag)item.base=scaled(item,multiplier)
   }
-  const kept=r.bag.sort((a,b)=>b.base-a.base).slice(0,survived?r.bag.length:s.levels[2])
+  const kept=r.bag.sort((a,b)=>b.base-a.base).slice(0,survived?r.bag.length:protection(s))
   if(payout==null)s.stash.unshift(...kept)
   const collected=survived&&r.trophy&&kept.some(item=>item.name===r.trophy)
   if(collected&&!s.trophies.includes(r.trophy))s.trophies.push(r.trophy)
@@ -211,16 +212,19 @@ function finish(s,survived,route="Killed in action",exit,payout){
   const amount=total(s,kept)
   recordRaid(s,{survived,kept,amount,lost:total(s,r.bag)-amount,route,exit,payout,income:s.cash-cash,crafted})
   if(survived)notes.push(...registerFinds(s,kept))
+  notes.push(...settleMode(s,survived))
   notes.push(...settleOps(s,survived))
   notes.push(...settleOperator(s,survived))
   notes.push(...settleMap(s,survived))
   notes.push(...settleMarket(s,survived))
+  const lostGear=survived?[]:loseKit(s)
+  if(r.mode===4&&r.reserve){s.kit=r.reserve.kit;s.night=r.reserve.night}
   s.raid=null
   const record=survived&&total(s,kept)>s.best
   if(record)s.best=total(s,kept)
   return {patch:r.ops?.patch,zone:r.zone,previousStreak,previousBest,night,guard:r.map.cleared,
     lastSite:r.log[0]?.split(' · ')[0]||zones[r.zone][0],missing:r.bag.slice(kept.length),
-    notes,route,payout,collected,trophy:r.trophy,lostGear:survived?[]:loseKit(s),survived,kept,record,lost:r.bag.length-kept.length,step:r.step,hp:r.hp}
+    notes,route,payout,collected,trophy:r.trophy,mode:r.mode,lostGear,survived,kept,record,lost:r.bag.length-kept.length,step:r.step,hp:r.hp}
 }
 function explore(s,site,random){
   const r=s.raid
@@ -346,7 +350,8 @@ export function act(s,action,id,random=Math.random) {
   const r=s.raid
   if(!r){
     if(action==='mod')return fitMod(s,id)
-    if(action==='hunt'){s.hunt=!s.hunt;return}
+    if(action==='mode'&&modes[id]){s.mode=id;s.hunt=false;return}
+    if(action==='hunt'){s.mode=0;s.hunt=!s.hunt;return}
     if(action==='train')return train(s,id)
     if(action==='title')return selectTitle(s,id)
     manage(s,action,id)
@@ -359,8 +364,9 @@ export function act(s,action,id,random=Math.random) {
     if(action==='deploy'&&s.stash.length<=capacity(s)){
       s.raid={skills:[...s.operator.skills],condition:s.base.forecast??pick([0,0,0,1,3,4,2],random),zone:id,step:0,bag:[],found:[]}
       s.raid.ops=deployOps(s,random)
-      forecast(s.raid,random)
-      issueSupplies(s)
+      deployMode(s)
+      if(s.raid.mode!==2)forecast(s.raid,random)
+      if(s.raid.mode!==4)issueSupplies(s)
       restore(s,random)
       if(hasMod(s,2))s.raid.map.ammo+=3
     }

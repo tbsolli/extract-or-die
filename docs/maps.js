@@ -70,7 +70,8 @@ export const guards=[
   {name:'Sentinel',hp:90,power:36,accuracy:48}
 ]
 export function hostile(r){
-  const guard=guards[r.zone]
+  const guard={...guards[r.zone]}
+  if(r.mode===1)guard.hp+=20
   return r.ops?.bounty?{name:targets[r.zone],hp:guard.hp+24,power:guard.power+5,accuracy:guard.accuracy+8}:guard
 }
 export function attacks(s,threat){

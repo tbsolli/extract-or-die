@@ -1362,3 +1362,50 @@ import {discovery,exhibits,collected} from './docs/collection.js'
   act(s,'extract',0,()=>0)
   assert.equal(s.catalog['Antique Compass'].count,1)
 }
+
+import {modes,bonusValue,extraRisk} from './docs/modes.js'
+{
+  for(let mode=1;mode<modes.length;mode++){
+    const s=fresh()
+    s.cash=20000
+    s.levels[2]=3
+    act(s,'equip',6)
+    act(s,'night')
+    act(s,'hunt')
+    act(s,'mode',mode)
+    act(s,'deploy',0,()=>0)
+    const r=s.raid
+    assert.equal(r.mode,mode)
+    assert.equal(s.mode,0)
+    assert.ok(!r.ops.hunt)
+    if(mode===1){
+      assert.equal(extraRisk(r),12)
+      assert.equal(hostile(r).hp,75)
+    }
+    if(mode===4){
+      assert.deepEqual(s.kit,{})
+      assert.equal(s.night,false)
+    }
+    r.step=4
+    if(mode===2){
+      advanceWorld(r,()=>.5)
+      assert.equal(r.condition,3)
+      assert.equal(r.front,undefined)
+    }
+    if(mode===5)assert.equal(bonusValue(r),1.6)
+    r.bag=[{name:'Wire',base:10,tier:0,pos:0}]
+    const copy=restore(JSON.parse(JSON.stringify(s)))
+    const loss=act(copy,'extract',0,()=>0)
+    assert.equal(loss.survived,false)
+    assert.equal(loss.kept.length,mode===3?0:1)
+    if(mode===4){
+      assert.equal(copy.kit.Optics,6)
+      assert.equal(copy.night,true)
+    }
+    const cash=s.cash
+    act(s,'extract',1)
+    assert.equal(s.stats.modes[mode].deepest,4)
+    assert.equal(s.stats.modes[mode].wins,1)
+    assert.equal(s.cash,cash+7+(mode===4?850:0))
+  }
+}

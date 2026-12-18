@@ -327,3 +327,7 @@ Shared grid edges activate links, including rotated multi-cell pieces. Radio + B
 ## Collection Room
 
 One roll per new primary search can add a collectible without replacing normal loot. Antique Compass 2%, Golden Dog Tag 1%, Classified Documents 0.5%, Prototype Weapon 0.2%, Black Diamond 0.1%. Values scale with conditions. Pack and survive, including emergency evacuation, to record the first location, raid number and lifetime count in Hideout / Finds. Death never counts, even for safe box items. Selling an exhibit leaves the record intact. All five unlock Archivist in Skills.
+
+## Hardcore Operations
+
+Select one operation in Loadout. Manhunt and these modes are mutually exclusive. Lockdown adds 12 risk, 20 guard HP and 40% loot value. Blackout holds its condition through the raid. Ironman disables Safe box and multiplies found value by 1.35. Zero to Hero keeps gear and supplies at home, restores the loadout even on death and awards $850 for surviving four or more moves. Endless increases risk by three points per move. Newly found value rises by 15% per move up to triple. Normal risk caps still apply. Stats record attempts after one move and track best successful depth and haul.

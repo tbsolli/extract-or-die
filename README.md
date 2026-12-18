@@ -58,3 +58,4 @@ See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md
 38. Check a wound in Intel. Compare route noise and combat odds. Cancel a dressing, then confirm and check both ingredients are gone. Verify concussion expiry, blocked healing and offline recovery.
 39. Move a Battery next to a Radio and Sensor. Check both bonuses, rotate, reload offline and move it away. Verify diagonal and row-wrap cells stay disconnected. Compare healing with and without adjacent Soap.
 40. Check Hideout / Finds offline. Find an exhibit, leave it behind, then collect another and escape. Verify the first location, sell it, reload and check that the story remains.
+41. Try each operation, including an Ironman death with a full Safe box and Zero to Hero with gear and supplies. Check restoration after reload, score records and reset to Standard after settlement.

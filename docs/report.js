@@ -1,3 +1,4 @@
+import {modes,rule} from './modes.js'
 import {patrolTypes} from './scavenge.js'
 import {huntRecord,targets} from './operations.js'
 import {level,levels,points,skills,branches,challenges} from './operator.js'
@@ -62,6 +63,13 @@ function overview(s){
     ${line('Extra searches',t.sideSearches??0)}${line('Hidden caches opened',t.secretsFound??0)}
     ${line('Survivor trades',t.fieldTrades??0)}${line('Gold cases opened',t.goldCases??0)}
     ${patrolReport(t)}
+    <details><summary>Special operations</summary>
+      ${modes.slice(1).map(({name},i)=>{
+        const row=t.modes?.[i+1]
+        return line(name,row?row.wins+'/'+row.attempts+' · '+row.deepest+' moves · '+money(row.best):'—')
+      }).join('')}
+      <p>Successful exits / attempts · Deepest escape · Best haul</p>
+    </details>
     <h2>Economy</h2>
     ${line('Extracted value',money(t.loot))}
     ${line('Average haul per extraction',t.wins?money(Math.round(t.loot/t.wins)):'—')}
@@ -81,7 +89,7 @@ function overview(s){
 function history(s){
   return '<h2>Last 30 raids</h2>'+(s.stats.history.map(r=>`<details>
     <summary class="${r.survived?'risk0':'risk2'}">#${r.number} · ${zones[r.zone][0]} · ${r.survived?money(r.amount):'KIA'}</summary>
-    <p>${r.route} · ${r.night?'Night':'Day'} · ${r.moves} moves · ${r.hp} HP</p>
+    <p>${r.mode?rule(r).name+' · ':''}${r.route} · ${r.night?'Night':'Day'} · ${r.moves} moves · ${r.hp} HP</p>
     ${line(r.payout!=null?'Emergency payout':r.survived?'Haul':'Safe box',money(r.payout??r.amount))}
     ${line('Lost loot / gear',money(r.lost)+' / '+money(r.equipment))}
     ${(r.contacts||[]).map(c=>line(c.role,c.action+(c.action==='Hide'?'':c.success?' · Success':' · Failed'))).join('')}

@@ -1,3 +1,4 @@
+import {modes,rule,protection} from './modes.js'
 import {gallery} from './gallery.js'
 import {wounds,fieldAid} from './medicine.js'
 import {fronts,outlook} from './world.js'
@@ -149,7 +150,7 @@ function marketView(){
     <p>One of each per cycle. Prices, stock and requests refresh after any raid of 2+ moves. Discounts included.</p>`
 }
 function lobby(){
-  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.11.0</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
+  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.12.0</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
@@ -182,15 +183,23 @@ function loadout(){
   const z=region({zone:selected})
   const b=state.base
   const over=state.stash.length>capacity(state)
+  const mode=rule(state)
+  const start=button('deploy',state.mode?'Deploy · '+mode.name:state.hunt?'Deploy · Hunt':state.night?'Deploy · Night':'Deploy · Day',selected,'primary')
+  const actions='<div class="actions">'+button('Raid','Back')+(over?button('Stash','Clear overflow',0,'primary'):start)+'</div>'
   return `<h1>${zones[selected][0]}</h1>
+    <details class="operations"><summary>Operation · ${state.hunt?'Manhunt':mode.name}</summary>
+      ${modes.map((op,i)=>button('mode','<span>'+op.name+'<small>'+op.info+'</small></span>',i,'route '+(!state.hunt&&op===mode?'active':''))).join('')}
+    </details>
+    ${state.mode?'<div class="intel">'+mode.info+'</div>':''}
     ${button('hunt',`<span>Special operation · Manhunt<small>Hunt ${targets[selected]} · +8 risk · Guaranteed drop</small></span><span>${state.hunt?'ON':'OFF'}</span>`,0,'route '+(state.hunt?'active':''))}
     ${state.hunt?orders(state,selected):''}
     ${progression(state,selected)}
     <details><summary>Sector progression</summary><p>Earn 4 XP per distinct destination each raid, 12 for defeating a guard, 15 for a boss and 12 for extracting after two moves. Exploration and combat XP survive death.</p>
     <p>25 XP · Take a shortcut to the vault once per raid.<br>80 XP · Flank once in combat.<br>180 XP · Get an extra local part on your first vault visit.</p></details>
+    ${state.mode===4?'<p>Day raid. Equipped gear and selected supplies stay at base and return after the raid.</p>'+actions:`
     <p>Buy once and reuse until lost. Death destroys equipped gear. Stored gear stays safe.</p>
     <div class="intel">${art(z.trophy)}<div><small>Boss · ${z.boss}</small>Boss tactic · Save ${z.item}</div></div>
-    <p>Local salvage · ${parts[selected]}${b.forecast==null?'':'<br>Forecast · '+conditions[b.forecast]}</p>
+    <p>Local salvage · ${parts[selected]}${state.mode===2||b.forecast==null?'':'<br>Forecast · '+conditions[b.forecast]}</p>
     ${supplyNames.map((name,i)=>{
       if(i&&!b.levels[5])return ''
       const n=count(state,name)
@@ -208,7 +217,7 @@ function loadout(){
     }).join('')}
     ${state.kit.Optics!=null?button('night',state.night?'Night · 2× loot value, +12% risk':'Day · Switch to night',0,'route active'):''}
     <p>Free pack · 4 × 3. Equip one item per category. Buying equips immediately. Remove all to run free.</p>
-    <div class="actions">${button('Raid','Back')}${over?button('Stash','Clear overflow',0,'primary'):button('deploy',state.hunt?'Deploy · Hunt':state.night?'Deploy · Night':'Deploy · Day',selected,'primary')}</div>`
+    ${actions}`}`
 }
 function extraction(r){
   const {ambush,injury,key,payout}=exits(state)
@@ -217,12 +226,13 @@ function extraction(r){
   return `<h1>Extraction</h1>
     <p>${r.hp} HP · $${haul(state)} loot · $${kitValue(state)} gear</p>
     ${effects(r).active.length?'<p>Haul ×'+effects(r).multiplier+' included on success. No bonus on death or on supplies brought in.</p>':''}
+    ${r.mode?'<div class="intel">'+rule(r).name+' · '+(r.mode===4&&r.step>=4?'$850 on extraction':rule(r).info)+'</div>':''}
     <h2>Choose your exit</h2>
     ${route(0,'Forest trail',ambush+'% chance of enemy attack · −'+injury+' HP · '+outcome)}
     ${route(1,'Emergency evacuation','Safe · Sell all loot including materials for $'+payout+' (70%)')}
     ${route(2,'Underground tunnel','Safe · Uses one Vault key from the key slot',key<0)}
     ${route(3,'Helicopter','Safe · Pay $1,000 cash',state.cash<1000)}
-    <p>Select a route to review and confirm. On death you lose equipped gear and all but your ${state.levels[2]} most valuable packed items.</p>
+    <p>Select a route to review and confirm. On death you lose equipped gear and ${protection(state)?'all but your '+protection(state)+' most valuable packed items':'everything in your pack'}.</p>
     ${button('back','Return to raid',0,'primary')}`
 }
 let editing=null
@@ -419,6 +429,7 @@ function raid(r){
       ${lootPanel(r,fx)}</div>`
   }else if(tab===2){
     body=`<div class="mapSheet"><h2>${zones[r.zone][0]} <small>${ranks[r.map.level]} · ${r.map.ammo} rounds</small></h2>
+      ${r.mode?'<div class="intel">'+rule(r).name+' · '+rule(r).info+'</div>':''}
       <p>${weather}</p>
       ${r.injury?`<div class="intel">${art('Medkit')}<span>${wounds[r.injury][0]}<small>${wounds[r.injury][1]}</small></span></div>`:''}
       ${button('dress','Field dressing · Tape + Soap<small>+15 HP · Clear injuries and bleeding</small>',0,'route',!canDress)}
@@ -460,7 +471,7 @@ function raid(r){
   const packHint=pending(r)&&!inField?'Search':r.closed?'Open':r.offers?.length?'Case':r.found.length?'Collect':
     backpack(r).reduce((n,item)=>n+cells(item).length,0)+'/'+r.capacity
   return `<section class="tactical"><div class="mapStatus">
-    <div><strong>${zones[r.zone][0]}</strong><small>${state.night?'Night':'Day'} · Move ${r.step} · ${r.injury?'<span class="risk2">'+wounds[r.injury][0]+'</span>':site}</small></div>
+    <div><strong>${r.mode?rule(r).name:zones[r.zone][0]}</strong><small>${state.night?'Night':'Day'} · Move ${r.step} · ${r.injury?'<span class="risk2">'+wounds[r.injury][0]+'</span>':site}</small></div>
     ${button('raidTab',fronts[r.condition][0]+'<small>'+(outlook(r)||'Intel')+'</small>',2,'forecast'+(r.changedAt===r.step?' changed':''))}
     <div><b class="${r.hp<=35?'risk2':'risk0'}">${r.hp} HP</b><small class="${r.bleed?'risk2':''}">${r.bleed?'−5 HP/move · ':''}Noise ${r.noise}/6</small></div></div>
     ${body}

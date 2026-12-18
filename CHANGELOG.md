@@ -1,5 +1,9 @@
 # Changelog
 
+## V0.12.0 — Hardcore Operations
+
+- Offer five optional single-raid rulesets with personal records.
+
 ## V0.11.0 — Collection Room
 
 - Discover five illustrated collectibles, record successful recoveries and earn the Archivist title.

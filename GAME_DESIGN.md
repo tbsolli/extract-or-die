@@ -339,3 +339,22 @@ Doc represents Lifeline, Forge represents Foundry and Echo represents Nightwatch
 ## Deployment
 
 Show the three raid destinations and use the existing Market tab for contract access. The operator name stays in the header. Wide screens place operator information beside the locations. Area-specific sound cues play on selection. Respect the device motion preference.
+
+## Web release
+
+Sector bonuses multiply newly generated site loot before rounding, including side searches and patrols. Existing inventory keeps its prices. The free kit should make short Pine Ridge trips viable and long Relay Station trips hazardous. The balance simulation measures a random route without gear or healing. It is a regression baseline, not a player win-rate target. Each operator mirrors the current turn locally, including death and reset. Both copies share one browser storage area. Clearing site data loses both.
+
+### 1.0 balance baseline
+
+Run `node balance.mjs` to repeat the simulation. For each row, 1,000 fresh operators choose randomly among available non-boss routes, open only the free search, pack in order without rearranging, skip medical treatment and take the forest trail. Value is the mean stash value among survivors, excluding cash rewards. The low number of survivors on long Relay Station routes makes that estimate especially uncertain.
+
+| Sector | Moves | Escapes | Before bonus | After bonus |
+| --- | ---: | ---: | ---: | ---: |
+| Pine Ridge | 3 | 464 | $678 | $678 |
+| Iron Works | 3 | 339 | $635 | $794 |
+| Relay Station | 3 | 209 | $649 | $1,135 |
+| Pine Ridge | 6 | 156 | $750 | $750 |
+| Iron Works | 6 | 75 | $792 | $989 |
+| Relay Station | 6 | 16 | $654 | $1,144 |
+
+Short free-kit raids still favor Pine Ridge on expected stash value per deployment. Test whether better weapons, treatment and alternate exits make riskier raids attractive to experienced operators.

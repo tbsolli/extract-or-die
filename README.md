@@ -4,7 +4,7 @@ Loot. Survive. Repeat. A single-player mobile extraction roguelite.
 
 ## Run
 
-Serve with `python3 -m http.server 8070 --directory docs` and visit http://localhost:8070/. Run `node test.mjs` with Node 22.12+ for game rules. No build or backend required.
+Serve with `python3 -m http.server 8070 --directory docs` and visit http://localhost:8070/. Run `node test.mjs` with Node 22.12+ for game rules and `node balance.mjs` for the fixed-seed balance baseline. Optional browser test with Python Playwright and Chromium installed: `python3 tests/mobile.py` starts a temporary loopback server, stops it after installation and checks offline recovery using disposable browser profiles. No build or backend required.
 
 ## GitHub Pages
 
@@ -61,3 +61,4 @@ See [design](GAME_DESIGN.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md
 41. Try each operation, including an Ironman death with a full Safe box and Zero to Hero with gear and supplies. Check restoration after reload, score records and reset to Standard after settlement.
 42. Start Lifeline at Market, switch to another campaign and return. Verify a brought Medkit cannot complete Cold chain. Compare Intel with the extraction preview. Check progress, payout and title after offline play.
 43. Check all three destinations in portrait and landscape with sound on and off. Open Loadout and inspect the kit, then visit each footer tab. Check long names, reduced motion, offline art and Update now.
+44. Run `node balance.mjs` and compare three and six moves by sector. Upgrade an older build in a test browser mid-raid, reload offline and compare the operator, map and bag. Corrupt only the primary test save and verify the recovery message and unchanged raid. Check reduced motion, focus and VoiceOver on device.

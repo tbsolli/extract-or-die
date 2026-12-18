@@ -1,5 +1,9 @@
 # Changelog
 
+## V1.0.0 — Web release
+
+- Increase new loot values in Iron Works (+25%) and Relay Station (+75%). Add operator-specific local save recovery, focus rings and spoken raid status. Verify the offline asset list and simulate six thousand raids.
+
 ## V0.14.0 — Deployment
 
 - Refresh the lobby, sector art, loadout and navigation with original illustrations, a stencil wordmark and sector sound cues.

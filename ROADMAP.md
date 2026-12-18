@@ -81,6 +81,8 @@
 
 - **V0.14.0** Deployment. Refresh the lobby, sector art, loadout and navigation with original illustrations, a stencil wordmark and sector sound cues.
 
+- **V1.0.0** Web release. Increase new loot values in Iron Works (+25%) and Relay Station (+75%). Add operator-specific local save recovery, focus rings and spoken raid status. Verify the offline asset list and simulate six thousand raids.
+
 ## Next priorities
 
 - Compare Sneak and Engage results by role and check whether Courier keys make tunnel exits too common.
@@ -92,18 +94,8 @@
 - Playtest shortcut frequency, guard rewards and time to Pathfinder before tuning further.
 - Compare combat, exploration and medicine builds. Check how long it takes to earn the fourth point.
 
-## Road to 1.0
+## After the 1.0 web release
 
-- **V0.9.8** Weapon identities and modifications.
-- **V0.9.9** Injuries and field medicine.
-- **V0.10.0** Inventory placement synergies.
-- **V0.11.0** Collection Room and rare finds.
-- **V0.12.0** Optional high-risk operations.
-- **V0.13.0** Factions and linked assignments.
-- **V0.14.0** Visual and audio overhaul.
-- **V1.0** Balance, accessibility, save migration and release testing on iPhone and iPad.
-
-## Deferred polish
-
-- **Later, version TBD.** Improve inventory renders, environments, menus, motion and sound. Verify commercial licensing before integrating external assets.
-- **V1.0** Art and audio polish, balancing and mobile release preparation.
+- Compare short and long trips with real equipment. Track recovered value per deployment as well as per escape.
+- Check home-screen installs on physical iPhones and iPads, including VoiceOver, interruptions, audio and rotation.
+- Prioritize playtest findings before expanding content. Keep saves compatible and verify rights for any future external assets.

@@ -1,3 +1,4 @@
+import {loadSlot,writeSlot} from './saves.js'
 import {wordmark,tabIcon} from './identity.js'
 import {assignment,factions,readyForExit} from './factions.js'
 import {modes,rule,protection} from './modes.js'
@@ -9,7 +10,7 @@ import {bunker,roomDetail,roomTabs} from './hideout.js'
 import {chart,bindChart} from './tactical.js'
 import {arena,combatTurn,exchange} from './combat.js'
 import {debrief,countHaul} from './debrief.js'
-import {activeSignal,stageSite,pending,sealed,lootCleared} from './scavenge.js'
+import {sectorBonus,activeSignal,stageSite,pending,sealed,lootCleared} from './scavenge.js'
 import {searchView} from './searchView.js'
 import {container,enableDrag,reveal,soundFor} from './loot.js'
 import {fieldView,particles} from './field.js'
@@ -34,25 +35,33 @@ import {pairs,partners,linked,circuits,cells,size,move,fits,packingPlan,packItem
 import {installArt,art} from './art.js'
 import {play} from './audio.js'
 import {gear,kitValue,mods,weaponNotes,routeBonus} from './gear.js'
-import {recipes,materials,requirements,canBuild,backpack,isKey,canTake,exits,damage,conditions,restore,choices,alertText,fresh,zones,tiers,upgrades,price,value,total,risk,act} from './game.js'
+import {recipes,materials,requirements,canBuild,backpack,isKey,canTake,exits,damage,conditions,choices,alertText,fresh,zones,tiers,upgrades,price,value,total,risk,act} from './game.js'
 
 installArt()
 const $=selector=>document.querySelector(selector)
-const slotKey=id=>id?'eod-v1-'+id:'eod-v1'
+const damaged=new Set()
 const activeKey='eod-active'
 let active=0,panel=0,notification=''
 let selected=null,leaving=false
 let state=fresh(),page='Raid',result
 const warn=()=> $('aside').textContent='Storage unavailable. Progress may be lost.'
 function readSlot(id){
-  const raw=localStorage.getItem(slotKey(id))
-  return raw?restore(JSON.parse(raw)):null
+  try{
+    return loadSlot(localStorage,id,()=> $('aside').textContent='Recovered a local operator save from backup.')
+  }catch{
+    damaged.add(id)
+    $('aside').textContent='Cannot read operator '+(id+1)+'. Saving disabled for this slot.'
+    return null
+  }
 }
-function save(){
-  localStorage.setItem(slotKey(active),JSON.stringify(state))
+function storeSlot(id,s){
+  if(damaged.has(id))return
+  if(!writeSlot(localStorage,id,s))$('aside').textContent='Saved without backup. Device storage is low.'
 }
+function save(){storeSlot(active,state)}
 try{
-  active=Number(localStorage.getItem(activeKey))||0
+  const id=Number(localStorage.getItem(activeKey))
+  if(Number.isInteger(id)&&id>=0&&id<8)active=id
   state=readSlot(active)||fresh()
 }catch{warn()}
 profile(state)
@@ -79,7 +88,7 @@ function operatorAction(action,id){
     }
     if(action==='nickname')p.name=name
     else{
-      const free=Array.from({length:8},(_,i)=>i).find(i=>!list.some(row=>row.id===i))
+      const free=Array.from({length:8},(_,i)=>i).find(i=>!damaged.has(i)&&!list.some(row=>row.id===i))
       if(free==null)return
       const next=fresh()
       profile(next).name=name
@@ -103,7 +112,7 @@ function operatorAction(action,id){
 function changeSlot(id,next){
   save()
   profile(next)
-  localStorage.setItem(slotKey(id),JSON.stringify(next))
+  storeSlot(id,next)
   localStorage.setItem(activeKey,String(id))
   active=id
   state=next
@@ -173,14 +182,14 @@ function marketView(){
     <p>One of each per cycle. Prices, stock and requests refresh after any raid of 2+ moves. Discounts included.</p>`
 }
 function lobby(){
-  return `<section class="launch"><div><div class="command">${wordmark()}<p>Loot. Survive. Repeat.</p></div><div class="release"><small>V0.14.0</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div>
+  return `<section class="launch"><div><div class="command">${wordmark()}<p>Loot. Survive. Repeat.</p></div><div class="release"><small>V1.0.0</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div>
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${campaignStatus()}${jobList()}</div>
     <div class="sortie"><h2>Select raid location</h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
-    <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
+    <b class="risk${i}">▰ ${label} risk</b> · ${i?'+'+sectorBonus[i]+'%':'Basic'} loot
     <span>›</span>`,i,'zone z'+i)).join('')+'</div></section>'
 }
 
@@ -592,6 +601,9 @@ function render(){
   particles()
   syncAmbience()
   if($('#operator'))$('#operator').textContent=[state.profile.name,state.operator.title].filter(Boolean).join(' · ')
+  const currentRaid=state.raid
+  const summary=currentRaid?[zones[currentRaid.zone][0],currentRaid.hp+' health',currentRaid.noise+' noise',currentRaid.log[0]].filter(Boolean).join('. '):''
+  if($('#announcement').textContent!==summary)$('#announcement').textContent=summary
   if(notification)$('main').insertAdjacentHTML('afterbegin','<div class="intel" role="status">★ '+notification+'</div>')
   $('footer').innerHTML=state.raid||selected!=null?'':Object.keys(screens).map(name=>button(name,tabIcon(name)+name,0,!result&&page===name?'active':'')).join('')
 }

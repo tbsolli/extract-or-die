@@ -1,7 +1,8 @@
 import {bonusValue} from './modes.js'
 import {discovery} from './collection.js'
 import {fronts} from './world.js'
-export const siteMultiplier=s=>(s.night?2:1)*bonusValue(s.raid)*fronts[s.raid.condition][2]
+export const sectorBonus=[0,25,75]
+export const siteMultiplier=s=>(1+(sectorBonus[s.raid.zone]??0)/100)*(s.night?2:1)*bonusValue(s.raid)*fronts[s.raid.condition][2]
 
 // A patrol staged before V0.9.6 already carries a Radio.
 export const patrolTypes=[

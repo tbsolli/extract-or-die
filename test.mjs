@@ -1108,14 +1108,16 @@ for(let zone=0;zone<3;zone++){
   assert.doesNotMatch(fieldView(s,()=>'',null),/data-patrol/)
 }
 
-import {readFileSync} from 'node:fs'
+import {readFileSync,readdirSync} from 'node:fs'
 {
   const source=name=>readFileSync(new URL('./docs/'+name,import.meta.url),'utf8')
   const version=source('app.js').match(/class="release"><small>V([\d.]+)</)[1]
   const build='eod-'+version.replaceAll('.','')
   assert.ok(source('sw.js').includes("const version='"+build+"'"))
   assert.ok(source('updates.js').includes("const build='"+build+"'"))
-  assert.ok(source('sw.js').includes("'updates.js'"))
+  const cached=source('sw.js').match(/const files=\[(.*?)\]/)[1].split(',').map(x=>x.slice(1,-1))
+  const runtime=readdirSync(new URL('./docs/',import.meta.url)).filter(x=>!['.nojekyll','sw.js','update.html'].includes(x))
+  assert.deepEqual(cached.sort(),['./',...runtime].sort())
 }
 
 import {patrolOptions} from './docs/game.js'
@@ -1442,5 +1444,37 @@ import {assignment,readyForExit,factions,chapter} from './docs/factions.js'
     }
     assert.equal(assignment(s),undefined)
     assert.ok(earned(s).includes(factions[id].title))
+  }
+}
+
+import {loadSlot,writeSlot} from './docs/saves.js'
+{
+  const data=new Map()
+  const store={getItem:key=>data.get(key)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}
+  let count=0
+  const load=id=>loadSlot(store,id,()=>count++)
+  const s=fresh()
+  act(s,'deploy',2,()=>.5)
+  assert.equal(writeSlot(store,0,s),true)
+  writeSlot(store,3,fresh())
+  data.set('eod-v1','{')
+  assert.deepEqual(load(0),s)
+  assert.equal(count,1)
+  assert.equal(load(3).raid,null)
+  assert.equal(load(2),null)
+  writeSlot(store,0,fresh())
+  data.delete('eod-v1')
+  assert.equal(load(0).raid,null)
+  data.set('eod-v1-copy','{}')
+  assert.throws(()=>load(0))
+  const full={...store,setItem(k,v){
+    if(k.endsWith('-copy'))throw new Error('Full')
+    data.set(k,v)
+  }}
+  assert.equal(writeSlot(full,0,s),false)
+  assert.deepEqual(load(0),s)
+  assert.ok(!data.has('eod-v1-copy'))
+  for(const [zone,expected] of [1,1.25,1.75].entries()){
+    assert.equal(siteMultiplier({raid:{zone,condition:0}}),expected)
   }
 }

@@ -5,7 +5,7 @@ export const rooms=[
   {name:'Workbench',icon:'Tools',cost:350,parts:{Bolts:1},info:'Craft one order at a time. Tools run on hand power.'},
   {name:'Medical Station',icon:'Medkit',cost:700,parts:{Soap:2,Tape:1},needs:0,info:'Produce a free Medkit every 3 powered raids.'},
   {name:'Storage',icon:'Patrol pack',cost:400,parts:{Tape:1},max:10,info:'Add 15 stash slots per level. Overflow stays safe. Clear it before deploying.'},
-  {name:'Armory',icon:'AK-74',cost:1200,parts:{Tools:2,Bolts:2},needs:1,info:'Equipped guns reduce hit chance by 3 more points. Repair the last lost gun for one Repair Kit.'},
+  {name:'Armory',icon:'AK-74',cost:1200,parts:{Tools:2,Bolts:2},needs:1,info:'Build attachments in Loadout. Equipped guns reduce hit chance by 3 more points. Repair the last lost gun for one Repair Kit.'},
   {name:'Intel Center',icon:'Radio',cost:1500,parts:{Radio:1,Wire:2},needs:0,info:'See conditions before deploying. Bring a Signal Scanner for −10 points of hit risk throughout one raid.'},
   {name:'Bitcoin Farm',icon:'Chip',cost:2200,parts:{Chip:1,Battery:2},needs:5,max:10,info:'Earn $120 per level per powered raid. In-game cash only.'},
   {name:'Trophy Room',icon:'Wolf pin',cost:900,parts:{Lens:1},needs:3,info:'Earn $60 per recorded trophy on a successful raid.'}
@@ -37,7 +37,7 @@ export const enough=(s,recipe)=>Object.entries(recipe).every(([name,n])=>count(s
 export function canConstruct(s,p){
   return p&&!p.required&&s.cash>=p.cost&&enough(s,p.parts)
 }
-function spend(s,recipe){
+export function spend(s,recipe){
   if(!enough(s,recipe))return false
   for(const [name,n] of Object.entries(recipe)){
     const used=s.stash.filter(item=>item.name===name).sort((a,b)=>a.base-b.base).slice(0,n)

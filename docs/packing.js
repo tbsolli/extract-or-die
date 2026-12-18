@@ -1,5 +1,5 @@
 import {art} from './art.js'
-import {space,packingPlan,packItems,backpack} from './grid.js'
+import {circuits,space,packingPlan,packItems,backpack} from './grid.js'
 import {haul} from './game.js'
 import {effects} from './relics.js'
 
@@ -42,7 +42,9 @@ export function chooseSwap(state,item,onPacked){
     }
     const after=projected(state,plan.bag)
     const next=effects({bag:plan.bag})
-    const warnings=[]
+    const draft=plan.bag.map(old=>({...old,...plan.positions.get(old)}))
+    const remaining=circuits(draft)
+    const warnings=circuits(r.bag).filter(pair=>!remaining.includes(pair)).map(pair=>'Lose '+pair[2])
     if(next.blocked&&!fx.blocked)warnings.push('Healing blocked')
     if(next.danger>fx.danger)warnings.push('Risk +'+(next.danger-fx.danger))
     if(r.ops?.hunt&&[...selected].some(old=>old.name==='Black tag'))warnings.push('Leaving Black tag')

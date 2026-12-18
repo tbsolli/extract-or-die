@@ -1,3 +1,4 @@
+import {linked} from './grid.js'
 import {searchable,patrolType} from './scavenge.js'
 import {sectors} from './maps.js'
 
@@ -41,12 +42,13 @@ export function searchView(r,button){
   const {spots,last}=r.site
   const points=landmarks[r.zone][r.map.at]
   const title=sectors[r.zone][r.map.at]
+  const sweep=linked(r.bag,'Sensor')
   const targets=spots.map((spot,i)=>{
     const [label,x,y]=points.slice(i*3,i*3+3)
     const blocked=!searchable(r,spot)
     const status=spot.signal==='patrol'?(spot.open?'Gone':blocked?'Too loud':'Choose'):
       spot.stripped?'Looted':spot.open?spot.count?'✓ Searched':'Empty':
-      blocked?'Too loud':spot.signal==='cover'?'Cover · +1':spot.cost?'+'+spot.cost+' noise':'Free'
+      blocked?'Too loud':sweep&&spot.cost?(spot.items?.[0]?.name||'Empty')+' · +'+spot.cost:spot.signal==='cover'?'Cover +1 noise':spot.cost?'+'+spot.cost+' noise':'Free'
     const marker=`<i style="left:${x}%;top:calc((100% - 51px) * ${y/100})"></i>`
     const type=spot.signal==='patrol'?patrolType(spot).name:spot.secret?'Hidden':label
     return button('inspectSpot',marker+`<span>${type}<small>${status}</small></span>`,i,

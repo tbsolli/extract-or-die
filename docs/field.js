@@ -1,3 +1,4 @@
+import {linked} from './grid.js'
 import {visibleRoute,drawPatrol} from './patrol.js'
 import {landmarks} from './searchView.js'
 import {activeSignal,searchable,patrolType} from './scavenge.js'
@@ -48,6 +49,7 @@ export function fieldView(s,button,preview){
   const style=`--art:url(field${z}.webp);--x:${at%3*50}%;--y:${Math.floor(at/3)*50}%;--wideX:${z*50}%;--wideY:${at*12.5}%`
   const signal=activeSignal(r)
   const stops=entry?choices(r):r.site.spots
+  const sweep=linked(r.bag,'Sensor')
   const pins=stops.slice(0,3).map((spot,i)=>{
     const [x,y]=tall.slice(i*2,i*2+2)
     const [label,a,b]=wide.slice(i*3,i*3+3)
@@ -57,7 +59,7 @@ export function fieldView(s,button,preview){
     const text=entry?spot.name:spot.signal==='patrol'?patrolType(spot).name:spot.secret?'Hidden cache':label
     const note=entry?spot.guarded?'Guard':risk(s,spot)+'% risk':
       spot.signal==='patrol'?(spot.open?'Gone':off?'Too loud':'Choose'):
-      spot.stripped?'Looted':spot.open?spot.count?'Searched':'Empty':off?'Too loud':spot.signal==='cover'?'Cover +1 noise':spot.cost?'+'+spot.cost+' noise':'Free'
+      spot.stripped?'Looted':spot.open?spot.count?'Searched':'Empty':off?'Too loud':sweep&&spot.cost?(spot.items?.[0]?.name||'Empty')+' · +'+spot.cost:spot.signal==='cover'?'Cover +1 noise':spot.cost?'+'+spot.cost+' noise':'Free'
     const kind=entry?'pathPin':spot.secret?'secret':spot.cost?'side':'mainFind'
     return `<div class="anchor" style="${coord}">${button(entry?'previewPath':'inspectSpot',
       `<i aria-hidden="true">${off?'–':entry?'›':'+'}</i><span>${text}<small>${note}</small></span>`,i,'fieldPin '+kind+(spot.signal?' '+spot.signal:''),off)}</div>`

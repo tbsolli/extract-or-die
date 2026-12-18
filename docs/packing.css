@@ -20,3 +20,7 @@
  #swap p{font-size:12px}
  .swapItems{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+.board .tile.connected{outline:2px solid #78dabb;outline-offset:-3px}
+.board .cell.valid.linkTarget{color:#a6ffe7;border:2px solid #65cbaa;background:#17473d}
+.packLink{padding:4px 0;color:#a6ead6;font-size:13px}

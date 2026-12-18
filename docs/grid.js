@@ -128,3 +128,25 @@ export function packItems(r,incoming,outgoing=[]){
   r.found=r.found.filter(item=>!incoming.includes(item)).concat(outgoing)
   return true
 }
+
+// Shared edges count, diagonal corners and row wrap do not.
+export const pairs=[
+  ['Radio','Battery','Intercept','−8 risk on routes and forest exit'],
+  ['Medkit','Soap','Sterile kit','+15 HP from the linked Medkit'],
+  ['Sensor','Battery','Sweep','Preview unopened side searches'],
+  ['Tools','Bolts','Tuned action','+6 damage against guards']
+]
+export function touching(a,b){
+  const right=cells(b)
+  return cells(a).some(i=>right.some(j=>Math.abs(i-j)===columns||
+    Math.abs(i-j)===1&&Math.floor(i/columns)===Math.floor(j/columns)))
+}
+export function partners(bag,item){
+  const rules=pairs.filter(([a,b])=>a===item.name||b===item.name)
+  return bag.filter(other=>other!==item&&rules.some(([a,b])=>
+    (a===item.name?b:a)===other.name)&&touching(item,other))
+}
+export function linked(bag,name){
+  return bag.find(item=>item.name===name&&partners(bag,item).length)
+}
+export const circuits=bag=>pairs.filter(([name])=>linked(bag,name))

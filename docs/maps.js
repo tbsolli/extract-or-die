@@ -1,6 +1,7 @@
+import {linked} from './grid.js'
 import {targets} from './operations.js'
 import {trained} from './operator.js'
-import {effect} from './gear.js'
+import {effect,hasMod} from './gear.js'
 
 export const sectors=[
   ['Ranger vault','North camp','Fire tower','Logging road','Infirmary','Wolf den','Trailhead','South ridge','Gun shed'],
@@ -74,12 +75,14 @@ export function hostile(r){
 }
 export function attacks(s,threat){
   const r=s.raid,m=r.map
-  const power=effect(s,'Weapon')
+  const power=effect(s,'Weapon')+(linked(r.bag,'Tools')?6:0)-(r.injury==='arm'?8:0)
+  const weapon=s.kit.Weapon
+  const quiet=Number(hasMod(s,0))
   const enemy=hostile(r)
   const retaliation=Math.min(95,Math.max(5,enemy.accuracy+Math.round(threat/2)))
   return [
-    {name:'Single shot',cost:1,power:22+power+(trained(r,'Deadeye')?6:0),noise:1,hit:retaliation},
-    {name:'Burst',cost:3,power:52+power,noise:trained(r,'Controlled burst')?2:3,hit:Math.min(95,retaliation+12)},
+    {name:'Single shot',cost:1,power:22+power+(trained(r,'Deadeye')?6:0)+(weapon===9?10:0)+(hasMod(s,1)?8:0),noise:weapon===0?0:1-quiet,hit:retaliation},
+    {name:'Burst',cost:3,power:52+power+(weapon===2?14:0),noise:Math.max(0,3-Number(trained(r,'Controlled burst'))-Number(weapon===3)-quiet),hit:Math.min(95,retaliation+12)},
     {name:'Flank',cost:2,power:42+power,noise:0,hit:Math.max(0,retaliation-30),locked:m.level<2||m.flanked},
     {name:'Retreat',cost:0,power:0,noise:-1,hit:0}
   ].map(a=>({...a,hit:a.power>=m.enemy?0:a.hit}))

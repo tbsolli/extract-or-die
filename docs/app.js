@@ -1,3 +1,4 @@
+import {wounds,fieldAid} from './medicine.js'
 import {fronts,outlook} from './world.js'
 import {startUpdates,showUpdate,checkUpdate} from './updates.js'
 import {bunker,roomDetail,roomTabs} from './hideout.js'
@@ -25,10 +26,10 @@ import {rooms,plans,project,count,capacity,enough,supplyNames,parts} from './bas
 import {encounterArt,encounterCue} from './encounters.js'
 import {available,region} from './events.js'
 import {packBar,chooseSwap} from './packing.js'
-import {cells,size,move,fits,packingPlan,packItems} from './grid.js'
+import {pairs,partners,linked,circuits,cells,size,move,fits,packingPlan,packItems} from './grid.js'
 import {installArt,art} from './art.js'
 import {play} from './audio.js'
-import {gear,kitValue} from './gear.js'
+import {gear,kitValue,mods,weaponNotes,routeBonus} from './gear.js'
 import {recipes,materials,requirements,canBuild,backpack,isKey,canTake,exits,damage,conditions,restore,choices,alertText,fresh,zones,tiers,upgrades,price,value,total,risk,act} from './game.js'
 
 installArt()
@@ -147,7 +148,7 @@ function marketView(){
     <p>One of each per cycle. Prices, stock and requests refresh after any raid of 2+ moves. Discounts included.</p>`
 }
 function lobby(){
-  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.9.7</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
+  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.10.0</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
@@ -161,6 +162,21 @@ function lobby(){
 function kitNames(){
   return Object.values(state.kit).map(id=>gear[id][0]).join(' · ')||'Free kit'
 }
+function attachments(){
+  const armed=state.kit.Weapon!=null
+  const active=mods[state.mod]
+  return `<details ${modOpen?'open':''}><summary>Attachments · ${active?active.name:'None'}</summary>
+    <p>Build once at the Armory. Fit one to any equipped weapon. Attachments survive death.</p>
+    ${mods.map(({name,info,parts},id)=>{
+      const owned=state.mods?.includes(id)
+      const cost=Object.entries(parts).map(([part,n])=>part+' '+count(state,part)+'/'+n).join(' · ')
+      const locked=!owned&&(!state.base.levels[4]||!enough(state,parts))
+      const label=state.mod===id?'Remove':owned?'Fit':!state.base.levels[4]?'Armory required':'Build'
+      return button('mod',`<span>${name}<small>${info}</small>${owned?'':'<small>'+cost+'</small>'}</span><span>${label}</span>`,id,'route '+(state.mod===id?'active':''),locked)
+    }).join('')}
+    ${!armed?'<small>Equip a weapon to use attachments</small>':''}</details>`
+}
+let modOpen=false
 function loadout(){
   const z=region({zone:selected})
   const b=state.base
@@ -181,10 +197,11 @@ function loadout(){
       return button('supply',`<span>${name} ×${n}<small>${i?'Used on deployment':'Uses two pack cells'}</small></span><span>${active?'Remove':'Bring one'}</span>`,i,'route '+(active?'active':''),!n)
     }).join('')}
     <h2>Loadout <small>$${kitValue(state)} at risk</small></h2>
+    ${attachments()}
     ${gear.map(([name,cost,slot,power],id)=>{
       const owned=state.owned.includes(id)
       const active=state.kit[slot]===id
-      const effect=slot==='Pack'?'4 × '+power/4+' · '+power+' cells':slot==='Weapon'?'−'+power+'% risk of getting hit':slot==='Armor'?'−'+power+'% damage':'Unlock night raids'
+      const effect=slot==='Pack'?'4 × '+power/4+' · '+power+' cells':slot==='Weapon'?'−'+power+' risk · '+weaponNotes[id]:slot==='Armor'?'−'+power+'% damage':'Unlock night raids'
       return button('equip',`${art(name)}<span>${name}<small>${effect}</small></span>
         <span>${active?'Remove':owned?'Equip':'Buy $'+cost}</span>`,id,'route '+(active?'active':''),!owned&&state.cash<cost)
     }).join('')}
@@ -210,12 +227,13 @@ function extraction(r){
 let editing=null
 function inventory(r,pack){
   const item=editing?.item
+  const active=circuits(pack)
   const occupied=new Set(pack.filter(other=>other!==item).flatMap(other=>cells(other)))
   const used=pack.reduce((sum,other)=>sum+cells(other).length,0)
   const tile=(other)=>{
     const [w,h]=size(other)
     const style=`grid-area:${1+Math.floor(other.pos/4)}/${1+other.pos%4}/span ${h}/span ${w}`
-    return `<button style="${style}" class="tile t${other.tier} ${other.turned?'turned':''}" data-action="edit" data-id="${r.bag.indexOf(other)}">
+    return `<button style="${style}" class="tile ${partners(pack,other).length?'connected':''} t${other.tier} ${other.turned?'turned':''}" data-action="edit" data-id="${r.bag.indexOf(other)}">
       ${art(other.name)}<span>${other.name} <b>$${haul(state,[other])}</b></span></button>`
   }
   const targets=item?Array.from({length:r.capacity},(_,pos)=>pos)
@@ -225,7 +243,8 @@ function inventory(r,pack){
     if(occupied.has(pos))return ''
     const valid=targets.includes(pos)
     const origin=preview.includes(pos)
-    return button('place',valid?'＋':'',pos,'cell '+(valid?'valid ':'')+(origin?'origin':''),!valid)
+    const link=valid&&partners(pack,{...item,pos,turned:editing.turned}).length
+    return button('place',valid?(link?'★':'＋'):'',pos,'cell '+(link?'linkTarget ':'')+(valid?'valid ':'')+(origin?'origin':''),!valid)
   }).join('')
   let controls=''
   if(item){
@@ -235,7 +254,12 @@ function inventory(r,pack){
       ${w===h?'':button('rotate','Rotate')}${button('discard','Drop')}${button('done','Cancel')}</div>`
   }
   return `<h2>Pack ${used}/${r.capacity} <span class="packMeter" aria-hidden="true" style="--slots:${r.capacity};--filled:${100*used/r.capacity}%"></span><small>${item?'Choose position':'Tap to move'} · $${haul(state,pack)}</small></h2>
-    <div class="board">${pack.filter(other=>other!==item).map(tile).join('')}${board}</div>${controls}`
+    <div class="board">${pack.filter(other=>other!==item).map(tile).join('')}${board}</div>${controls}
+    ${active.map(([,,name,bonus])=>'<div class="packLink">★ '+name+' · '+bonus+'</div>').join('')}
+    <details><summary>Pack combos · ${active.length}/${pairs.length}</summary>
+      <p>Place items side by side or above each other. Stars show positions that connect. Each bonus applies once. Auto-fit can change links.</p>
+      ${pairs.map(pair=>'<p class="'+(active.includes(pair)?'risk0':'')+'">'+pair[0]+' + '+pair[1]+' · '+pair[3]+'</p>').join('')}
+    </details>`
 }
 function cachePanel(r){
   const offers=(r.closed?[]:r.offers??[]).map((name,id)=>{
@@ -279,7 +303,7 @@ function battle(r){
   const wound=damage(state,enemy.power)
   return `<section class="engagement">${arena(state)}<div>
     <div class="intel">${art(state.kit.Weapon==null?'Makarov':gear[state.kit.Weapon][0])}
-      <div>${r.hp} HP · ${m.ammo} rounds · Noise ${r.noise}/6<small>${m.report||'You fire first'}</small></div></div>
+      <div>${r.hp} HP · ${m.ammo} rounds · Noise ${r.noise}/6<small>${m.report||'You fire first'}${r.injury?' · '+wounds[r.injury][0]:''}</small></div></div>
     <p>A killing shot prevents return fire. Win for ${r.ops?.bounty?'a legendary Black tag':'rare loot'}. Each hit costs ${wound} HP. Retreat ends the fight without loot.</p>
     ${r.bleed?'<p class="risk2">Bleeding · −5 HP when combat ends, including retreat.</p>':''}
     ${combatOptions(state).map((shot,i)=>button('fight',`<span>${shot.name}<small>${shot.locked?(m.flanked?'Already used':'Requires Tracker'):shot.cost?shot.cost+' ammo · +'+shot.noise+' noise':'No ammo · −1 noise'}</small></span>
@@ -361,7 +385,7 @@ function routeButton(r,site,i){
       const chance=risk(state,site)
       const warning=r.bleed&&r.hp<=5?'Fatal bleed':chance&&loss+(r.bleed?5:0)>=r.hp?'Fatal if hit':''
       return button('search',`
-        <span>${site.to!=null?'Move · ':''}${site.name}<small>${site.exposed?'Patrol · ':''}${site.drop?'Drop · ':''}${site.shortcut?'Shortcut · ':''}${site.reward} · Noise ${site.noise>0?'+':''}${site.noise}</small>
+        <span>${site.to!=null?'Move · ':''}${site.name}<small>${site.exposed?'Patrol · ':''}${site.drop?'Drop · ':''}${site.shortcut?'Shortcut · ':''}${site.reward}${routeBonus(state,site)?' · Weapon −'+routeBonus(state,site):''} · Noise ${site.noise>0?'+':''}${site.noise}</small>
         ${site.cost?`<small class="risk1">${ready?'Uses':'Needs'} 1 ${site.cost}</small>`:''}</span>
         <span class="risk${chance>=60?2:chance>=30?1:0}">${chance}% risk<small>${chance?'−'+loss+' HP if hit':'No attack'}</small>
         ${warning?'<small class="risk2">'+warning+'</small>':''}</span>`,i,'route',!ready)
@@ -372,6 +396,7 @@ function raid(r){
   if(r.ridge)return depot(r,fx)
   const event=alertText(r)
   const kits=r.bag.filter(item=>item.name==='Medkit').length
+  const canDress=fieldAid(r)&&!fx.blocked
   const loose=r.found.length+(r.offers?.length?1:0)
   const canPack=tab===1&&(r.found.some(item=>packingPlan(r,[item]))||r.offers?.some(name=>canTake(r,{name})))
   const next=(tab===1||tab===FIELD)&&r.step&&!sealed(r)&&!r.closed&&!canPack&&!editing
@@ -394,7 +419,9 @@ function raid(r){
   }else if(tab===2){
     body=`<div class="mapSheet"><h2>${zones[r.zone][0]} <small>${ranks[r.map.level]} · ${r.map.ammo} rounds</small></h2>
       <p>${weather}</p>
-      ${r.front?`<div class="intel"><span><small>Forecast · ${outlook(r)}</small>${fronts[r.front.next][3]}<br>Changes after the route roll, before loot.</span></div>`:''}
+      ${r.injury?`<div class="intel">${art('Medkit')}<span>${wounds[r.injury][0]}<small>${wounds[r.injury][1]}</small></span></div>`:''}
+      ${button('dress','Field dressing · Tape + Soap<small>+15 HP · Clear injuries and bleeding</small>',0,'route',!canDress)}
+      ${r.front&&r.injury!=='head'?`<div class="intel"><span><small>Forecast · ${outlook(r)}</small>${fronts[r.front.next][3]}<br>Changes after the route roll, before loot.</span></div>`:''}
       ${briefing(r)}${jobList()}
       ${r.zone===0&&!r.step?button('returnRidge','South Ridge · Scene',0,'route'):r.site||!r.step?button('raidTab','View '+site,FIELD,'route'):''}
       <details><summary>What does risk mean?</summary>
@@ -404,7 +431,7 @@ function raid(r){
       <p>Tap a linked site, then tap its route to move. Moving leaves loose items behind. Pinch to zoom and drag to pan.</p>
       <p>Search the green point for normal loot. Extra searches cost noise, never moves. The +2 spot has better odds of rare loot. Distant shots cut its cost to +1. Scouts carry a Radio, medics carry a Medkit and couriers carry a Vault key for the tunnel. Medics are easier targets and couriers are harder. Patrol choices close above 3 noise. Noise and harder sectors lower your odds. Backtrack and night vision at night help Sneak. Weapons and Deadeye help Engage. Armor reduces damage. You can skip either search. Blue hidden caches always contain rare or legendary loot. Each noise point adds 6 risk points, or 10 in fog.</p>
       <p>Patrols advance each move. Threat rises every 3 moves. Revisits add ${trained(r,'Backtrack')?4:10} risk points. Noise increases danger. Route odds include all risks.</p>
-      <p>Medkits restore ${healing(r)} HP and stop bleeding.</p>
+      <p>Medkits restore ${healing(r)+(linked(r.bag,'Medkit')?15:0)} HP and treat all wounds. Tape + Soap can be used in Intel. Both treatments consume supplies.</p>
       <p>${kitNames()} · $${kitValue(state)} at risk</p>
       ${button('rainSound',state.sound?'Sound on':'Muted')}
       <h2>Raid log</h2>${r.log.map(line=>'<p>'+line+'</p>').join('')}</div>`
@@ -432,13 +459,13 @@ function raid(r){
   const packHint=pending(r)&&!inField?'Search':r.closed?'Open':r.offers?.length?'Case':r.found.length?'Collect':
     backpack(r).reduce((n,item)=>n+cells(item).length,0)+'/'+r.capacity
   return `<section class="tactical"><div class="mapStatus">
-    <div><strong>${zones[r.zone][0]}</strong><small>${state.night?'Night':'Day'} · Move ${r.step} · ${site}</small></div>
+    <div><strong>${zones[r.zone][0]}</strong><small>${state.night?'Night':'Day'} · Move ${r.step} · ${r.injury?'<span class="risk2">'+wounds[r.injury][0]+'</span>':site}</small></div>
     ${button('raidTab',fronts[r.condition][0]+'<small>'+(outlook(r)||'Intel')+'</small>',2,'forecast'+(r.changedAt===r.step?' changed':''))}
     <div><b class="${r.hp<=35?'risk2':'risk0'}">${r.hp} HP</b><small class="${r.bleed?'risk2':''}">${r.bleed?'−5 HP/move · ':''}Noise ${r.noise}/6</small></div></div>
     ${body}
     <div class="mapNav">${next?button('raidTab','Next ›<small>'+(event?'Event':'Map')+'</small>',0,'nextStop'):nav(0,event?'Event':'Map',event?'Pending':'Routes')}${sceneShortcut?nav(FIELD,'Loot','Search'):nav(1,packTitle,packHint)}
-    ${nav(2,'Intel',r.ops?.hunt?'Hunt':'Log')}
-    ${button('heal','Heal<small>'+(fx.blocked?'Locked':'×'+kits)+'</small>',0,'',fx.blocked||!kits||r.hp===100&&!r.bleed)}
+    ${nav(2,'Intel',r.injury?'Wound':r.ops?.hunt?'Hunt':'Log')}
+    ${!kits&&canDress?button('dress','Treat<small>+15 HP</small>'):button('heal','Heal<small>'+(fx.blocked?'Locked':'×'+kits)+'</small>',0,'',fx.blocked||!kits||r.hp===100&&!r.bleed&&!r.injury)}
     ${button('leave','Leave<small>$'+haul(state)+'</small>',0,'leave')}</div></section>`
 }
 function stash(){
@@ -571,6 +598,13 @@ document.addEventListener('click',async event=>{
   if(!target)return
   const {action,id}=target.dataset
   if(action==='update')return checkUpdate()
+  if(action==='dress'&&!confirm('Use 1 Tape and 1 Soap for 15 HP and clear all wounds? This can break item combos.'))return
+  if(action==='mod'&&!state.mods?.includes(Number(id))){
+    const m=mods[id]
+    const cost=Object.entries(m.parts).map(([part,n])=>n+' '+part).join(' + ')
+    if(!confirm('Use '+cost+' to build and fit '+m.name+'?'))return
+  }
+  modOpen=action==='mod'||(action==='equip'&&!!target.parentElement.querySelector('details[open]'))
   if(action==='inspectSpot'&&state.raid.site.spots[id].signal==='patrol')return showPatrol()
   if(action==='cancelPatrol')return $('#patrolChoice').close()
   if(action==='patrol'){

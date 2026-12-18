@@ -141,6 +141,7 @@ export function play(action,enabled,tier=0){
         ;[294,440,587].forEach((hz,i)=>strike(i*.09,hz,.32,.065,true))
         break
       case 'search':
+      case 'dress':
       case 'heal':
         strike(0,760,.22,.26)
         strike(.09,1340,.19,.18)

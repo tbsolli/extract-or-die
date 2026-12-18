@@ -67,6 +67,12 @@
 
 - **V0.9.7** Dynamic World. Forecast changing conditions every three moves and add storms, scene lighting and audio cues.
 
+- **V0.9.8** Weapon Workshop. Give five guns distinct strengths and unlock reusable attachments through the Armory.
+
+- **V0.9.9** Field Medicine. Show leg, arm and head injuries and treat them with a Medkit or a field dressing.
+
+- **V0.10.0** Inventory Synergies. Connect adjacent gear in the backpack for four live field bonuses.
+
 ## Next priorities
 
 - Compare Sneak and Engage results by role and check whether Courier keys make tunnel exits too common.

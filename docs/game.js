@@ -1,3 +1,4 @@
+import {suffer,clearWound,treat} from './medicine.js'
 import {fronts,advanceWorld,forecast} from './world.js'
 export {conditions} from './world.js'
 import {inspectSpot,siteMultiplier,activeSignal,patrolType} from './scavenge.js'
@@ -9,9 +10,9 @@ import {effects,rollCase,claim} from './relics.js'
 import {newStats,recordRaid,recordPatrol} from './stats.js'
 import {newBase,manage,baseDemand,capacity,issueSupplies,settleBase,parts} from './base.js'
 import {available,nextEvent,specialChoices,specialLoot,story} from './events.js'
-import {backpack,isKey,placement,restoreGrid,transfer} from './grid.js'
+import {linked,backpack,isKey,placement,restoreGrid,transfer} from './grid.js'
 export {backpack,isKey}
-import {equip,effect,loseKit} from './gear.js'
+import {equip,effect,loseKit,routeBonus,fitMod,hasMod} from './gear.js'
 export const zones = [
   ['Pine Ridge', 'Low', 0, 5],
   ['Iron Works', 'Medium', 10, 6],
@@ -85,7 +86,10 @@ const encounters = [
     ['Take cover','Crawl to aid','Raid the nest']]
 ]
 export function choices(r){
-  if(r.event==null)return paths(r,sites).map(site=>routeIntel(r,site))
+  if(r.event==null)return paths(r,sites).map(site=>{
+    if(r.injury==='leg'&&!site.guarded)site.noise++
+    return routeIntel(r,site)
+  })
   if(typeof r.event==='string')return specialChoices(r)
   const names=encounters[r.event][2]
   return [
@@ -122,9 +126,10 @@ function danger(s){
   return effects(s.raid).danger+start+growth*step+noise*(condition===2?10:6)+fronts[condition][1]+pressure(s.raid)+
     (s.night?12:0)-2*s.levels[0]-effect(s,'Weapon')-(s.base.levels[4]&&s.kit.Weapon!=null?3:0)-(s.raid.scanned?10:0)
 }
+const intercept=r=>linked(r.bag,'Radio')?8:0
 export function risk(s,site=choices(s.raid)[0]){
   if(site.hit===null||site.secured)return 0
-  return Math.min(95,Math.max(0,danger(s)+site.hit))
+  return Math.min(95,Math.max(0,danger(s)+site.hit-routeBonus(s,site)-intercept(s.raid)))
 }
 // Keep one saved loot list so old raids, sales and Safe box rules still work.
 export const canTake=(r,item)=>isKey(item)||!!placement(r,item)
@@ -138,7 +143,7 @@ export function haul(s,list=s.raid.bag){
 export function exits(s){
   const r=s.raid
   return {
-    ambush:Math.max(10,Math.min(95,20+danger(s))),
+    ambush:Math.max(10,Math.min(95,20+danger(s)-intercept(r))),
     injury:damage(s,100)+ (r.bleed?5:0),
     key:r.bag.findIndex(isKey),
     payout:Math.floor(haul(s)*.7)
@@ -265,6 +270,8 @@ function explore(s,site,random){
   for(const item of r.found)item.base=Math.round(item.base*multiplier)
   if(r.event!=null)r.lastEvent=r.event
   r.event=nextEvent(r,random)
+  if(r.injury==='head'&&r.step>=r.recoverAt)clearWound(r)
+  if(hit)suffer(r,random)
 }
 export const combatOptions=s=>attacks(s,danger(s))
 function fight(s,id,random){
@@ -282,6 +289,7 @@ function fight(s,id,random){
     r.step++
     return finish(s,false,'Killed by '+enemy.name)
   }
+  if(loss)suffer(r,random)
   if(m.enemy&&shot.power)return
   delete m.enemy
   if(!shot.power)return explore(s,{name:'Retreated',hit:null,noise:0,damage:0},random)
@@ -294,11 +302,11 @@ export function patrolOptions(s){
   const type=patrolType(r.site?.spots.find(x=>x.signal==='patrol'))
   const odds=n=>Math.max(10,Math.min(95,n-8*r.zone-7*r.noise))
   const sneak=odds(78+type.sneak+(trained(r,'Backtrack')?12:0)+(s.night&&s.kit.Optics!=null?10:0))
-  const engage=odds(84+type.engage+effect(s,'Weapon')+(trained(r,'Deadeye')?8:0))
+  const engage=odds(84+type.engage-(r.injury==='arm'?10:0)+effect(s,'Weapon')+(trained(r,'Deadeye')?8:0))
   return [
     {name:'Hide',chance:100,noise:-Math.min(2,r.noise),ammo:0},
     {name:'Sneak',type,chance:sneak,noise:0,ammo:0},
-    {name:'Engage',chance:engage,noise:trained(r,'Controlled burst')?2:3,ammo:2,loss:damage(s,25+10*r.zone)}
+    {name:'Engage',chance:engage,noise:Math.max(0,3-Number(trained(r,'Controlled burst'))-Number(s.kit.Weapon===3)-Number(hasMod(s,0))),ammo:2,loss:damage(s,25+10*r.zone)}
   ]
 }
 
@@ -329,11 +337,13 @@ function resolvePatrol(s,id,random){
   spot.report=outcome+(noise?' · '+(noise>0?'+':'')+noise+' noise':'')
   r.log=[spot.report,...r.log].slice(0,4)
   if(!r.hp)return finish(s,false,'Killed by patrol')
+  if(loss)suffer(r,random)
 }
 
 export function act(s,action,id,random=Math.random) {
   const r=s.raid
   if(!r){
+    if(action==='mod')return fitMod(s,id)
     if(action==='hunt'){s.hunt=!s.hunt;return}
     if(action==='train')return train(s,id)
     if(action==='title')return selectTitle(s,id)
@@ -350,6 +360,7 @@ export function act(s,action,id,random=Math.random) {
       forecast(s.raid,random)
       issueSupplies(s)
       restore(s,random)
+      if(hasMod(s,2))s.raid.map.ammo+=3
     }
     const beforeSale=s.cash
     if(action==='sell') s.cash+=total(s,s.stash.splice(id,1))
@@ -384,13 +395,16 @@ export function act(s,action,id,random=Math.random) {
     if(r.closed)r.closed=false
     r.found.push(...r.bag.splice(id,1))
   }
-  if(action==='heal'&&!effects(r).blocked&&(r.hp<100||r.bleed)){
-    const index=r.bag.findIndex(item=>item.name==='Medkit')
+  if(action==='dress'&&!effects(r).blocked)return treat(r)
+  if(action==='heal'&&!effects(r).blocked&&(r.hp<100||r.bleed||r.injury)){
+    const sterile=linked(r.bag,'Medkit')
+    const index=sterile?r.bag.indexOf(sterile):r.bag.findIndex(item=>item.name==='Medkit')
     if(index>=0){
       r.bag.splice(index,1)
-      r.hp=Math.min(100,r.hp+healing(r))
+      r.hp=Math.min(100,r.hp+healing(r)+(sterile?15:0))
       r.healed=true
       r.bleed=false
+      clearWound(r)
       r.log=['Medkit used · Stable',...r.log].slice(0,4)
     }
   }

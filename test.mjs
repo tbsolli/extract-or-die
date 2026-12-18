@@ -1243,3 +1243,93 @@ import {siteMultiplier} from './docs/scavenge.js'
   assert.equal(loaded.raid.front.at,6)
   assert.equal(r.condition,0)
 }
+
+import {routeBonus} from './docs/gear.js'
+{
+  const s=fresh()
+  s.cash=20000
+  act(s,'mod',2)
+  assert.equal(s.mod,undefined)
+  s.base.levels[4]=1
+  s.stash=['Tape','Tools','Tape'].map(name=>({name,base:20}))
+  act(s,'mod',2)
+  assert.equal(s.stash.length,0)
+  assert.deepEqual(s.mods,[2])
+  act(s,'equip',9)
+  act(s,'deploy',0,()=>0)
+  assert.equal(s.raid.map.ammo,9)
+  assert.equal(routeBonus(s,{to:1}),14)
+  assert.equal(routeBonus(s,{to:4}),0)
+  assert.equal(combatOptions(s)[0].power,44)
+  s.raid.map.ammo=4
+  restore(s)
+  assert.equal(s.raid.map.ammo,4)
+  s.kit.Weapon=0
+  assert.equal(combatOptions(s)[0].noise,0)
+  s.kit.Weapon=1
+  assert.equal(routeBonus(s,{to:4}),12)
+  s.kit.Weapon=2
+  assert.equal(combatOptions(s)[1].power,81)
+  s.kit.Weapon=3
+  s.mods.push(0,1)
+  s.mod=0
+  assert.equal(patrolOptions(s)[2].noise,1)
+  s.mod=1
+  assert.equal(combatOptions(s)[0].power,50)
+}
+
+import {suffer} from './docs/medicine.js'
+{
+  const s=fresh()
+  act(s,'deploy',1,()=>0)
+  const r=s.raid
+  const normal=choices(r)[0].noise
+  suffer(r,()=>0)
+  assert.equal(choices(r)[0].noise,normal+1)
+  r.bag=['Soap','Tape','Golden Skull'].map((name,pos)=>({name,pos}))
+  r.hp=45
+  r.bleed=true
+  act(s,'dress')
+  assert.equal(r.hp,60)
+  assert.equal(r.bleed,false)
+  assert.equal(r.injury,undefined)
+  assert.equal(r.bag.length,1)
+  const shot=combatOptions(s)[0].power
+  suffer(r,()=>.15)
+  assert.equal(combatOptions(s)[0].power,shot-8)
+  r.bag.push({name:'Medkit'})
+  act(s,'heal')
+  assert.equal(r.injury,'arm')
+  r.bag.shift()
+  act(s,'heal')
+  assert.equal(r.injury,undefined)
+  suffer(r,()=>.31)
+  assert.equal(outlook(r),'Forecast lost')
+  act(s,'search',0,()=>.99)
+  act(s,'search',0,()=>.99)
+  assert.equal(r.injury,undefined)
+}
+
+import {touching,circuits} from './docs/grid.js'
+{
+  const item=(name,pos,turned=false)=>({name,pos,turned,base:50,tier:1})
+  assert.equal(touching(item('Soap',3),item('Tape',4)),false)
+  assert.equal(touching(item('Soap',3),item('Tape',6)),false)
+  assert.ok(touching(item('Battery',1,true),item('Radio',6)))
+  const s=fresh()
+  act(s,'deploy',2,()=>0)
+  const r=s.raid
+  const chance=risk(s),exit=exits(s).ambush,shot=combatOptions(s)[0].power
+  r.bag=[item('Battery',1),item('Radio',0),item('Sensor',5),item('Medkit',8),item('Soap',10),item('Tools',12),item('Bolts',15)]
+  r.capacity=16
+  assert.equal(circuits(r.bag).length,4)
+  assert.equal(risk(s),chance-8)
+  assert.equal(exits(s).ambush,exit-8)
+  assert.equal(combatOptions(s)[0].power,shot+6)
+  r.hp=20
+  act(s,'heal')
+  assert.equal(r.hp,75)
+  assert.equal(circuits(r.bag).length,3)
+  act(s,'drop',0)
+  assert.equal(circuits(r.bag).length,1)
+}

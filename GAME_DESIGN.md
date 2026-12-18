@@ -364,3 +364,13 @@ Short free-kit raids still favor Pine Ridge on expected stash value per deployme
 Eight chapters guide each operator from First Steps to Veteran. All objectives count from existing records, including progress made out of order. Only consecutive completed chapters are payable. A single claim pays all outstanding cash and operator XP and saves the highest paid chapter on that operator. An old save starts with no claims. A reset starts over. No existing area, operation or trader is locked.
 
 The Raid card shows the next unfinished objective. Expand it for links to the relevant loadout, Stash, Market or Hideout. The debrief suggests the next objective or flags chapter completion. Faction campaigns remain independent. Historic weapon ownership is inferred from owned weapons and the Armory repair record.
+
+## The Operator Update
+
+The Raid screen links to a full-body locker. Gear uses the same purchase, equip and death rules as Loadout. The Makarov occupies the weapon slot. Zero to Hero still leaves owned equipment at base. The locker depicts the base kit, including stored-for-deployment items only when equipped.
+
+The Field uniform is free. Woodland and Desert require 10 and 25 escapes. Black Ops requires 20 successful night raids. Winter requires Relay Station mastery. Record three boss trophies for the Ghost mask and reach $1 million for the Gold watch. Cosmetics stay with the operator, have no combat effect and can be tracked one at a time on Raid and in the debrief.
+
+Net worth equals cash, current stash sale value, equipped and stored gear at purchase price and the cumulative cash costs of rooms and facilities. Exclude loose loot, consumed components, cosmetic exhibits, broken guns and crafted attachments. Buying or storing a weapon simply moves its value. Death removes the lost gear. Show the change from the last base snapshot before deployment, including fees, sales, protected items and rewards.
+
+Peak wealth unlocks permanent ranks at $10k, $50k, $100k, $250k, $500k, $1M, $5M and $10M. Peak and the rolling series start with observed balances. The chart shows a starting sample and up to 20 raid-end balances. A legacy save loaded mid-raid has no reliable starting sample. Its first settlement starts the series without a fabricated delta. History and style goals belong to each local operator.

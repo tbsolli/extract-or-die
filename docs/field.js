@@ -1,3 +1,4 @@
+import {visibleRoute,drawPatrol} from './patrol.js'
 import {landmarks} from './searchView.js'
 import {activeSignal,searchable} from './scavenge.js'
 import {choices,risk} from './game.js'
@@ -65,7 +66,7 @@ export function fieldView(s,button,preview){
     signal==='cover'?'Gunfire cuts search noise from +2 to +1':
     entry?'Tap a destination to preview':last?.count===0?'Picked clean · Try another spot':'Tap a spot to search · No move cost'
   return `<section class="field ${s.night?'nightField':''}" style="${style}" data-air="${air}">
-    <canvas aria-hidden="true"></canvas>
+    <canvas aria-hidden="true" ${signal==='patrol'?'data-patrol="'+z+','+at+'"':''}></canvas>
     ${signal?'<div aria-hidden="true" class="fieldLight '+signal+'"></div>':''}
     <h2>${sectors[z][at]}</h2>
     <div class="fieldPins">${pins}</div>
@@ -73,23 +74,30 @@ export function fieldView(s,button,preview){
   </section>`
 }
 
-let frame
+let frame,observer
 export function particles(){
   cancelAnimationFrame(frame)
+  observer?.disconnect()
   const canvas=document.querySelector('.field canvas')
-  if(!canvas||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  if(!canvas)return
+  const patrol=canvas.dataset.patrol?.split(',').map(Number)
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+  if(still&&!patrol)return
   const ctx=canvas.getContext('2d')
   if(!ctx)return
   const air=canvas.parentElement.dataset.air
   const rain=air==='rain',snow=air==='snow',ash=air==='ash'
-  let last=0
+  const start=performance.now()
+  let last=0,route
   function draw(t){
-    frame=requestAnimationFrame(draw)
-    if(t-last<40)return
+    if(!still)frame=requestAnimationFrame(draw)
+    if(!still&&t-last<40)return
     last=t
     const w=canvas.clientWidth,h=canvas.clientHeight
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
     ctx.clearRect(0,0,w,h)
+    if(route)drawPatrol(ctx,w,h,route,still?2.7:(t-start)/1000)
+    if(still)return
     ctx.fillStyle=ash?'#ffc17f99':snow?'#fff9':'#fff2bc46'
     ctx.strokeStyle='#cee9ff4d'
     ctx.beginPath()
@@ -102,5 +110,12 @@ export function particles(){
     }
     if(rain)ctx.stroke()
   }
-  frame=requestAnimationFrame(draw)
+  if(patrol){
+    observer=new ResizeObserver(()=>{
+      route=visibleRoute(canvas,...patrol)
+      if(still)draw(0)
+    })
+    observer.observe(canvas)
+  }
+  if(!still)frame=requestAnimationFrame(draw)
 }

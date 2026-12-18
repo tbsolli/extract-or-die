@@ -57,6 +57,8 @@
 
 - **V0.9.2** Living Raids. Optional patrol radios and gunfire cover with visual and audio cues.
 
+- **V0.9.3** Patrol silhouettes. Animated patrols and flashlight sweeps across all sectors.
+
 ## Next priorities
 
 - Playtest extra search frequency, noise and loot value before expanding encounters, injuries or item condition.

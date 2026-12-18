@@ -275,3 +275,7 @@ When a find cannot fit, Swap lets players select carried items to leave on site.
 When a site has loot and no pending encounter, roll once on arrival. The first 24% of rolls replace an intact +1 search with a rare Radio for +3 noise if noise is at most three. The next 24% reduce an intact +2 search to +1 if noise is at most five. Gunfire preserves the original contents, including empty spots and hidden caches. Ineligible rolls leave the site unchanged.
 
 Footsteps and a searchlight signal the radio. Distant shots and a warm glow signal cover. Neither cue starts a fight or a timer. The marked price lasts until the search, departure or noise cap. Both options keep the free search available. Reloading and rotating never reroll the site.
+
+## Patrol silhouettes
+
+Only an available patrol radio triggers the soldier in the full-screen site view. The soldier walks behind search markers and pauses to scan. The loop is visual only. Waiting for the soldier to pass changes neither noise nor danger. The marker and price remain visible throughout. Reduced motion uses a stationary pose. Searching the radio or losing access ends the cue.

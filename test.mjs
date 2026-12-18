@@ -719,7 +719,7 @@ for(const destination of [4,8]){
   assert.deepEqual(restore(structuredClone(run)),run)
 }
 
-import {transfer} from './docs/grid.js'
+import {transfer,packingPlan,packItems,space} from './docs/grid.js'
 import {soundFor} from './docs/loot.js'
 {
   const run=fresh()
@@ -1017,4 +1017,39 @@ for(let zone=0;zone<3;zone++){
     assert.doesNotMatch(scene,/undefined|NaN/)
     assert.deepEqual(run,before)
   }
+}
+
+// Quick packing is atomic, including when r.found itself is the input.
+{
+  const key={name:'Vault key'},fuel={name:'Fuel'}
+  const wire=pos=>({name:'Wire',pos})
+  const r={capacity:12,bag:[0,2,4,6,8,9,10,11].map(wire),found:[key,fuel]}
+  const before=structuredClone(r)
+  assert.equal(space(key),0)
+  assert.equal(packingPlan(r,r.found).repacked,true)
+  assert.deepEqual(r,before)
+  assert.ok(packItems(r,r.found))
+  assert.equal(r.found.length,0)
+  assert.equal(new Set(r.bag.filter(x=>x!==key).flatMap(x=>cells(x))).size,12)
+  assert.equal(key.pos,undefined)
+  const spare={name:'Vault key'},tools={name:'Tools'}
+  r.found=[tools,spare]
+  const full=structuredClone(r)
+  assert.equal(packItems(r,r.found),false)
+  assert.equal(packItems(r,[tools],[key,fuel]),false)
+  assert.equal(packItems(r,[spare,spare]),false)
+  assert.equal(packItems(r,[tools],[fuel,fuel]),false)
+  assert.deepEqual(r,full)
+  assert.ok(packItems(r,[spare]))
+  assert.ok(packItems(r,[tools],[fuel]))
+  assert.deepEqual(r.found,[fuel])
+  assert.ok([tools,spare,key].every(item=>r.bag.includes(item)))
+  const radio={name:'Radio'}
+  const fixed={capacity:4,bag:[wire(3)],found:[radio]}
+  assert.equal(packItems({...fixed,closed:true},[radio]),false)
+  assert.equal(packItems({...fixed,map:{enemy:{}}},[radio]),false)
+  assert.equal(packingPlan(fixed,[radio]).repacked,false)
+  assert.ok(packItems(fixed,[radio]))
+  assert.equal(radio.turned,true)
+  assert.equal(fixed.bag[0].pos,3)
 }

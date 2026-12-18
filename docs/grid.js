@@ -63,3 +63,68 @@ export function transfer(r,item,pos){
   r.bag.push(Object.assign(item,place))
   return true
 }
+
+export const space=item=>isKey(item)?0:size(item).reduce((a,b)=>a*b)
+
+// Plan without mutating the raid. Keep hand-placed items in place when possible.
+export function packingPlan(r,incoming,outgoing=[]){
+  if(r.closed||r.map?.enemy||!incoming.length||
+     new Set(incoming).size!==incoming.length||new Set(outgoing).size!==outgoing.length||
+     incoming.some(item=>!r.found.includes(item))||
+     outgoing.some(item=>isKey(item)||!r.bag.includes(item)))return
+  const kept=r.bag.filter(item=>!outgoing.includes(item))
+  const bag=kept.concat(incoming)
+  if(bag.reduce((sum,item)=>sum+space(item),0)>r.capacity)return
+
+  const trial={capacity:r.capacity,bag:kept.slice()}
+  const positions=new Map()
+  for(const item of incoming.filter(item=>!isKey(item))){
+    const place=placement(trial,item)
+    if(!place){
+      const layout=arrange(bag,r.capacity)
+      if(!layout)return
+      return {bag,positions:layout,repacked:true}
+    }
+    positions.set(item,place)
+    trial.bag.push({...item,...place})
+  }
+  return {bag,positions,repacked:false}
+}
+
+// Try large shapes first. Identical occupied cells at the same depth have
+// identical remaining choices, regardless of how we reached them.
+function arrange(bag,capacity){
+  const pieces=bag.filter(item=>!isKey(item)).sort((a,b)=>space(b)-space(a))
+  const occupied=new Set(),failed=new Set(),positions=new Map()
+  function place(index){
+    if(index===pieces.length)return true
+    const item=pieces[index]
+    const key=index+':'+Array.from(occupied).sort().join(',')
+    if(failed.has(key))return false
+    const [w,h]=size(item,false)
+    for(const turned of w===h?[false]:[false,true]){
+      for(let pos=0;pos<capacity;pos++){
+        const area=cells(item,pos,turned)
+        if(!area.length||area.some(n=>n>=capacity||occupied.has(n)))continue
+        for(const n of area)occupied.add(n)
+        if(place(index+1)){
+          positions.set(item,{pos,turned})
+          return true
+        }
+        for(const n of area)occupied.delete(n)
+      }
+    }
+    failed.add(key)
+    return false
+  }
+  if(place(0))return positions
+}
+
+export function packItems(r,incoming,outgoing=[]){
+  const plan=packingPlan(r,incoming,outgoing)
+  if(!plan)return false
+  for(const [item,place] of plan.positions)Object.assign(item,place)
+  r.bag=plan.bag
+  r.found=r.found.filter(item=>!incoming.includes(item)).concat(outgoing)
+  return true
+}

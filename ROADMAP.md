@@ -53,6 +53,8 @@
 
 - **V0.9.0** Immersive Raids. Full-screen search scenes in all sectors, interactive entry routes, weather and ambient audio.
 
+- **V0.9.1** Quick Packing. Pack all, auto-fit and swaps with a haul preview.
+
 ## Next priorities
 
 - Playtest extra search frequency, noise and loot value before expanding encounters, injuries or item condition.

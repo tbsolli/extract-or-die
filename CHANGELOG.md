@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.9.1 — Quick Packing
+
+- Pack all loose finds in one tap when they fit. Auto-fit can rotate and rearrange items.
+- Swap multiple items for a find, preview the haul and recover discarded gear before moving on.
+
 ## V0.9.0 — Immersive Raids
 
 - Explore 27 full-screen locations. Add portrait artwork, landscape panoramas, interactive search markers and ambient rain, snow, ash and dust.

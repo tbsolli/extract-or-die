@@ -22,7 +22,8 @@ import {report,profile,showcase,shareText,callSign} from './report.js'
 import {rooms,plans,project,count,capacity,enough,supplyNames,parts} from './base.js'
 import {encounterArt,encounterCue} from './encounters.js'
 import {available,region} from './events.js'
-import {cells,size,move,fits} from './grid.js'
+import {packBar,chooseSwap} from './packing.js'
+import {cells,size,move,fits,packingPlan,packItems} from './grid.js'
 import {installArt,art} from './art.js'
 import {play} from './audio.js'
 import {gear,kitValue} from './gear.js'
@@ -148,7 +149,7 @@ function lobby(){
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
-    <h2>Select raid location <small>V0.9.0</small></h2>`+
+    <h2>Select raid location <small>V0.9.1</small></h2>`+
     zones.map(([name,label,start],i)=>button('select',`
     <small>SECTOR 0${i+1} · ${ranks[rank(state.sectors[i].xp)]} · ${state.sectors[i].xp} XP</small><strong>${name}</strong>
     <b class="risk${i}">▰ ${label} risk</b> · ${['Basic','Valuable','Premium'][i]} loot
@@ -289,11 +290,14 @@ function lootPanel(r,fx){
   const pack=backpack(r)
   for(const item of pack)demand.set(item.name,(demand.get(item.name)||0)-1)
   const keys=r.bag.filter(isKey)
-  const blocked=r.found.some(item=>!canTake(r,item))
-  const finds=r.closed||(r.site&&!r.found.length)?'':`<h2>On site <small>${blocked?'Dimmed · No space':'Tap to collect'}</small></h2>
-    <div class="grid found">${r.found.map((item,i)=>button('take',
+  const finds=r.closed||(r.site&&!r.found.length)?'':`${packBar(state,button)}
+    <div class="grid found">${r.found.map((item,i)=>{
+      const action=canTake(r,item)?'take':packingPlan(r,[item])?'autoFit':'swapItem'
+      const label=action==='take'?'':action==='autoFit'?'Auto-fit':'Swap'
+      return button(action,
     `<small>${tiers[item.tier]} · ${isKey(item)?'Key':size(item,false).join('×')}</small>
-    ${art(item.name)}${item.name} $${value(state,item)}${r.ops?.hunt&&item.name==="Black tag"?'<small class="needed">Patch objective</small>':""}${missionItem(state,item)?'<small class=needed>Contract</small>':''}${fx.active.some(effect=>effect.partner===item.name)?'<small class=needed>★ Combo</small>':item.name===counter&&r.step<=7&&!r.trophy?'<small class=needed>Boss tactic</small>':demand.get(item.name)>0?'<small class=needed>Hideout</small>':''}`,i,'t'+item.tier,!canTake(r,item))).join('')||
+    ${art(item.name)}${item.name} $${value(state,item)}${r.ops?.hunt&&item.name==="Black tag"?'<small class="needed">Patch objective</small>':""}${missionItem(state,item)?'<small class=needed>Contract</small>':''}${fx.active.some(effect=>effect.partner===item.name)?'<small class=needed>★ Combo</small>':item.name===counter&&r.step<=7&&!r.trophy?'<small class=needed>Boss tactic</small>':demand.get(item.name)>0?'<small class=needed>Hideout</small>':''}${label?'<small class="needed">'+label+'</small>':''}`,i,'t'+item.tier+(label?' swapChoice':''))
+    }).join('')||
     '<p>No loose items</p>'}</div>
 `
   const showCaseFirst=!r.found.length&&r.offers?.length
@@ -367,7 +371,7 @@ function raid(r){
   const event=alertText(r)
   const kits=r.bag.filter(item=>item.name==='Medkit').length
   const loose=r.found.length+(r.offers?.length?1:0)
-  const canPack=tab===1&&(r.found.some(item=>canTake(r,item))||r.offers?.some(name=>canTake(r,{name})))
+  const canPack=tab===1&&(r.found.some(item=>packingPlan(r,[item]))||r.offers?.some(name=>canTake(r,{name})))
   const next=(tab===1||tab===FIELD)&&r.step&&!sealed(r)&&!r.closed&&!canPack&&!editing
   const cleared=r.step&&lootCleared(r)
   const emptySearch=cleared&&r.site?.spots[r.site.last]?.count===0
@@ -547,6 +551,17 @@ document.addEventListener('click',async event=>{
     if(site.cost&&!confirm('Use one '+site.cost+' for '+site.name+'? This consumes the item.'))return
   }
   const dialog=$('dialog')
+  if(action==='swapItem'){
+    const item=state.raid.found[id]
+    chooseSwap(state,item,()=>{
+      editing=null
+      try{save()}catch{warn()}
+      play(soundFor(item),state.sound)
+      navigator.vibrate?.(12)
+      render()
+    })
+    return
+  }
   if(action==='review'){
     const r=state.raid
     const title=target.querySelector('span').firstChild.textContent
@@ -592,9 +607,14 @@ document.addEventListener('click',async event=>{
   const previousFinds=prior?.found.length??0
   const turn=combatTurn(prior,action,Number(id))
   const step=prior?.step
-  const picked=action==='take'?state.raid.found[id]:action==='equip'?{name:gear[id][0]}:null
+  let picked=null
+  if(action==='packAll')picked=prior.found.reduce((a,b)=>a.tier>b.tier?a:b)
+  if(action==='take'||action==='autoFit')picked=prior.found[id]
+  if(action==='equip')picked={name:gear[id][0]}
   const tier=picked?.tier||0
-  if(action==='previewPath'){
+  if(action==='packAll'||action==='autoFit'){
+    if(!packItems(prior,action==='packAll'?prior.found:[picked]))return
+  }else if(action==='previewPath'){
     pathPreview=Number(id)
   }else if(action==='raidTab'){
     pathPreview=null
@@ -684,7 +704,7 @@ document.addEventListener('click',async event=>{
     tab=r.site?FIELD:r.offers?.length?1:0
   }
   if(action==='inspectSpot'&&r?.found.length)tab=1
-  if(r&&['take','claim','inspectSpot'].includes(action))afterLoot(r)
+  if(r&&['take','claim','inspectSpot','packAll','autoFit'].includes(action))afterLoot(r)
   if(!['switch','create'].includes(action)){
     const unlocked=earned(state).filter(name=>!before.includes(name))
     if(unlocked.length)notification=[notification,'Unlocked · '+unlocked.join(' · ')].filter(Boolean).join(' · ')

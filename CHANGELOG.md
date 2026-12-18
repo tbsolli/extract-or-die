@@ -1,5 +1,9 @@
 # Changelog
 
+## V0.9.7 — Dynamic World
+
+- Forecast changing conditions every three moves and add storms, scene lighting and audio cues.
+
 ## V0.9.6 — Patrol Intel
 
 - Identify Scouts, Medics and Couriers by their cargo before choosing a response. Keep older radio patrols as Scouts.

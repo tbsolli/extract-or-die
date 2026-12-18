@@ -1,3 +1,4 @@
+import {fronts,outlook} from './world.js'
 import {startUpdates,showUpdate,checkUpdate} from './updates.js'
 import {bunker,roomDetail,roomTabs} from './hideout.js'
 import {chart,bindChart} from './tactical.js'
@@ -146,7 +147,7 @@ function marketView(){
     <p>One of each per cycle. Prices, stock and requests refresh after any raid of 2+ moves. Discounts included.</p>`
 }
 function lobby(){
-  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.9.6</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
+  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.9.7</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
@@ -392,7 +393,9 @@ function raid(r){
       ${lootPanel(r,fx)}</div>`
   }else if(tab===2){
     body=`<div class="mapSheet"><h2>${zones[r.zone][0]} <small>${ranks[r.map.level]} · ${r.map.ammo} rounds</small></h2>
-      <p>${weather}</p>${briefing(r)}${jobList()}
+      <p>${weather}</p>
+      ${r.front?`<div class="intel"><span><small>Forecast · ${outlook(r)}</small>${fronts[r.front.next][3]}<br>Changes after the route roll, before loot.</span></div>`:''}
+      ${briefing(r)}${jobList()}
       ${r.zone===0&&!r.step?button('returnRidge','South Ridge · Scene',0,'route'):r.site||!r.step?button('raidTab','View '+site,FIELD,'route'):''}
       <details><summary>What does risk mean?</summary>
         <p>30% risk means a 30% chance you get hit. If the route says −40 HP, a hit costs you 40 health. At 0 HP you die.</p>
@@ -430,6 +433,7 @@ function raid(r){
     backpack(r).reduce((n,item)=>n+cells(item).length,0)+'/'+r.capacity
   return `<section class="tactical"><div class="mapStatus">
     <div><strong>${zones[r.zone][0]}</strong><small>${state.night?'Night':'Day'} · Move ${r.step} · ${site}</small></div>
+    ${button('raidTab',fronts[r.condition][0]+'<small>'+(outlook(r)||'Intel')+'</small>',2,'forecast'+(r.changedAt===r.step?' changed':''))}
     <div><b class="${r.hp<=35?'risk2':'risk0'}">${r.hp} HP</b><small class="${r.bleed?'risk2':''}">${r.bleed?'−5 HP/move · ':''}Noise ${r.noise}/6</small></div></div>
     ${body}
     <div class="mapNav">${next?button('raidTab','Next ›<small>'+(event?'Event':'Map')+'</small>',0,'nextStop'):nav(0,event?'Event':'Map',event?'Pending':'Routes')}${sceneShortcut?nav(FIELD,'Loot','Search'):nav(1,packTitle,packHint)}
@@ -763,6 +767,7 @@ document.addEventListener('click',async event=>{
     const signal=activeSignal(r)
     if(signal)play(signal==='patrol'?'footsteps':'distantShots',state.sound)
     else if(r.event!=null)play(encounterCue(r.event),state.sound)
+    else if(r.changedAt===r.step)play(r.condition===5?'thunder':'radioCall',state.sound)
   }
   if(ended||(!turn&&action!=='patrol'))play(ended?(result.survived?'home':'fallen'):picked?soundFor(picked):cue,state.sound,tier)
   render()

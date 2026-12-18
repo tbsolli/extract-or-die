@@ -1,3 +1,5 @@
+import {fronts,advanceWorld,forecast} from './world.js'
+export {conditions} from './world.js'
 import {inspectSpot,siteMultiplier,activeSignal,patrolType} from './scavenge.js'
 import {deployOps,routeIntel,advance,pressure,settleOps} from './operations.js'
 import {newOperator,train,selectTitle,settleOperator,healing,trained} from './operator.js'
@@ -113,12 +115,11 @@ export function restore(s,random=Math.random){
   if(r)restoreGrid(r,effect(s,'Pack')||12)
   return s
 }
-export const conditions=['Clear','Crossfire · +10% risk, +50% value','Fog · −5% risk, increased noise penalty','Blackout · +6% risk, +25% value','Military surge · +14% risk, +75% value']
 export const damage=(s,base)=>Math.round(base*(100-effect(s,'Armor'))/100)
 function danger(s){
   const {zone,step,noise,condition}=s.raid
   const [,,start,growth]=zones[zone]
-  return effects(s.raid).danger+start+growth*step+noise*(condition===2?10:6)+[0,10,-5,6,14][condition]+pressure(s.raid)+
+  return effects(s.raid).danger+start+growth*step+noise*(condition===2?10:6)+fronts[condition][1]+pressure(s.raid)+
     (s.night?12:0)-2*s.levels[0]-effect(s,'Weapon')-(s.base.levels[4]&&s.kit.Weapon!=null?3:0)-(s.raid.scanned?10:0)
 }
 export function risk(s,site=choices(s.raid)[0]){
@@ -259,6 +260,7 @@ function explore(s,site,random){
   advance(r,site)
   rollCase(r,random)
   if(r.jackpot)s.stats.jackpots=(s.stats.jackpots??0)+1
+  advanceWorld(r,random)
   const multiplier=siteMultiplier(s)
   for(const item of r.found)item.base=Math.round(item.base*multiplier)
   if(r.event!=null)r.lastEvent=r.event
@@ -345,6 +347,7 @@ export function act(s,action,id,random=Math.random) {
     if(action==='deploy'&&s.stash.length<=capacity(s)){
       s.raid={skills:[...s.operator.skills],condition:s.base.forecast??pick([0,0,0,1,3,4,2],random),zone:id,step:0,bag:[],found:[]}
       s.raid.ops=deployOps(s,random)
+      forecast(s.raid,random)
       issueSupplies(s)
       restore(s,random)
     }

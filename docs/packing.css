@@ -1,0 +1,22 @@
+.packBar{display:flex;align-items:center;justify-content:space-between;min-height:46px;gap:6px;margin:5px 0}
+.packBar small{margin-top:4px;letter-spacing:0;font-size:10px}
+.fastPack{background:var(--lime);color:#171d10;padding:7px 13px;font-size:14px}
+.found button.swapChoice{border-style:dashed;touch-action:pan-y}
+.swapChoice .needed{color:#ffcf83}
+#swap{width:min(94%,500px);max-height:85dvh;padding:14px;overscroll-behavior:contain}
+#swap[open]{display:flex;flex-direction:column}
+#swap h2{font-size:20px;margin:5px 0}
+#swap p{margin:4px 0 10px}
+.swapItems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;overflow:auto;min-height:56px}
+.swapItems button{display:flex;align-items:center;gap:5px;padding:5px;font-size:13px;text-align:left;min-height:55px}
+.swapItems .art{flex:none;width:32px;height:32px}
+.swapItems small{letter-spacing:0;font-size:10px;margin-top:3px}
+.swapItems [aria-pressed=true]{background:#502f23;border-color:#ffac70;color:#ffd8b2}
+#swap .swapReview p{color:#d8f3a1;font-weight:bold;margin-top:10px}
+@media(max-height:450px){
+ #swap{max-height:96dvh;padding:9px}
+ #swap>small{display:none}
+ #swap h2{font-size:17px;margin:0}
+ #swap p{font-size:12px}
+ .swapItems{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

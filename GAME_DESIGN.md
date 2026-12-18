@@ -263,3 +263,9 @@ Pine Ridge retains its South Ridge opening. Iron Works and Relay Station open at
 Arrival with loot opens the site scene. Portrait and landscape use different views of the same location with shared search IDs, labels, costs and contents. An item reveal opens the packing panel with compact search controls. View returns to the scene. Finishing available loot returns to remaining optional searches or the existing map and event flow. Switching views never rerolls loot or spends moves.
 
 Outdoor scenes use rain, ash or snow. Sheltered spaces use dust. Particles respect reduced motion and ambience follows the sound setting. These effects do not modify risk, weather conditions or loot.
+
+## Quick Packing
+
+Pack all appears when two or more loose finds fit together. It leaves unopened searches and case choices alone. Try open cells first. If that fails, mark the action Auto-fit and allow rotations and rearrangement. Vault keys use their own slot.
+
+When a find cannot fit, Swap lets players select carried items to leave on site. Show the projected haul including combo changes and warn about new healing restrictions, higher risk or leaving a Manhunt tag. Cancel keeps the entire layout. Confirm moves both sides together. Left items stay available until departure. Packing costs no move or noise.

@@ -74,7 +74,7 @@ export function enableDrag(current,commit){
     frame=requestAnimationFrame(scroll)
   }
   document.addEventListener('pointerdown',e=>{
-    const el=e.target.closest('.found button,.tile')
+    const el=e.target.closest('.found [data-action="take"],.tile')
     const r=current()
     if(!r||!el||el.disabled||!e.isPrimary||e.button!==0||r.closed)return
     const source=el.dataset.action

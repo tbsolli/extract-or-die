@@ -1,3 +1,4 @@
+import {patrolTypes} from './scavenge.js'
 import {goldCount} from './operations.js'
 import {challenges} from './operator.js'
 import {kitValue} from './gear.js'
@@ -7,6 +8,22 @@ export function newStats(){
   return {...sector(),zones:[sector(),sector(),sector()],moves:0,deepest:0,streak:0,longest:0,
     night:0,closeCalls:0,gearLost:0,lootLost:0,protected:0,sales:0,baseIncome:0,orders:0,
     items:0,rarities:[0,0,0,0],routes:[0,0,0,0],history:[]}
+}
+
+export function recordPatrol(s,role,action,success){
+  const totals=s.stats.patrols??={}
+  const row=totals[role]??={hides:0,sneaks:0,stolen:0,fights:0,wins:0}
+  if(action==='Hide')row.hides++
+  if(action==='Sneak'){
+    row.sneaks++
+    if(success)row.stolen++
+  }
+  if(action==='Engage'){
+    row.fights++
+    if(success)row.wins++
+  }
+  const log=s.raid.contacts??=[]
+  log.push({role,action,success})
 }
 
 // All goals use permanent progress, so earned medals survive sales and gear loss.
@@ -31,6 +48,8 @@ export function medals(s){
     ['Trusted supplier','Reach reputation 3 with every trader',Math.min(...s.market.contacts.map(c=>c.rep)),3,'Radio'],
     ['Veteran','Complete 100 raids',t.raids,100,'Iron seal'],
     ['Night hunter','Earn gold Manhunt patches in all sectors',goldCount(s),3,'Black tag'],
+    ['Light fingers','Sneak successfully against a Scout, Medic and Courier',
+      patrolTypes.filter(type=>t.patrols?.[type.name]?.stolen).length,3,'Vault key'],
     ...challenges(s)
   ].map(([name,goal,progress,target,icon])=>({name,goal,progress,target,icon,earned:progress>=target}))
 }
@@ -64,7 +83,7 @@ export function recordRaid(s,{survived,kept,amount,lost,route,exit,payout,income
     t.items+=kept.length
     for(const item of kept)t.rarities[item.tier]++
   }else t.protected+=amount
-  t.history.unshift({number:t.raids,zone:r.zone,night:s.night,route,survived,moves:r.step,
+  t.history.unshift({contacts:r.contacts,number:t.raids,zone:r.zone,night:s.night,route,survived,moves:r.step,
     hp:r.hp,amount,lost,equipment,payout,boss:r.trophy,items:kept.map(item=>item.name)})
   if(t.history.length>30)t.history.pop()
 }

@@ -1171,3 +1171,46 @@ import {patrolOptions} from './docs/game.js'
   assert.equal(act(base,'patrol',2,()=>.99).survived,false)
   assert.equal(base.raid,null)
 }
+
+// Generate patrols through the real site roll, then resume each one offline.
+{
+  const s=fresh()
+  const roles=[
+    [.49,'Scout','Radio',70,76],
+    [.5,'Medic','Medkit',80,81],
+    [.85,'Courier','Vault key',55,66]
+  ]
+  for(const [roleRoll,role,item,quiet,attack] of roles){
+    act(s,'deploy',1,()=>0)
+    act(s,'search',0,()=>.99)
+    s.raid.noise=0
+    const rolls=[.2,.2,.2,.2,.2,.2,.2,.2,roleRoll]
+    stageSite(s,()=>rolls.shift()??.5)
+    const spot=s.raid.site.spots.find(x=>x.signal==='patrol')
+    assert.equal(spot.items[0].name,item)
+    if(role==='Scout')delete spot.role
+    const resumed=restore(JSON.parse(JSON.stringify(s)))
+    const [,sneak,engage]=patrolOptions(resumed)
+    assert.equal(sneak.type.name,role)
+    assert.equal(sneak.chance,quiet)
+    assert.equal(engage.chance,attack)
+    const assault=structuredClone(resumed)
+    act(assault,'patrol',2,()=>0)
+    assert.deepEqual(assault.raid.found.map(x=>x.name),[item,'Sensor'])
+    assert.equal(assault.stats.patrols[role].wins,1)
+    const fatal=structuredClone(resumed)
+    fatal.raid.hp=1
+    act(fatal,'patrol',2,()=>.99)
+    assert.equal(fatal.stats.patrols[role].fights,1)
+    assert.equal(fatal.stats.history[0].contacts[0].success,false)
+    act(resumed,'patrol',0)
+    assert.equal(resumed.stats.patrols[role].hides,1)
+    act(s,'patrol',1,()=>0)
+    act(s,'patrol',1,()=>0)
+    assert.equal(s.stats.patrols[role].stolen,1)
+    assert.equal(s.stats.patrols[role].sneaks,1)
+    assert.equal(earned(s).includes('Light fingers'),role==='Courier')
+    act(s,'extract',1)
+    assert.deepEqual(s.stats.history[0].contacts,[{role,action:'Sneak',success:true}])
+  }
+}

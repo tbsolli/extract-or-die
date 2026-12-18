@@ -146,7 +146,7 @@ function marketView(){
     <p>One of each per cycle. Prices, stock and requests refresh after any raid of 2+ moves. Discounts included.</p>`
 }
 function lobby(){
-  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.9.5</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
+  return `<h1>Extract <em>or</em> Die</h1><p>Loot. Survive. Repeat.</p><div class="release"><small>V0.9.6</small><button id="update" data-action="update" aria-live="polite">Check for updates</button></div><small id="operator"></small>
     ${career(state,button)}
     ${state.stash.length>capacity(state)?button('Stash','Stash overflow · Free up space',0,'route risk1'):''}
     ${jobList()||button('Market','Market · View contracts',0,'route')}
@@ -399,7 +399,7 @@ function raid(r){
         <p>Bleeding costs another 5 HP per move, even when you avoid an attack. Use a Medkit to stop it.</p>
         <p>On the forest trail, enemies may attack as you leave. If you survive the hit, you still escape. Safe exits avoid the attack.</p></details>
       <p>Tap a linked site, then tap its route to move. Moving leaves loose items behind. Pinch to zoom and drag to pan.</p>
-      <p>Search the green point for normal loot. Extra searches cost noise, never moves. The +2 spot has better odds of rare loot. Distant shots cut its cost to +1. Patrol choices close above 3 noise. Noise and harder sectors lower your odds. Backtrack and night vision at night help Sneak. Weapons and Deadeye help Engage. Armor reduces damage. You can skip either search. Blue hidden caches always contain rare or legendary loot. Each noise point adds 6 risk points, or 10 in fog.</p>
+      <p>Search the green point for normal loot. Extra searches cost noise, never moves. The +2 spot has better odds of rare loot. Distant shots cut its cost to +1. Scouts carry a Radio, medics carry a Medkit and couriers carry a Vault key for the tunnel. Medics are easier targets and couriers are harder. Patrol choices close above 3 noise. Noise and harder sectors lower your odds. Backtrack and night vision at night help Sneak. Weapons and Deadeye help Engage. Armor reduces damage. You can skip either search. Blue hidden caches always contain rare or legendary loot. Each noise point adds 6 risk points, or 10 in fog.</p>
       <p>Patrols advance each move. Threat rises every 3 moves. Revisits add ${trained(r,'Backtrack')?4:10} risk points. Noise increases danger. Route odds include all risks.</p>
       <p>Medkits restore ${healing(r)} HP and stop bleeding.</p>
       <p>${kitNames()} · $${kitValue(state)} at risk</p>
@@ -543,15 +543,17 @@ document.addEventListener('pointerdown',event=>{
 function showPatrol(){
   const r=state.raid,dialog=$('#patrolChoice')
   const [hide,sneak,engage]=patrolOptions(state)
+  const {name,item}=sneak.type
   const injury=engage.loss>=r.hp?'Fatal (−'+engage.loss+' HP)':'−'+engage.loss+' HP'
   dialog.innerHTML=`
     <div class="encounterArt" style="--x:0%;--y:0%">
-      <small>No move cost · Noise ${r.noise}/6</small><h2 id="patrolTitle">Patrol nearby</h2>
+      <small>No move cost · Noise ${r.noise}/6</small><h2 id="patrolTitle">${name} patrol</h2>
+      <span class="patrolCargo">${art(item)}</span>
     </div>
     <section>
       ${button('patrol','Hide <b>Safe</b><span>Let them pass · '+(hide.noise?hide.noise+' noise':'No loot')+'</span>',0)}
-      ${button('patrol','Sneak <b>'+sneak.chance+'% success</b><span>Steal radio silently · Failure +3 noise</span>',1)}
-      ${button('patrol','Engage <b>'+engage.chance+'% success</b><span>Radio + Sensor · +'+engage.noise+' noise</span><span>2 rounds · '+(r.map.ammo<2?'Not enough ammo':'Failure '+injury)+'</span>',2,'assault',r.map.ammo<2)}
+      ${button('patrol','Sneak <b>'+sneak.chance+'% success</b><span>Steal '+item+' · Failure +3 noise</span>',1)}
+      ${button('patrol','Engage <b>'+engage.chance+'% success</b><span>'+item+' + Sensor · +'+engage.noise+' noise</span><span>2 rounds · '+(r.map.ammo<2?'Not enough ammo':'Failure '+injury)+'</span>',2,'assault',r.map.ammo<2)}
       ${button('cancelPatrol','Back · '+r.hp+' HP · '+r.map.ammo+' rounds')}
     </section>`
   dialog.showModal()
@@ -735,11 +737,13 @@ document.addEventListener('click',async event=>{
   if(r&&['take','claim','inspectSpot','patrol','packAll','autoFit'].includes(action))afterLoot(r)
   if(!['switch','create'].includes(action)){
     const unlocked=earned(state).filter(name=>!before.includes(name))
+    if(r&&unlocked.length)r.unlocks=[...(r.unlocks||[]),...unlocked]
     if(unlocked.length)notification=[notification,'Unlocked · '+unlocked.join(' · ')].filter(Boolean).join(' · ')
   }
   const ended=step!=null&&!!result
   if(ended){
-    result.awards=notification
+    const earlier=prior.unlocks?.filter(name=>earned(state).includes(name))
+    result.awards=[earlier?.length?'Unlocked · '+earlier.join(' · '):'',notification].filter(Boolean).join(' · ')
     notification=''
     scrollTo(0,0)
   }

@@ -272,13 +272,13 @@ When a find cannot fit, Swap lets players select carried items to leave on site.
 
 ## Living Raids
 
-When a site has loot and no pending encounter, roll once on arrival. The first 24% of rolls replace an intact +1 search with an optional patrol carrying a rare Radio if noise is at most three. The next 24% reduce an intact +2 search to +1 if noise is at most five. Gunfire preserves the original contents, including empty spots and hidden caches. Ineligible rolls leave the site unchanged.
+When a site has loot and no pending encounter, roll once on arrival. The first 24% of rolls replace an intact +1 search with an optional patrol with role-specific cargo if noise is at most three. The next 24% reduce an intact +2 search to +1 if noise is at most five. Gunfire preserves the original contents, including empty spots and hidden caches. Ineligible rolls leave the site unchanged.
 
 Footsteps and a searchlight signal the radio. Distant shots and a warm glow signal cover. Neither cue starts a fight or a timer. The marked price lasts until the search, departure or noise cap. Both options keep the free search available. Reloading and rotating never reroll the site.
 
 ## Patrol silhouettes
 
-Only an available patrol radio triggers the soldier in the full-screen site view. The soldier walks behind search markers and pauses to scan. The loop is visual only. Waiting for the soldier to pass changes neither noise nor danger. The marker stays visible during the animation. Reduced motion uses a stationary pose. Resolving the patrol or losing access ends the cue.
+Only an available site patrol triggers the soldier in the full-screen site view. The soldier walks behind search markers and pauses to scan. The loop is visual only. Waiting for the soldier to pass changes neither noise nor danger. The marker stays visible during the animation. Reduced motion uses a stationary pose. Resolving the patrol or losing access ends the cue.
 
 ## Updates
 
@@ -289,7 +289,21 @@ The lobby displays the running version. Check for updates requests the current r
 A site patrol is separate from the map patrol and the Footsteps encounter. Tap Patrol in the scene or Loot at noise 0–3. Back preserves all choices. Each response consumes the patrol once, without advancing time or changing the free search. Pack rewards before moving.
 
 - Hide lets the patrol pass, removes up to two noise and yields no loot.
-- Sneak starts at 78% success. Backtrack adds 12 points and night vision at night adds 10. Success reveals the Radio without noise. Failure adds three noise with no damage or loot.
-- Engage spends two rounds and adds three noise, or two with Controlled burst. Start at 84% plus the weapon rating and eight points for Deadeye. Success reveals a Radio and Sensor. Failure yields no loot and costs 25, 35 or 45 HP by sector before armor. Fatal damage ends the raid.
+- Sneak starts at 78% success. Backtrack adds 12 points and night vision at night adds 10. Success reveals the displayed cargo without noise. Failure adds three noise with no damage or loot.
+- Engage spends two rounds and adds three noise, or two with Controlled burst. Start at 84% plus the weapon rating and eight points for Deadeye. Success reveals the displayed cargo and a Sensor. Failure yields no loot and costs 25, 35 or 45 HP by sector before armor. Fatal damage ends the raid.
 
 Both rolls lose seven points per current noise and eight per sector above Pine Ridge. Clamp final odds to 10–95%. All odds and costs use the same calculation for preview and resolution.
+
+## Patrol Intel
+
+Roll a role only when a site patrol appears. Save the role and cargo on arrival. Older patrols default to Scout. These adjustments apply before the final chance limits.
+
+| Role | Share | Cargo | Sneak adjustment | Engage adjustment |
+| --- | ---: | --- | ---: | ---: |
+| Scout | 50% | Radio | 0 | 0 |
+| Medic | 35% | Medkit | +10 points | +5 points |
+| Courier | 15% | Vault key | −15 points | −10 points |
+
+Cargo follows normal value multipliers and must be packed. The Vault key uses the key slot and can pay for the tunnel exit. The scene names the role and cargo. The response dialog previews the item and adjusted chances.
+
+Stats count each resolved choice once, including fatal attempts. Viewing, cancelling or bypassing a patrol adds nothing. The raid log preserves each decision for the last 30 raids. Successful Sneak actions against all three roles earn Light fingers across raids, even if the operator later dies. No past decisions are inferred.

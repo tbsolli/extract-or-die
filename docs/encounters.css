@@ -35,3 +35,8 @@
  #patrolChoice button{padding:6px 9px;font-size:15px}
  #patrolChoice span{font-size:13px}
 }
+#patrolChoice .patrolCargo{position:absolute;right:8px;bottom:8px;width:54px;height:54px;display:grid;place-items:center;background:#0c100edf;border:1px solid #918564;border-radius:8px}
+#patrolChoice .patrolCargo .art{width:48px;height:48px}
+@media(orientation:landscape) and (max-height:540px){
+ #patrolChoice .patrolCargo{bottom:48px}
+}

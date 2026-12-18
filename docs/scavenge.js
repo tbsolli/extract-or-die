@@ -1,5 +1,13 @@
 export const siteMultiplier=s=>(s.night?2:1)*[1,1.5,1,1.25,1.75][s.raid.condition]
 
+// A patrol staged before V0.9.6 already carries a Radio.
+export const patrolTypes=[
+  {name:'Scout',item:'Radio',tier:2,base:100,sneak:0,engage:0},
+  {name:'Medic',item:'Medkit',tier:1,base:55,sneak:10,engage:5},
+  {name:'Courier',item:'Vault key',tier:3,base:315,sneak:-15,engage:-10}
+]
+export const patrolType=spot=>patrolTypes[spot?.role]??patrolTypes[0]
+
 const supplies=['Wire','Tape','Bolts','Soap','Battery','Film','Tools','Fuel']
 const valuables=['Radio','Sensor','Watch','Lens','Diamond','Gold bar']
 function sideSpot(cost,random,multiplier){
@@ -31,7 +39,10 @@ export function stageSite(s,random=Math.random){
   if(r.event==null){
     const roll=random()
     if(roll<.24&&r.noise<=3&&!spots[1].stripped){
-      spots[1]={signal:'patrol',cost:3,items:[{name:'Radio',tier:2,base:Math.round(100*multiplier)}]}
+      const rollRole=random()
+      const role=rollRole<.5?0:rollRole<.85?1:2
+      const {item,tier,base}=patrolTypes[role]
+      spots[1]={signal:'patrol',role,cost:3,items:[{name:item,tier,base:Math.round(base*multiplier)}]}
     }else if(roll>=.24&&roll<.48&&r.noise<=5&&!spots[2].stripped){
       Object.assign(spots[2],{signal:'cover',cost:1})
     }

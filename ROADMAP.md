@@ -63,7 +63,11 @@
 
 - **V0.9.5** Interactive Patrols. Three optional responses with visible odds, costs and loot.
 
+- **V0.9.6** Patrol Intel. Three patrol roles, cargo previews, career performance, raid records and Light fingers.
+
 ## Next priorities
+
+- Compare Sneak and Engage results by role and check whether Courier keys make tunnel exits too common.
 
 - Playtest extra search frequency, noise and loot value before expanding encounters, injuries or item condition.
 

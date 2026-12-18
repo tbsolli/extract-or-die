@@ -1,4 +1,4 @@
-import {searchable} from './scavenge.js'
+import {searchable,patrolType} from './scavenge.js'
 import {sectors} from './maps.js'
 
 // Left, center and right points on each panorama, in sector and map order.
@@ -48,7 +48,7 @@ export function searchView(r,button){
       spot.stripped?'Looted':spot.open?spot.count?'✓ Searched':'Empty':
       blocked?'Too loud':spot.signal==='cover'?'Cover · +1':spot.cost?'+'+spot.cost+' noise':'Free'
     const marker=`<i style="left:${x}%;top:calc((100% - 51px) * ${y/100})"></i>`
-    const type=spot.signal==='patrol'?'Patrol':spot.secret?'Hidden':label
+    const type=spot.signal==='patrol'?patrolType(spot).name:spot.secret?'Hidden':label
     return button('inspectSpot',marker+`<span>${type}<small>${status}</small></span>`,i,
       'hotspot '+(spot.signal==='patrol'?'patrol':spot.secret?'secret':spot.cost?'side':'mainFind')+(i===last?' recent':''),blocked)
   }).join('')

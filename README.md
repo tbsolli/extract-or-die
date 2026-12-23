@@ -1,6 +1,20 @@
 # Extract or Die
 
-Loot. Survive. Repeat. A single-player mobile extraction roguelite.
+**Loot. Survive. Repeat.**
+
+A single-player, mobile-first extraction roguelite. Choose your equipment, explore dangerous sectors, pack your loot and escape before the risk outweighs the reward.
+
+**[▶ Play in browser](https://tbsolli.github.io/extract-or-die/)** · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Game design](GAME_DESIGN.md) · [All projects](https://tbsolli.github.io/)
+
+<p align="center"><img src="docs/deployment.webp" alt="Extract or Die deployment artwork" width="720"></p>
+
+## The raid loop
+
+| Prepare | Deploy | Extract |
+| --- | --- | --- |
+| Choose gear and a sector | Search sites, manage encounters and pack valuables | Escape alive, sell or stash loot, and invest in the Hideout |
+
+**Playing on mobile:** Open the game in Safari on iPhone or iPad. Add it to your Home Screen for easier access. Keep your local save intact when updating.
 
 ## Run
 
